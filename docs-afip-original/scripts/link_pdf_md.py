@@ -2,7 +2,7 @@
 """En los .md del sitio, agrega junto a cada link a un PDF un link a su versión .md (idempotente)."""
 import glob, os, re
 from urllib.parse import quote, unquote
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs-afip-original")
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 pat = re.compile(r'(\[[^\]]*\]\(([^)\s]*assets/pdf/([^)\s]+?\.pdf))(?:\s+"[^"]*")?\))(?! · \[MD\])', re.I)
 n = 0
 for f in glob.glob(os.path.join(OUT, "*/**/*.md"), recursive=True) + glob.glob(os.path.join(OUT, "*.md")):

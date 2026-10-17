@@ -15,7 +15,7 @@ from markdownify import markdownify
 
 BASE = "https://www.afip.gob.ar"
 PREFIX = "/ws/"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs-afip-original")
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEEDS = ["/ws/", "/ws/programadores/", "/ws/documentacion/", "/ws/aplicativos/", "/ws/menu-ayuda/"]
 ASSET_EXT = {
     ".pdf": "pdf", ".png": "img", ".jpg": "img", ".jpeg": "img", ".gif": "img", ".svg": "img", ".webp": "img",
