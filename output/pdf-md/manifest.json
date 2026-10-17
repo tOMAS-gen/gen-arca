@@ -1,0 +1,850 @@
+{
+  "Mi-argentina__MiArgentina-Webservice-Manual-del-Desarrollador-v2.2.pdf": {
+    "md": "pdf-md/Mi-argentina__MiArgentina-Webservice-Manual-del-Desarrollador-v2.2/Mi-argentina__MiArgentina-Webservice-Manual-del-Desarrollador-v2.2.md",
+    "pages": 13,
+    "images": 1,
+    "code_blocks": 18,
+    "chars": 16200,
+    "status": "ok"
+  },
+  "SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012.pdf": {
+    "md": "pdf-md/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012.md",
+    "pages": 8,
+    "images": 41,
+    "code_blocks": 0,
+    "chars": 10284,
+    "status": "ok"
+  },
+  "SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api.pdf": {
+    "md": "pdf-md/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api.md",
+    "pages": 13,
+    "images": 12,
+    "code_blocks": 21,
+    "chars": 25951,
+    "status": "ok"
+  },
+  "SudContrataciones__manual_sud_contrataciones.pdf": {
+    "md": "pdf-md/SudContrataciones__manual_sud_contrataciones/SudContrataciones__manual_sud_contrataciones.md",
+    "pages": 12,
+    "images": 1,
+    "code_blocks": 0,
+    "chars": 13572,
+    "status": "ok"
+  },
+  "SudRestricciones__manual_sud_restricciones_1.0.pdf": {
+    "md": "pdf-md/SudRestricciones__manual_sud_restricciones_1.0/SudRestricciones__manual_sud_restricciones_1.0.md",
+    "pages": 11,
+    "images": 2,
+    "code_blocks": 0,
+    "chars": 13399,
+    "status": "ok"
+  },
+  "SudRestricciones__manual_sud_restricciones_1.1.pdf": {
+    "md": "pdf-md/SudRestricciones__manual_sud_restricciones_1.1/SudRestricciones__manual_sud_restricciones_1.1.md",
+    "pages": 12,
+    "images": 2,
+    "code_blocks": 0,
+    "chars": 15258,
+    "status": "ok"
+  },
+  "SudRestricciones__manual_sud_restricciones_1.2.pdf": {
+    "md": "pdf-md/SudRestricciones__manual_sud_restricciones_1.2/SudRestricciones__manual_sud_restricciones_1.2.md",
+    "pages": 15,
+    "images": 3,
+    "code_blocks": 0,
+    "chars": 19399,
+    "status": "ok"
+  },
+  "SudRestricciones__manual_sud_restricciones_1.3.pdf": {
+    "md": "pdf-md/SudRestricciones__manual_sud_restricciones_1.3/SudRestricciones__manual_sud_restricciones_1.3.md",
+    "pages": 14,
+    "images": 62,
+    "code_blocks": 0,
+    "chars": 24756,
+    "status": "ok"
+  },
+  "TRABAJO_F931__TrabajoF931-ManualParaElDesarrollador.pdf": {
+    "md": "pdf-md/TRABAJO_F931__TrabajoF931-ManualParaElDesarrollador/TRABAJO_F931__TrabajoF931-ManualParaElDesarrollador.md",
+    "pages": 10,
+    "images": 9,
+    "code_blocks": 6,
+    "chars": 18336,
+    "status": "ok"
+  },
+  "USAduaneros__documentos__WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_.pdf": {
+    "md": "pdf-md/USAduaneros__documentos__WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_/USAduaneros__documentos__WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_.md",
+    "pages": 60,
+    "images": 16,
+    "code_blocks": 110,
+    "chars": 86336,
+    "status": "ok"
+  },
+  "WDEPMOVIMIENTOS__wdepmovimientos-ManualParaElDesarrollador.pdf": {
+    "md": "pdf-md/WDEPMOVIMIENTOS__wdepmovimientos-ManualParaElDesarrollador/WDEPMOVIMIENTOS__wdepmovimientos-ManualParaElDesarrollador.md",
+    "pages": 46,
+    "images": 52,
+    "code_blocks": 25,
+    "chars": 98327,
+    "status": "ok"
+  },
+  "WDIAUTIDES__ManualDesarrollador-WdiaUtiDEs.pdf": {
+    "md": "pdf-md/WDIAUTIDES__ManualDesarrollador-WdiaUtiDEs/WDIAUTIDES__ManualDesarrollador-WdiaUtiDEs.md",
+    "pages": 38,
+    "images": 37,
+    "code_blocks": 28,
+    "chars": 74293,
+    "status": "ok"
+  },
+  "WGESINV__wgesinv-ManualParaElDesarrollador.pdf": {
+    "md": "pdf-md/WGESINV__wgesinv-ManualParaElDesarrollador/WGESINV__wgesinv-ManualParaElDesarrollador.md",
+    "pages": 45,
+    "images": 45,
+    "code_blocks": 29,
+    "chars": 68899,
+    "status": "ok"
+  },
+  "WSAA__ADMINREL.DelegarWS.pdf": {
+    "md": "pdf-md/WSAA__ADMINREL.DelegarWS/WSAA__ADMINREL.DelegarWS.md",
+    "pages": 17,
+    "images": 47,
+    "code_blocks": 0,
+    "chars": 17205,
+    "status": "ok"
+  },
+  "WSAA__Especificacion_Tecnica_WSAA_1.2.2.pdf": {
+    "md": "pdf-md/WSAA__Especificacion_Tecnica_WSAA_1.2.2/WSAA__Especificacion_Tecnica_WSAA_1.2.2.md",
+    "pages": 11,
+    "images": 11,
+    "code_blocks": 11,
+    "chars": 23219,
+    "status": "ok"
+  },
+  "WSAA__WSAA.ObtenerCertificado.pdf": {
+    "md": "pdf-md/WSAA__WSAA.ObtenerCertificado/WSAA__WSAA.ObtenerCertificado.md",
+    "pages": 9,
+    "images": 16,
+    "code_blocks": 1,
+    "chars": 9211,
+    "status": "ok"
+  },
+  "WSAA__WSAAmanualDev.pdf": {
+    "md": "pdf-md/WSAA__WSAAmanualDev/WSAA__WSAAmanualDev.md",
+    "pages": 35,
+    "images": 9,
+    "code_blocks": 38,
+    "chars": 39754,
+    "status": "ok"
+  },
+  "WSAA__wsaa_asociar_certificado_a_wsn_produccion.pdf": {
+    "md": "pdf-md/WSAA__wsaa_asociar_certificado_a_wsn_produccion/WSAA__wsaa_asociar_certificado_a_wsn_produccion.md",
+    "pages": 3,
+    "images": 9,
+    "code_blocks": 0,
+    "chars": 1805,
+    "status": "ok"
+  },
+  "WSAA__wsaa_obtener_certificado_produccion.pdf": {
+    "md": "pdf-md/WSAA__wsaa_obtener_certificado_produccion/WSAA__wsaa_obtener_certificado_produccion.md",
+    "pages": 5,
+    "images": 16,
+    "code_blocks": 0,
+    "chars": 3449,
+    "status": "ok"
+  },
+  "WSASS__WSASS_como_adherirse.pdf": {
+    "md": "pdf-md/WSASS__WSASS_como_adherirse/WSASS__WSASS_como_adherirse.md",
+    "pages": 8,
+    "images": 17,
+    "code_blocks": 0,
+    "chars": 3117,
+    "status": "ok"
+  },
+  "WSASS__WSASS_manual.pdf": {
+    "md": "pdf-md/WSASS__WSASS_manual/WSASS__WSASS_manual.md",
+    "pages": 19,
+    "images": 30,
+    "code_blocks": 0,
+    "chars": 18824,
+    "status": "ok"
+  },
+  "WSBFE__WSBFE - Manual para el desarrollador_V1_1.pdf": {
+    "md": "pdf-md/WSBFE__WSBFE - Manual para el desarrollador_V1_1/WSBFE__WSBFE - Manual para el desarrollador_V1_1.md",
+    "pages": 23,
+    "images": 0,
+    "code_blocks": 28,
+    "chars": 45680,
+    "status": "ok"
+  },
+  "WSBFE__WSBFE-GuiaAdicionalParaElProgramador.pdf": {
+    "md": "pdf-md/WSBFE__WSBFE-GuiaAdicionalParaElProgramador/WSBFE__WSBFE-GuiaAdicionalParaElProgramador.md",
+    "pages": 3,
+    "images": 3,
+    "code_blocks": 0,
+    "chars": 7267,
+    "status": "ok"
+  },
+  "WSCComu__vecuwsconcomunicaciones.pdf": {
+    "md": "pdf-md/WSCComu__vecuwsconcomunicaciones/WSCComu__vecuwsconcomunicaciones.md",
+    "pages": 24,
+    "images": 1,
+    "code_blocks": 8,
+    "chars": 42037,
+    "status": "ok"
+  },
+  "WSCDCV1__ManualDelDesarrolladorWSCDCV1.pdf": {
+    "md": "pdf-md/WSCDCV1__ManualDelDesarrolladorWSCDCV1/WSCDCV1__ManualDelDesarrolladorWSCDCV1.md",
+    "pages": 27,
+    "images": 11,
+    "code_blocks": 0,
+    "chars": 45102,
+    "status": "ok"
+  },
+  "WSCDCV1__WSCDC-manual-desarrollador-v4.pdf": {
+    "md": "pdf-md/WSCDCV1__WSCDC-manual-desarrollador-v4/WSCDCV1__WSCDC-manual-desarrollador-v4.md",
+    "pages": 27,
+    "images": 2,
+    "code_blocks": 35,
+    "chars": 50838,
+    "status": "ok"
+  },
+  "WSCDCV1__WSCDC_manual_desarrollador_v.2.pdf": {
+    "md": "pdf-md/WSCDCV1__WSCDC_manual_desarrollador_v.2/WSCDCV1__WSCDC_manual_desarrollador_v.2.md",
+    "pages": 31,
+    "images": 4,
+    "code_blocks": 0,
+    "chars": 44860,
+    "status": "ok"
+  },
+  "WSCDCV1__WSCDC_manual_desarrollador_v.3.pdf": {
+    "md": "pdf-md/WSCDCV1__WSCDC_manual_desarrollador_v.3/WSCDCV1__WSCDC_manual_desarrollador_v.3.md",
+    "pages": 27,
+    "images": 2,
+    "code_blocks": 35,
+    "chars": 50922,
+    "status": "ok"
+  },
+  "WSCES__ManualDesa-wgesprecintosdepfis.pdf": {
+    "md": "pdf-md/WSCES__ManualDesa-wgesprecintosdepfis/WSCES__ManualDesa-wgesprecintosdepfis.md",
+    "pages": 23,
+    "images": 22,
+    "code_blocks": 19,
+    "chars": 47350,
+    "status": "ok"
+  },
+  "WSCI__manual_ws_sr_ws_constancia_inscripcion.pdf": {
+    "md": "pdf-md/WSCI__manual_ws_sr_ws_constancia_inscripcion/WSCI__manual_ws_sr_ws_constancia_inscripcion.md",
+    "pages": 33,
+    "images": 33,
+    "code_blocks": 0,
+    "chars": 48624,
+    "status": "ok"
+  },
+  "WSCREATEVEP__ManualParaElDesarrolladorDelCreateVEPwebService.pdf": {
+    "md": "pdf-md/WSCREATEVEP__ManualParaElDesarrolladorDelCreateVEPwebService/WSCREATEVEP__ManualParaElDesarrolladorDelCreateVEPwebService.md",
+    "pages": 16,
+    "images": 0,
+    "code_blocks": 0,
+    "chars": 29918,
+    "status": "ok"
+  },
+  "WSCTA__WSCTA-ManualParaElDesarrollador.pdf": {
+    "md": "pdf-md/WSCTA__WSCTA-ManualParaElDesarrollador/WSCTA__WSCTA-ManualParaElDesarrollador.md",
+    "pages": 12,
+    "images": 0,
+    "code_blocks": 24,
+    "chars": 17404,
+    "status": "ok"
+  },
+  "WSLCA__manual_wslca.pdf": {
+    "md": "pdf-md/WSLCA__manual_wslca/WSLCA__manual_wslca.md",
+    "pages": 62,
+    "images": 7,
+    "code_blocks": 133,
+    "chars": 98618,
+    "status": "ok"
+  },
+  "WSLSP__manual-wslsp-2.0.0.pdf": {
+    "md": "pdf-md/WSLSP__manual-wslsp-2.0.0/WSLSP__manual-wslsp-2.0.0.md",
+    "pages": 163,
+    "images": 5,
+    "code_blocks": 247,
+    "chars": 250468,
+    "status": "ok"
+  },
+  "WSLSP__manual-wslsp-2.0.4.pdf": {
+    "md": "pdf-md/WSLSP__manual-wslsp-2.0.4/WSLSP__manual-wslsp-2.0.4.md",
+    "pages": 171,
+    "images": 5,
+    "code_blocks": 255,
+    "chars": 261952,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.0.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.0/WSLSP__manual_wslsp_1.0.md",
+    "pages": 87,
+    "images": 5,
+    "code_blocks": 124,
+    "chars": 139419,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.1.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.1/WSLSP__manual_wslsp_1.1.md",
+    "pages": 100,
+    "images": 7,
+    "code_blocks": 204,
+    "chars": 154639,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.2.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.2/WSLSP__manual_wslsp_1.2.md",
+    "pages": 104,
+    "images": 6,
+    "code_blocks": 263,
+    "chars": 155502,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.3.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.3/WSLSP__manual_wslsp_1.3.md",
+    "pages": 107,
+    "images": 4,
+    "code_blocks": 160,
+    "chars": 173298,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.4.1.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.4.1/WSLSP__manual_wslsp_1.4.1.md",
+    "pages": 109,
+    "images": 5,
+    "code_blocks": 158,
+    "chars": 174646,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.4.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.4/WSLSP__manual_wslsp_1.4.md",
+    "pages": 109,
+    "images": 5,
+    "code_blocks": 157,
+    "chars": 175396,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.5.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.5/WSLSP__manual_wslsp_1.5.md",
+    "pages": 110,
+    "images": 3,
+    "code_blocks": 259,
+    "chars": 176106,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.6.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.6/WSLSP__manual_wslsp_1.6.md",
+    "pages": 110,
+    "images": 6,
+    "code_blocks": 160,
+    "chars": 173070,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.7.1.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.7.1/WSLSP__manual_wslsp_1.7.1.md",
+    "pages": 127,
+    "images": 7,
+    "code_blocks": 190,
+    "chars": 198922,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_1.7.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_1.7/WSLSP__manual_wslsp_1.7.md",
+    "pages": 129,
+    "images": 4,
+    "code_blocks": 196,
+    "chars": 202812,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_2.0.3.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_2.0.3/WSLSP__manual_wslsp_2.0.3.md",
+    "pages": 169,
+    "images": 7,
+    "code_blocks": 255,
+    "chars": 258004,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_2.0.5.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_2.0.5/WSLSP__manual_wslsp_2.0.5.md",
+    "pages": 171,
+    "images": 0,
+    "code_blocks": 197,
+    "chars": 261543,
+    "status": "ok"
+  },
+  "WSLSP__manual_wslsp_2.0.6.pdf": {
+    "md": "pdf-md/WSLSP__manual_wslsp_2.0.6/WSLSP__manual_wslsp_2.0.6.md",
+    "pages": 171,
+    "images": 0,
+    "code_blocks": 226,
+    "chars": 262213,
+    "status": "ok"
+  },
+  "WSLiquiGranos__manual-wslpg.pdf": {
+    "md": "pdf-md/WSLiquiGranos__manual-wslpg/WSLiquiGranos__manual-wslpg.md",
+    "pages": 321,
+    "images": 186,
+    "code_blocks": 306,
+    "chars": 554105,
+    "status": "ok"
+  },
+  "WSSEG__WSSEG-GuiaAdicionalParaElProgramador.pdf": {
+    "md": "pdf-md/WSSEG__WSSEG-GuiaAdicionalParaElProgramador/WSSEG__WSSEG-GuiaAdicionalParaElProgramador.md",
+    "pages": 3,
+    "images": 3,
+    "code_blocks": 1,
+    "chars": 7248,
+    "status": "ok"
+  },
+  "WSSV__AgregarDatosDeRutas.pdf": {
+    "md": "pdf-md/WSSV__AgregarDatosDeRutas/WSSV__AgregarDatosDeRutas.md",
+    "pages": 2,
+    "images": 4,
+    "code_blocks": 0,
+    "chars": 2471,
+    "status": "ok"
+  },
+  "WSSV__ManualDeGeneracionDeRutasConGoogleEarth.pdf": {
+    "md": "pdf-md/WSSV__ManualDeGeneracionDeRutasConGoogleEarth/WSSV__ManualDeGeneracionDeRutasConGoogleEarth.md",
+    "pages": 7,
+    "images": 9,
+    "code_blocks": 0,
+    "chars": 13453,
+    "status": "ok"
+  },
+  "WSSV__RutaDeCalibracion.pdf": {
+    "md": "pdf-md/WSSV__RutaDeCalibracion/WSSV__RutaDeCalibracion.md",
+    "pages": 1,
+    "images": 1,
+    "code_blocks": 0,
+    "chars": 2518,
+    "status": "ok"
+  },
+  "WSSV__WSSV-ManualParaElDesarrollador.pdf": {
+    "md": "pdf-md/WSSV__WSSV-ManualParaElDesarrollador/WSSV__WSSV-ManualParaElDesarrollador.md",
+    "pages": 14,
+    "images": 3,
+    "code_blocks": 65,
+    "chars": 15668,
+    "status": "ok"
+  },
+  "WSTABACO__Manual_Desarrollador_WSTABACO_v1_0.pdf": {
+    "md": "pdf-md/WSTABACO__Manual_Desarrollador_WSTABACO_v1_0/WSTABACO__Manual_Desarrollador_WSTABACO_v1_0.md",
+    "pages": 165,
+    "images": 119,
+    "code_blocks": 269,
+    "chars": 224773,
+    "status": "ok"
+  },
+  "agrREPROWEB__manual_desarrollador_wsagr.pdf": {
+    "md": "pdf-md/agrREPROWEB__manual_desarrollador_wsagr/agrREPROWEB__manual_desarrollador_wsagr.md",
+    "pages": 32,
+    "images": 1,
+    "code_blocks": 81,
+    "chars": 56560,
+    "status": "ok"
+  },
+  "documentacion__manuales__Manual_Desarrollador_WSCT_v1.6.4.pdf": {
+    "md": "pdf-md/documentacion__manuales__Manual_Desarrollador_WSCT_v1.6.4/documentacion__manuales__Manual_Desarrollador_WSCT_v1.6.4.md",
+    "pages": 144,
+    "images": 51,
+    "code_blocks": 19,
+    "chars": 146656,
+    "status": "ok"
+  },
+  "documentacion__manuales__WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0.pdf": {
+    "md": "pdf-md/documentacion__manuales__WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0/documentacion__manuales__WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0.md",
+    "pages": 40,
+    "images": 40,
+    "code_blocks": 41,
+    "chars": 90240,
+    "status": "ok"
+  },
+  "documentacion__manuales__WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA.pdf": {
+    "md": "pdf-md/documentacion__manuales__WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA/documentacion__manuales__WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA.md",
+    "pages": 59,
+    "images": 64,
+    "code_blocks": 79,
+    "chars": 154056,
+    "status": "ok"
+  },
+  "documentacion__manuales__WSSEG-ManualParaElDesarrollador_ARCA.pdf": {
+    "md": "pdf-md/documentacion__manuales__WSSEG-ManualParaElDesarrollador_ARCA/documentacion__manuales__WSSEG-ManualParaElDesarrollador_ARCA.md",
+    "pages": 29,
+    "images": 29,
+    "code_blocks": 36,
+    "chars": 55220,
+    "status": "ok"
+  },
+  "documentacion__manuales__manual-desarrollador-ARCA-COMPG.pdf": {
+    "md": "pdf-md/documentacion__manuales__manual-desarrollador-ARCA-COMPG/documentacion__manuales__manual-desarrollador-ARCA-COMPG.md",
+    "pages": 203,
+    "images": 205,
+    "code_blocks": 124,
+    "chars": 372973,
+    "status": "ok"
+  },
+  "documentacion__manuales__manualdesarrolladorWSRGIVA.pdf": {
+    "md": "pdf-md/documentacion__manuales__manualdesarrolladorWSRGIVA/documentacion__manuales__manualdesarrolladorWSRGIVA.md",
+    "pages": 14,
+    "images": 3,
+    "code_blocks": 5,
+    "chars": 24202,
+    "status": "ok"
+  },
+  "documentos__Manual-Desarrollador-wConsDepFiel.pdf": {
+    "md": "pdf-md/documentos__Manual-Desarrollador-wConsDepFiel/documentos__Manual-Desarrollador-wConsDepFiel.md",
+    "pages": 20,
+    "images": 20,
+    "code_blocks": 20,
+    "chars": 30190,
+    "status": "ok"
+  },
+  "documentos__ManualDesa-wgestiendaslibres.pdf": {
+    "md": "pdf-md/documentos__ManualDesa-wgestiendaslibres/documentos__ManualDesa-wgestiendaslibres.md",
+    "pages": 71,
+    "images": 107,
+    "code_blocks": 0,
+    "chars": 196160,
+    "status": "ok"
+  },
+  "documentos__ManualDesaDigDepFiel.pdf": {
+    "md": "pdf-md/documentos__ManualDesaDigDepFiel/documentos__ManualDesaDigDepFiel.md",
+    "pages": 20,
+    "images": 14,
+    "code_blocks": 6,
+    "chars": 35327,
+    "status": "ok"
+  },
+  "documentos__Manual_del_Desarrollador_wgestabref.pdf": {
+    "md": "pdf-md/documentos__Manual_del_Desarrollador_wgestabref/documentos__Manual_del_Desarrollador_wgestabref.md",
+    "pages": 28,
+    "images": 25,
+    "code_blocks": 0,
+    "chars": 37296,
+    "status": "ok"
+  },
+  "documentos__manual-wscpe.pdf": {
+    "md": "pdf-md/documentos__manual-wscpe/documentos__manual-wscpe.md",
+    "pages": 275,
+    "images": 279,
+    "code_blocks": 345,
+    "chars": 409453,
+    "status": "ok"
+  },
+  "fe__ayuda__documentos__Web-Service-MTXCA-Homo-Externa.pdf": {
+    "md": "pdf-md/fe__ayuda__documentos__Web-Service-MTXCA-Homo-Externa/fe__ayuda__documentos__Web-Service-MTXCA-Homo-Externa.md",
+    "pages": 384,
+    "images": 240,
+    "code_blocks": 259,
+    "chars": 476644,
+    "status": "ok"
+  },
+  "fe__ayuda__documentos__wsbfev1-RG-5427-y-2861.pdf": {
+    "md": "pdf-md/fe__ayuda__documentos__wsbfev1-RG-5427-y-2861/fe__ayuda__documentos__wsbfev1-RG-5427-y-2861.md",
+    "pages": 39,
+    "images": 41,
+    "code_blocks": 39,
+    "chars": 89879,
+    "status": "ok"
+  },
+  "fe__ayuda__documentos__wsfev1-RG-4291.pdf": {
+    "md": "pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/fe__ayuda__documentos__wsfev1-RG-4291.md",
+    "pages": 202,
+    "images": 203,
+    "code_blocks": 123,
+    "chars": 369015,
+    "status": "ok"
+  },
+  "fe__ayuda__documentos__wsmtxca-RG-2904.pdf": {
+    "md": "pdf-md/fe__ayuda__documentos__wsmtxca-RG-2904/fe__ayuda__documentos__wsmtxca-RG-2904.md",
+    "pages": 380,
+    "images": 238,
+    "code_blocks": 245,
+    "chars": 473393,
+    "status": "ok"
+  },
+  "fe__ayuda__documentos__wsseg-RG-2668.pdf": {
+    "md": "pdf-md/fe__ayuda__documentos__wsseg-RG-2668/fe__ayuda__documentos__wsseg-RG-2668.md",
+    "pages": 29,
+    "images": 29,
+    "code_blocks": 31,
+    "chars": 54635,
+    "status": "ok"
+  },
+  "juegosdeazar__documentos__WebServiceJAZA.pdf": {
+    "md": "pdf-md/juegosdeazar__documentos__WebServiceJAZA/juegosdeazar__documentos__WebServiceJAZA.md",
+    "pages": 81,
+    "images": 222,
+    "code_blocks": 0,
+    "chars": 95420,
+    "status": "ok"
+  },
+  "juegosdeazar__documentos__Web_Service_JAZA_20240122_v1.0.5.pdf": {
+    "md": "pdf-md/juegosdeazar__documentos__Web_Service_JAZA_20240122_v1.0.5/juegosdeazar__documentos__Web_Service_JAZA_20240122_v1.0.5.md",
+    "pages": 82,
+    "images": 7,
+    "code_blocks": 0,
+    "chars": 143675,
+    "status": "ok"
+  },
+  "registroICBD__manual_wsicdb1.1.pdf": {
+    "md": "pdf-md/registroICBD__manual_wsicdb1.1/registroICBD__manual_wsicdb1.1.md",
+    "pages": 39,
+    "images": 3,
+    "code_blocks": 72,
+    "chars": 65314,
+    "status": "ok"
+  },
+  "registroICBD__manual_wsicdb1.2.pdf": {
+    "md": "pdf-md/registroICBD__manual_wsicdb1.2/registroICBD__manual_wsicdb1.2.md",
+    "pages": 41,
+    "images": 5,
+    "code_blocks": 74,
+    "chars": 66549,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-2.0.3.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-2.0.3/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-2.0.3.md",
+    "pages": 91,
+    "images": 104,
+    "code_blocks": 0,
+    "chars": 116900,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-v2.0.4.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-v2.0.4/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-v2.0.4.md",
+    "pages": 95,
+    "images": 123,
+    "code_blocks": 0,
+    "chars": 110318,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR v2_0_9.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR_v2_0_9/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR_v2_0_9.md",
+    "pages": 98,
+    "images": 132,
+    "code_blocks": 0,
+    "chars": 131424,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_2.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_2/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_2.md",
+    "pages": 93,
+    "images": 106,
+    "code_blocks": 0,
+    "chars": 117642,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_6.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_6/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_6.md",
+    "pages": 95,
+    "images": 133,
+    "code_blocks": 0,
+    "chars": 123156,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_7.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_7/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_7.md",
+    "pages": 95,
+    "images": 124,
+    "code_blocks": 0,
+    "chars": 123036,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_8.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_8/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_8.md",
+    "pages": 108,
+    "images": 130,
+    "code_blocks": 0,
+    "chars": 127012,
+    "status": "ok"
+  },
+  "remitoElecAzucar__Manual_Desarrollador_WSREMAZUCAR.pdf": {
+    "md": "pdf-md/remitoElecAzucar__Manual_Desarrollador_WSREMAZUCAR/remitoElecAzucar__Manual_Desarrollador_WSREMAZUCAR.md",
+    "pages": 86,
+    "images": 110,
+    "code_blocks": 0,
+    "chars": 117782,
+    "status": "ok"
+  },
+  "remitoElecCarnico__Manual-Desarrollador-WSREMCARNE-v3-4.pdf": {
+    "md": "pdf-md/remitoElecCarnico__Manual-Desarrollador-WSREMCARNE-v3-4/remitoElecCarnico__Manual-Desarrollador-WSREMCARNE-v3-4.md",
+    "pages": 153,
+    "images": 151,
+    "code_blocks": 5,
+    "chars": 206869,
+    "status": "ok"
+  },
+  "remitoElecCarnico__Manual_Desarrollador_WSREMCARNE v3_2.pdf": {
+    "md": "pdf-md/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_2/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_2.md",
+    "pages": 123,
+    "images": 138,
+    "code_blocks": 5,
+    "chars": 157825,
+    "status": "ok"
+  },
+  "remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_1.pdf": {
+    "md": "pdf-md/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_1/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_1.md",
+    "pages": 115,
+    "images": 124,
+    "code_blocks": 4,
+    "chars": 146188,
+    "status": "ok"
+  },
+  "remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_5.pdf": {
+    "md": "pdf-md/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_5/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_5.md",
+    "pages": 156,
+    "images": 153,
+    "code_blocks": 36,
+    "chars": 209289,
+    "status": "ok"
+  },
+  "remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_6.pdf": {
+    "md": "pdf-md/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_6/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_6.md",
+    "pages": 156,
+    "images": 153,
+    "code_blocks": 10,
+    "chars": 213624,
+    "status": "ok"
+  },
+  "remitoHTSDMT__Manual_Desarrollador_WSREMHARINA_v2.9.pdf": {
+    "md": "pdf-md/remitoHTSDMT__Manual_Desarrollador_WSREMHARINA_v2.9/remitoHTSDMT__Manual_Desarrollador_WSREMHARINA_v2.9.md",
+    "pages": 145,
+    "images": 134,
+    "code_blocks": 6,
+    "chars": 225890,
+    "status": "ok"
+  },
+  "sistemaIntegralRetenElect__SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0.pdf": {
+    "md": "pdf-md/sistemaIntegralRetenElect__SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0/sistemaIntegralRetenElect__SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0.md",
+    "pages": 16,
+    "images": 3,
+    "code_blocks": 3,
+    "chars": 29595,
+    "status": "ok"
+  },
+  "tabaco__manual-wsltv-1.4.pdf": {
+    "md": "pdf-md/tabaco__manual-wsltv-1.4/tabaco__manual-wsltv-1.4.md",
+    "pages": 72,
+    "images": 4,
+    "code_blocks": 0,
+    "chars": 106910,
+    "status": "ok"
+  },
+  "tabaco__manual_wsltv_1.0.pdf": {
+    "md": "pdf-md/tabaco__manual_wsltv_1.0/tabaco__manual_wsltv_1.0.md",
+    "pages": 63,
+    "images": 2,
+    "code_blocks": 0,
+    "chars": 96091,
+    "status": "ok"
+  },
+  "tabaco__manual_wsltv_1.1.pdf": {
+    "md": "pdf-md/tabaco__manual_wsltv_1.1/tabaco__manual_wsltv_1.1.md",
+    "pages": 62,
+    "images": 3,
+    "code_blocks": 0,
+    "chars": 96060,
+    "status": "ok"
+  },
+  "tabaco__manual_wsltv_1.2.pdf": {
+    "md": "pdf-md/tabaco__manual_wsltv_1.2/tabaco__manual_wsltv_1.2.md",
+    "pages": 67,
+    "images": 2,
+    "code_blocks": 0,
+    "chars": 99156,
+    "status": "ok"
+  },
+  "tabaco__manual_wsltv_1.3.pdf": {
+    "md": "pdf-md/tabaco__manual_wsltv_1.3/tabaco__manual_wsltv_1.3.md",
+    "pages": 72,
+    "images": 4,
+    "code_blocks": 0,
+    "chars": 106783,
+    "status": "ok"
+  },
+  "wEnysa__wEnysa-ManualDesarrollador.pdf": {
+    "md": "pdf-md/wEnysa__wEnysa-ManualDesarrollador/wEnysa__wEnysa-ManualDesarrollador.md",
+    "pages": 25,
+    "images": 27,
+    "code_blocks": 16,
+    "chars": 40077,
+    "status": "ok"
+  },
+  "ws-padron-a13__manual-ws-sr-padron-a13-v1.4.pdf": {
+    "md": "pdf-md/ws-padron-a13__manual-ws-sr-padron-a13-v1.4/ws-padron-a13__manual-ws-sr-padron-a13-v1.4.md",
+    "pages": 25,
+    "images": 27,
+    "code_blocks": 0,
+    "chars": 30826,
+    "status": "ok"
+  },
+  "ws_sr_padron_a100__manual_ws_sr_padron_a100_v2.1.pdf": {
+    "md": "pdf-md/ws_sr_padron_a100__manual_ws_sr_padron_a100_v2.1/ws_sr_padron_a100__manual_ws_sr_padron_a100_v2.1.md",
+    "pages": 17,
+    "images": 0,
+    "code_blocks": 0,
+    "chars": 21529,
+    "status": "ok"
+  },
+  "ws_sr_padron_a10__manual_ws_sr_padron_a10_v1.2.pdf": {
+    "md": "pdf-md/ws_sr_padron_a10__manual_ws_sr_padron_a10_v1.2/ws_sr_padron_a10__manual_ws_sr_padron_a10_v1.2.md",
+    "pages": 14,
+    "images": 2,
+    "code_blocks": 0,
+    "chars": 18302,
+    "status": "ok"
+  },
+  "ws_sr_padron_a4__manual_ws_sr_padron_a4_v1.3.pdf": {
+    "md": "pdf-md/ws_sr_padron_a4__manual_ws_sr_padron_a4_v1.3/ws_sr_padron_a4__manual_ws_sr_padron_a4_v1.3.md",
+    "pages": 30,
+    "images": 20,
+    "code_blocks": 0,
+    "chars": 35025,
+    "status": "ok"
+  },
+  "wsapoc__ManualUsuario-1.0.9.pdf": {
+    "md": "pdf-md/wsapoc__ManualUsuario-1.0.9/wsapoc__ManualUsuario-1.0.9.md",
+    "pages": 10,
+    "images": 19,
+    "code_blocks": 0,
+    "chars": 9826,
+    "status": "ok"
+  },
+  "wscec__manual-wscec.pdf": {
+    "md": "pdf-md/wscec__manual-wscec/wscec__manual-wscec.md",
+    "pages": 27,
+    "images": 32,
+    "code_blocks": 1,
+    "chars": 37503,
+    "status": "ok"
+  },
+  "wsddjj__WSPresentaciondeDDJJManualparaelDesarrollador.pdf": {
+    "md": "pdf-md/wsddjj__WSPresentaciondeDDJJManualparaelDesarrollador/wsddjj__WSPresentaciondeDDJJManualparaelDesarrollador.md",
+    "pages": 15,
+    "images": 5,
+    "code_blocks": 0,
+    "chars": 23911,
+    "status": "ok"
+  },
+  "wslum__manual_wslum1.3.pdf": {
+    "md": "pdf-md/wslum__manual_wslum1.3/wslum__manual_wslum1.3.md",
+    "pages": 82,
+    "images": 3,
+    "code_blocks": 0,
+    "chars": 138750,
+    "status": "ok"
+  },
+  "wslum__manual_wslum1.4.pdf": {
+    "md": "pdf-md/wslum__manual_wslum1.4/wslum__manual_wslum1.4.md",
+    "pages": 82,
+    "images": 2,
+    "code_blocks": 0,
+    "chars": 134309,
+    "status": "ok"
+  }
+}

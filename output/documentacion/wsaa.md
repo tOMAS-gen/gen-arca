@@ -27,10 +27,10 @@ Una vez obtenido el certificado digital, hay que asociarlo al Web Service de neg
 
 - **Documentación**
 
-  - [¿Cómo obtener el Certificado Digital para entorno de producción?](../assets/pdf/WSAA__wsaa_obtener_certificado_produccion.pdf)
-  - [¿Cómo asociar el Certificado Digital a un WSN (Web Service de Negocio)?](../assets/pdf/WSAA__wsaa_asociar_certificado_a_wsn_produccion.pdf)
-  - [Especificación Técnica del WebService de Autenticación y Autorización](../assets/pdf/WSAA__Especificacion_Tecnica_WSAA_1.2.2.pdf)
-  - [Manual del Desarrollador del WSAA](../assets/pdf/WSAA__WSAAmanualDev.pdf)
+  - [¿Cómo obtener el Certificado Digital para entorno de producción?](../assets/pdf/WSAA__wsaa_obtener_certificado_produccion.pdf) · [MD](../pdf-md/WSAA__wsaa_obtener_certificado_produccion/WSAA__wsaa_obtener_certificado_produccion.md)
+  - [¿Cómo asociar el Certificado Digital a un WSN (Web Service de Negocio)?](../assets/pdf/WSAA__wsaa_asociar_certificado_a_wsn_produccion.pdf) · [MD](../pdf-md/WSAA__wsaa_asociar_certificado_a_wsn_produccion/WSAA__wsaa_asociar_certificado_a_wsn_produccion.md)
+  - [Especificación Técnica del WebService de Autenticación y Autorización](../assets/pdf/WSAA__Especificacion_Tecnica_WSAA_1.2.2.pdf) · [MD](../pdf-md/WSAA__Especificacion_Tecnica_WSAA_1.2.2/WSAA__Especificacion_Tecnica_WSAA_1.2.2.md)
+  - [Manual del Desarrollador del WSAA](../assets/pdf/WSAA__WSAAmanualDev.pdf) · [MD](../pdf-md/WSAA__WSAAmanualDev/WSAA__WSAAmanualDev.md)
 - **Ejemplos de aplicaciones clientes del WSAA**
 
   [![Descripcion de la imagen](../assets/img/documentacion__images__Java70.jpg)](../assets/files/WSAA__ejemplos__wsaa_client_java.tgz)

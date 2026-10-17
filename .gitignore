@@ -2,3 +2,4 @@
 __pycache__/
 output/assets/
 output/_verify/html/
+output/pdf-md/*/images/
