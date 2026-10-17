@@ -1,0 +1,861 @@
+{
+  "pages": {
+    "https://www.afip.gob.ar/ws/": {
+      "file": "index.md",
+      "status": "ok",
+      "bytes": 1079
+    },
+    "https://www.afip.gob.ar/ws/programadores/web-services-SOAP.asp": {
+      "file": "programadores/web-services-SOAP.md",
+      "status": "ok",
+      "bytes": 899
+    },
+    "https://www.afip.gob.ar/ws/documentacion/arquitectura-general.asp": {
+      "file": "documentacion/arquitectura-general.md",
+      "status": "ok",
+      "bytes": 2831
+    },
+    "https://www.afip.gob.ar/ws/aplicativos/herramientas.asp": {
+      "file": "aplicativos/herramientas.md",
+      "status": "ok",
+      "bytes": 1941
+    },
+    "https://www.afip.gob.ar/ws/menu-ayuda/normativa.asp": {
+      "file": "menu-ayuda/normativa.md",
+      "status": "ok",
+      "bytes": 1302
+    },
+    "https://www.afip.gob.ar/ws/programadores/entornos-disponibles.asp": {
+      "file": "programadores/entornos-disponibles.md",
+      "status": "ok",
+      "bytes": 563
+    },
+    "https://www.afip.gob.ar/ws/programadores/certificados-digitales.asp": {
+      "file": "programadores/certificados-digitales.md",
+      "status": "ok",
+      "bytes": 1070
+    },
+    "https://www.afip.gob.ar/ws/documentacion/certificados.asp": {
+      "file": "documentacion/certificados.md",
+      "status": "ok",
+      "bytes": 2426
+    },
+    "https://www.afip.gob.ar/ws/documentacion/wsaa.asp": {
+      "file": "documentacion/wsaa.md",
+      "status": "ok",
+      "bytes": 3096
+    },
+    "https://www.afip.gob.ar/ws/documentacion/autoridades-certificantes.asp": {
+      "file": "documentacion/autoridades-certificantes.md",
+      "status": "ok",
+      "bytes": 895
+    },
+    "https://www.afip.gob.ar/ws/documentacion/ws-factura-electronica.asp": {
+      "file": "documentacion/ws-factura-electronica.md",
+      "status": "ok",
+      "bytes": 3083
+    },
+    "https://www.afip.gob.ar/ws/documentacion/catalogo.asp": {
+      "file": "documentacion/catalogo.md",
+      "status": "ok",
+      "bytes": 22808
+    },
+    "https://www.afip.gob.ar/ws/documentacion/cronograma-TLS.asp": {
+      "file": "documentacion/cronograma-TLS.md",
+      "status": "ok",
+      "bytes": 1117
+    },
+    "https://www.afip.gob.ar/ws/documentacion/servicios-migrados.asp": {
+      "file": "documentacion/servicios-migrados.md",
+      "status": "ok",
+      "bytes": 1737
+    },
+    "https://www.afip.gob.ar/ws/menu-ayuda/preguntas-frecuentes.asp": {
+      "file": "menu-ayuda/preguntas-frecuentes.md",
+      "status": "ok",
+      "bytes": 630
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/index.html": {
+      "file": "WSASS/html/index.md",
+      "status": "ok",
+      "bytes": 1141
+    },
+    "https://www.afip.gob.ar/ws/documentacion/homologacion-externa.asp": {
+      "file": "documentacion/homologacion-externa.md",
+      "status": "ok",
+      "bytes": 826
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/introduccion.html": {
+      "file": "WSASS/html/introduccion.md",
+      "status": "ok",
+      "bytes": 1402
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/funcionalidades.html": {
+      "file": "WSASS/html/funcionalidades.md",
+      "status": "ok",
+      "bytes": 1970
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/conceptos.html": {
+      "file": "WSASS/html/conceptos.md",
+      "status": "ok",
+      "bytes": 3229
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/generarcsr.html": {
+      "file": "WSASS/html/generarcsr.md",
+      "status": "ok",
+      "bytes": 3029
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/crearcertificado.html": {
+      "file": "WSASS/html/crearcertificado.md",
+      "status": "ok",
+      "bytes": 4378
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/crearautorizacion.html": {
+      "file": "WSASS/html/crearautorizacion.md",
+      "status": "ok",
+      "bytes": 1993
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/agregarcertificado.html": {
+      "file": "WSASS/html/agregarcertificado.md",
+      "status": "ok",
+      "bytes": 1786
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/verservicios.html": {
+      "file": "WSASS/html/verservicios.md",
+      "status": "ok",
+      "bytes": 1208
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/vercertificados.html": {
+      "file": "WSASS/html/vercertificados.md",
+      "status": "ok",
+      "bytes": 1241
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/verautorizaciones.html": {
+      "file": "WSASS/html/verautorizaciones.md",
+      "status": "ok",
+      "bytes": 1410
+    },
+    "https://www.afip.gob.ar/ws/WSASS/html/eliminarautorizacion.html": {
+      "file": "WSASS/html/eliminarautorizacion.md",
+      "status": "ok",
+      "bytes": 1665
+    }
+  },
+  "assets": {
+    "https://www.afip.gob.ar/ws/documentacion/images/arquitecturaws.png": {
+      "file": "assets/img/documentacion__images__arquitecturaws.png",
+      "status": "cached",
+      "bytes": 19459
+    },
+    "https://www.afip.gob.ar/ws/WSASS/WSASS_como_adherirse.pdf": {
+      "file": "assets/pdf/WSASS__WSASS_como_adherirse.pdf",
+      "status": "cached",
+      "bytes": 822908
+    },
+    "https://www.afip.gob.ar/ws/WSASS/WSASS_manual.pdf": {
+      "file": "assets/pdf/WSASS__WSASS_manual.pdf",
+      "status": "cached",
+      "bytes": 1343734
+    },
+    "https://www.afip.gob.ar/ws/WSASS/Cadena_de_certificacion_homo_2014_2024.zip": {
+      "file": "assets/files/WSASS__Cadena_de_certificacion_homo_2014_2024.zip",
+      "status": "cached",
+      "bytes": 4135
+    },
+    "https://www.afip.gob.ar/ws/WSASS/Cadena_de_certificacion_homo_2022_2034.zip": {
+      "file": "assets/files/WSASS__Cadena_de_certificacion_homo_2022_2034.zip",
+      "status": "cached",
+      "bytes": 4378
+    },
+    "https://www.afip.gob.ar/ws/documentacion/certificados/Cadena_de_certificacion_prod_2016_2024.zip": {
+      "file": "assets/files/documentacion__certificados__Cadena_de_certificacion_prod_2016_2024.zip",
+      "status": "cached",
+      "bytes": 4492
+    },
+    "https://www.afip.gob.ar/ws/documentacion/certificados/Cadena_de_certificacion_prod_2024_2035.zip": {
+      "file": "assets/files/documentacion__certificados__Cadena_de_certificacion_prod_2024_2035.zip",
+      "status": "cached",
+      "bytes": 4585
+    },
+    "https://www.afip.gob.ar/ws/WSAA/WSAA.ObtenerCertificado.pdf": {
+      "file": "assets/pdf/WSAA__WSAA.ObtenerCertificado.pdf",
+      "status": "cached",
+      "bytes": 740868
+    },
+    "https://www.afip.gob.ar/ws/WSAA/ADMINREL.DelegarWS.pdf": {
+      "file": "assets/pdf/WSAA__ADMINREL.DelegarWS.pdf",
+      "status": "cached",
+      "bytes": 1408878
+    },
+    "https://www.afip.gob.ar/ws/WSAA/wsaa_obtener_certificado_produccion.pdf": {
+      "file": "assets/pdf/WSAA__wsaa_obtener_certificado_produccion.pdf",
+      "status": "cached",
+      "bytes": 720034
+    },
+    "https://www.afip.gob.ar/ws/WSAA/wsaa_asociar_certificado_a_wsn_produccion.pdf": {
+      "file": "assets/pdf/WSAA__wsaa_asociar_certificado_a_wsn_produccion.pdf",
+      "status": "cached",
+      "bytes": 664044
+    },
+    "https://www.afip.gob.ar/ws/WSAA/Especificacion_Tecnica_WSAA_1.2.2.pdf": {
+      "file": "assets/pdf/WSAA__Especificacion_Tecnica_WSAA_1.2.2.pdf",
+      "status": "cached",
+      "bytes": 620313
+    },
+    "https://www.afip.gob.ar/ws/WSAA/WSAAmanualDev.pdf": {
+      "file": "assets/pdf/WSAA__WSAAmanualDev.pdf",
+      "status": "cached",
+      "bytes": 1656151
+    },
+    "https://www.afip.gob.ar/ws/WSAA/ejemplos/wsaa_client_java.tgz": {
+      "file": "assets/files/WSAA__ejemplos__wsaa_client_java.tgz",
+      "status": "cached",
+      "bytes": 15923
+    },
+    "https://www.afip.gob.ar/ws/WSAA/ejemplos/wsaa-client-php.zip": {
+      "file": "assets/files/WSAA__ejemplos__wsaa-client-php.zip",
+      "status": "cached",
+      "bytes": 2615
+    },
+    "https://www.afip.gob.ar/ws/WSAA/ejemplos/dev-wsaa-cliente-dotnet-cs.zip": {
+      "file": "assets/files/WSAA__ejemplos__dev-wsaa-cliente-dotnet-cs.zip",
+      "status": "cached",
+      "bytes": 64195
+    },
+    "https://www.afip.gob.ar/ws/WSAA/ejemplos/dev-wsaa-cliente-dotnet-vb.zip": {
+      "file": "assets/files/WSAA__ejemplos__dev-wsaa-cliente-dotnet-vb.zip",
+      "status": "cached",
+      "bytes": 80706
+    },
+    "https://www.afip.gob.ar/ws/WSAA/ejemplos/dev-wsaa-cliente-powershell.zip": {
+      "file": "assets/files/WSAA__ejemplos__dev-wsaa-cliente-powershell.zip",
+      "status": "cached",
+      "bytes": 48293
+    },
+    "https://www.afip.gob.ar/ws/documentacion/images/Java70.jpg": {
+      "file": "assets/img/documentacion__images__Java70.jpg",
+      "status": "cached",
+      "bytes": 14765
+    },
+    "https://www.afip.gob.ar/ws/documentacion/images/PHP80.jpg": {
+      "file": "assets/img/documentacion__images__PHP80.jpg",
+      "status": "cached",
+      "bytes": 14332
+    },
+    "https://www.afip.gob.ar/ws/documentacion/images/NET80.jpg": {
+      "file": "assets/img/documentacion__images__NET80.jpg",
+      "status": "cached",
+      "bytes": 17813
+    },
+    "https://www.afip.gob.ar/ws/documentacion/images/PowerShell80.png": {
+      "file": "assets/img/documentacion__images__PowerShell80.png",
+      "status": "cached",
+      "bytes": 6838
+    },
+    "https://www.afip.gob.ar/ws/documentacion/manuales/WSSEG-ManualParaElDesarrollador_ARCA.pdf": {
+      "file": "assets/pdf/documentacion__manuales__WSSEG-ManualParaElDesarrollador_ARCA.pdf",
+      "status": "cached",
+      "bytes": 992236
+    },
+    "https://www.afip.gob.ar/ws/documentacion/manuales/WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA.pdf": {
+      "file": "assets/pdf/documentacion__manuales__WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA.pdf",
+      "status": "cached",
+      "bytes": 1864290
+    },
+    "https://www.afip.gob.ar/ws/documentacion/manuales/Manual_Desarrollador_WSCT_v1.6.4.pdf": {
+      "file": "assets/pdf/documentacion__manuales__Manual_Desarrollador_WSCT_v1.6.4.pdf",
+      "status": "cached",
+      "bytes": 2357167
+    },
+    "https://www.afip.gob.ar/ws/documentacion/manuales/manual-desarrollador-ARCA-COMPG.pdf": {
+      "file": "assets/pdf/documentacion__manuales__manual-desarrollador-ARCA-COMPG.pdf",
+      "status": "cached",
+      "bytes": 4053251
+    },
+    "https://www.afip.gob.ar/fe/ayuda/documentos/wsmtxca-RG-2904.pdf": {
+      "file": "assets/pdf/fe__ayuda__documentos__wsmtxca-RG-2904.pdf",
+      "status": "cached",
+      "bytes": 6429087
+    },
+    "https://www.afip.gob.ar/ws/documentacion/manuales/WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0.pdf": {
+      "file": "assets/pdf/documentacion__manuales__WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0.pdf",
+      "status": "cached",
+      "bytes": 421285
+    },
+    "https://www.afip.gob.ar/ws/agrREPROWEB/manual_desarrollador_wsagr.pdf": {
+      "file": "assets/pdf/agrREPROWEB__manual_desarrollador_wsagr.pdf",
+      "status": "cached",
+      "bytes": 2006741
+    },
+    "https://www.afip.gob.ar/ws/WSBFE/WSBFE - Manual para el desarrollador_V1_1.pdf": {
+      "file": "assets/pdf/WSBFE__WSBFE - Manual para el desarrollador_V1_1.pdf",
+      "status": "cached",
+      "bytes": 2161990
+    },
+    "https://www.afip.gob.ar/ws/WSBFE/WSBFE-GuiaAdicionalParaElProgramador.pdf": {
+      "file": "assets/pdf/WSBFE__WSBFE-GuiaAdicionalParaElProgramador.pdf",
+      "status": "cached",
+      "bytes": 119379
+    },
+    "https://www.afip.gob.ar/ws/WSBFE/ejemplos/wsbfe_cliente_dotnet2-13.04.24.zip": {
+      "file": "assets/files/WSBFE__ejemplos__wsbfe_cliente_dotnet2-13.04.24.zip",
+      "status": "cached",
+      "bytes": 181149
+    },
+    "https://www.afip.gob.ar/ws/documentos/manual-wscpe.pdf": {
+      "file": "assets/pdf/documentos__manual-wscpe.pdf",
+      "status": "cached",
+      "bytes": 5588610
+    },
+    "https://www.afip.gob.ar/ws/WSCTA/WSCTA-ManualParaElDesarrollador.pdf": {
+      "file": "assets/pdf/WSCTA__WSCTA-ManualParaElDesarrollador.pdf",
+      "status": "cached",
+      "bytes": 707712
+    },
+    "https://www.afip.gob.ar/ws/WSCTA/README.txt": {
+      "file": "assets/files/WSCTA__README.txt",
+      "status": "cached",
+      "bytes": 399
+    },
+    "https://www.afip.gob.ar/ws/WSCTA/ejemplos/wscta-client-php.zip": {
+      "file": "assets/files/WSCTA__ejemplos__wscta-client-php.zip",
+      "status": "cached",
+      "bytes": 3676
+    },
+    "https://www.afip.gob.ar/ws/WSCDCV1/WSCDC-manual-desarrollador-v4.pdf": {
+      "file": "assets/pdf/WSCDCV1__WSCDC-manual-desarrollador-v4.pdf",
+      "status": "cached",
+      "bytes": 934294
+    },
+    "https://www.afip.gob.ar/ws/WSCDCV1/WSCDC_manual_desarrollador_v.3.pdf": {
+      "file": "assets/pdf/WSCDCV1__WSCDC_manual_desarrollador_v.3.pdf",
+      "status": "cached",
+      "bytes": 1158634
+    },
+    "https://www.afip.gob.ar/ws/WSCDCV1/WSCDC_manual_desarrollador_v.2.pdf": {
+      "file": "assets/pdf/WSCDCV1__WSCDC_manual_desarrollador_v.2.pdf",
+      "status": "cached",
+      "bytes": 1127016
+    },
+    "https://www.afip.gob.ar/ws/WSCDCV1/ManualDelDesarrolladorWSCDCV1.pdf": {
+      "file": "assets/pdf/WSCDCV1__ManualDelDesarrolladorWSCDCV1.pdf",
+      "status": "cached",
+      "bytes": 1224265
+    },
+    "https://www.afip.gob.ar/ws/WSCI/manual_ws_sr_ws_constancia_inscripcion.pdf": {
+      "file": "assets/pdf/WSCI__manual_ws_sr_ws_constancia_inscripcion.pdf",
+      "status": "cached",
+      "bytes": 1025136
+    },
+    "https://www.afip.gob.ar/ws/ws_sr_padron_a4/manual_ws_sr_padron_a4_v1.3.pdf": {
+      "file": "assets/pdf/ws_sr_padron_a4__manual_ws_sr_padron_a4_v1.3.pdf",
+      "status": "cached",
+      "bytes": 2019473
+    },
+    "https://www.afip.gob.ar/ws/ws_sr_padron_a4/datos-prueba-padron-a4.txt": {
+      "file": "assets/files/ws_sr_padron_a4__datos-prueba-padron-a4.txt",
+      "status": "cached",
+      "bytes": 477
+    },
+    "https://www.afip.gob.ar/ws/ws_sr_padron_a10/manual_ws_sr_padron_a10_v1.2.pdf": {
+      "file": "assets/pdf/ws_sr_padron_a10__manual_ws_sr_padron_a10_v1.2.pdf",
+      "status": "cached",
+      "bytes": 277357
+    },
+    "https://www.afip.gob.ar/ws/ws-padron-a13/manual-ws-sr-padron-a13-v1.4.pdf": {
+      "file": "assets/pdf/ws-padron-a13__manual-ws-sr-padron-a13-v1.4.pdf",
+      "status": "cached",
+      "bytes": 561325
+    },
+    "https://www.afip.gob.ar/ws/ws_sr_padron_a100/manual_ws_sr_padron_a100_v2.1.pdf": {
+      "file": "assets/pdf/ws_sr_padron_a100__manual_ws_sr_padron_a100_v2.1.pdf",
+      "status": "cached",
+      "bytes": 771194
+    },
+    "https://www.afip.gob.ar/ws/wscec/manual-wscec.pdf": {
+      "file": "assets/pdf/wscec__manual-wscec.pdf",
+      "status": "cached",
+      "bytes": 2715472
+    },
+    "https://www.afip.gob.ar/ws/wsapoc/ManualUsuario-1.0.9.pdf": {
+      "file": "assets/pdf/wsapoc__ManualUsuario-1.0.9.pdf",
+      "status": "cached",
+      "bytes": 665636
+    },
+    "https://www.afip.gob.ar/ws/SudContrataciones/manual_sud_contrataciones.pdf": {
+      "file": "assets/pdf/SudContrataciones__manual_sud_contrataciones.pdf",
+      "status": "cached",
+      "bytes": 500042
+    },
+    "https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.3.pdf": {
+      "file": "assets/pdf/SudRestricciones__manual_sud_restricciones_1.3.pdf",
+      "status": "cached",
+      "bytes": 927543
+    },
+    "https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.2.pdf": {
+      "file": "assets/pdf/SudRestricciones__manual_sud_restricciones_1.2.pdf",
+      "status": "cached",
+      "bytes": 527623
+    },
+    "https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.1.pdf": {
+      "file": "assets/pdf/SudRestricciones__manual_sud_restricciones_1.1.pdf",
+      "status": "cached",
+      "bytes": 413297
+    },
+    "https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.0.pdf": {
+      "file": "assets/pdf/SudRestricciones__manual_sud_restricciones_1.0.pdf",
+      "status": "cached",
+      "bytes": 379652
+    },
+    "https://www.afip.gob.ar/ws/WSCComu/vecuwsconcomunicaciones.pdf": {
+      "file": "assets/pdf/WSCComu__vecuwsconcomunicaciones.pdf",
+      "status": "cached",
+      "bytes": 565839
+    },
+    "https://www.afip.gob.ar/ws/WSCREATEVEP/ManualParaElDesarrolladorDelCreateVEPwebService.pdf": {
+      "file": "assets/pdf/WSCREATEVEP__ManualParaElDesarrolladorDelCreateVEPwebService.pdf",
+      "status": "cached",
+      "bytes": 200576
+    },
+    "https://www.afip.gob.ar/ws/SETIWS-PAGO-API/Manual_para_el_desarrollador_setiws-pago-api.pdf": {
+      "file": "assets/pdf/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api.pdf",
+      "status": "cached",
+      "bytes": 649048
+    },
+    "https://www.afip.gob.ar/ws/SETIWS-PAGO-API/Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012.pdf": {
+      "file": "assets/pdf/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012.pdf",
+      "status": "cached",
+      "bytes": 1913747
+    },
+    "https://www.afip.gob.ar/juegosdeazar/documentos/Web_Service_JAZA_20240122_v1.0.5.pdf": {
+      "file": "assets/pdf/juegosdeazar__documentos__Web_Service_JAZA_20240122_v1.0.5.pdf",
+      "status": "cached",
+      "bytes": 1605464
+    },
+    "https://www.afip.gob.ar/juegosdeazar/documentos/WebServiceJAZA.pdf": {
+      "file": "assets/pdf/juegosdeazar__documentos__WebServiceJAZA.pdf",
+      "status": "cached",
+      "bytes": 4766567
+    },
+    "https://www.afip.gob.ar/ws/wslum/manual_wslum1.4.pdf": {
+      "file": "assets/pdf/wslum__manual_wslum1.4.pdf",
+      "status": "cached",
+      "bytes": 2717682
+    },
+    "https://www.afip.gob.ar/ws/wslum/manual_wslum1.3.pdf": {
+      "file": "assets/pdf/wslum__manual_wslum1.3.pdf",
+      "status": "cached",
+      "bytes": 2659619
+    },
+    "https://www.afip.gob.ar/ws/WSLCA/manual_wslca.pdf": {
+      "file": "assets/pdf/WSLCA__manual_wslca.pdf",
+      "status": "cached",
+      "bytes": 4222436
+    },
+    "https://www.afip.gob.ar/ws/tabaco/manual-wsltv-1.4.pdf": {
+      "file": "assets/pdf/tabaco__manual-wsltv-1.4.pdf",
+      "status": "cached",
+      "bytes": 2540581
+    },
+    "https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.3.pdf": {
+      "file": "assets/pdf/tabaco__manual_wsltv_1.3.pdf",
+      "status": "cached",
+      "bytes": 2499178
+    },
+    "https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.2.pdf": {
+      "file": "assets/pdf/tabaco__manual_wsltv_1.2.pdf",
+      "status": "cached",
+      "bytes": 2358838
+    },
+    "https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.1.pdf": {
+      "file": "assets/pdf/tabaco__manual_wsltv_1.1.pdf",
+      "status": "cached",
+      "bytes": 2368274
+    },
+    "https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.0.pdf": {
+      "file": "assets/pdf/tabaco__manual_wsltv_1.0.pdf",
+      "status": "cached",
+      "bytes": 2447850
+    },
+    "https://www.afip.gob.ar/ws/WSLiquiGranos/manual-wslpg.pdf": {
+      "file": "assets/pdf/WSLiquiGranos__manual-wslpg.pdf",
+      "status": "cached",
+      "bytes": 5001567
+    },
+    "https://www.afip.gob.ar/ws/WSLiquiGranos/wslpg _cliente_dotnet2-13.04.16.zip": {
+      "file": "assets/files/WSLiquiGranos__wslpg _cliente_dotnet2-13.04.16.zip",
+      "status": "cached",
+      "bytes": 108911
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/README.txt": {
+      "file": "assets/files/WSLSP__README.txt",
+      "status": "cached",
+      "bytes": 452
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_2.0.6.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_2.0.6.pdf",
+      "status": "cached",
+      "bytes": 821997
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_2.0.5.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_2.0.5.pdf",
+      "status": "cached",
+      "bytes": 820752
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual-wslsp-2.0.4.pdf": {
+      "file": "assets/pdf/WSLSP__manual-wslsp-2.0.4.pdf",
+      "status": "cached",
+      "bytes": 5397137
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_2.0.3.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_2.0.3.pdf",
+      "status": "cached",
+      "bytes": 5177933
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual-wslsp-2.0.0.pdf": {
+      "file": "assets/pdf/WSLSP__manual-wslsp-2.0.0.pdf",
+      "status": "cached",
+      "bytes": 5195449
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.7.1.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.7.1.pdf",
+      "status": "cached",
+      "bytes": 3836847
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.7.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.7.pdf",
+      "status": "cached",
+      "bytes": 3862347
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.6.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.6.pdf",
+      "status": "cached",
+      "bytes": 3705218
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.5.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.5.pdf",
+      "status": "cached",
+      "bytes": 8063536
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.4.1.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.4.1.pdf",
+      "status": "cached",
+      "bytes": 3691485
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.4.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.4.pdf",
+      "status": "cached",
+      "bytes": 3688196
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.3.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.3.pdf",
+      "status": "cached",
+      "bytes": 3618177
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.2.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.2.pdf",
+      "status": "cached",
+      "bytes": 2359793
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.1.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.1.pdf",
+      "status": "cached",
+      "bytes": 2943833
+    },
+    "https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.0.pdf": {
+      "file": "assets/pdf/WSLSP__manual_wslsp_1.0.pdf",
+      "status": "cached",
+      "bytes": 2779613
+    },
+    "https://www.afip.gob.ar/ws/Mi-argentina/MiArgentina-Webservice-Manual-del-Desarrollador-v2.2.pdf": {
+      "file": "assets/pdf/Mi-argentina__MiArgentina-Webservice-Manual-del-Desarrollador-v2.2.pdf",
+      "status": "cached",
+      "bytes": 625570
+    },
+    "https://www.afip.gob.ar/ws/WSSEG/WSSEG-GuiaAdicionalParaElProgramador.pdf": {
+      "file": "assets/pdf/WSSEG__WSSEG-GuiaAdicionalParaElProgramador.pdf",
+      "status": "cached",
+      "bytes": 91371
+    },
+    "https://www.afip.gob.ar/ws/WSSEG/F136_MOTIVOS.txt": {
+      "file": "assets/files/WSSEG__F136_MOTIVOS.txt",
+      "status": "cached",
+      "bytes": 1902
+    },
+    "https://www.afip.gob.ar/ws/WSSEG/README.txt": {
+      "file": "assets/files/WSSEG__README.txt",
+      "status": "cached",
+      "bytes": 491
+    },
+    "https://www.afip.gob.ar/ws/WSSEG/ejemplos/wsseg-client-php.zip": {
+      "file": "assets/files/WSSEG__ejemplos__wsseg-client-php.zip",
+      "status": "cached",
+      "bytes": 5879
+    },
+    "https://www.afip.gob.ar/ws/wsddjj/WSPresentaciondeDDJJManualparaelDesarrollador.pdf": {
+      "file": "assets/pdf/wsddjj__WSPresentaciondeDDJJManualparaelDesarrollador.pdf",
+      "status": "cached",
+      "bytes": 618740
+    },
+    "https://www.afip.gob.ar/ws/documentacion/manuales/manualdesarrolladorWSRGIVA.pdf": {
+      "file": "assets/pdf/documentacion__manuales__manualdesarrolladorWSRGIVA.pdf",
+      "status": "cached",
+      "bytes": 995818
+    },
+    "https://www.afip.gob.ar/ws/WSTABACO/Manual_Desarrollador_WSTABACO_v1_0.pdf": {
+      "file": "assets/pdf/WSTABACO__Manual_Desarrollador_WSTABACO_v1_0.pdf",
+      "status": "cached",
+      "bytes": 5496368
+    },
+    "https://www.afip.gob.ar/ws/registroICBD/manual_wsicdb1.2.pdf": {
+      "file": "assets/pdf/registroICBD__manual_wsicdb1.2.pdf",
+      "status": "cached",
+      "bytes": 1270434
+    },
+    "https://www.afip.gob.ar/ws/registroICBD/manual_wsicdb1.1.pdf": {
+      "file": "assets/pdf/registroICBD__manual_wsicdb1.1.pdf",
+      "status": "cached",
+      "bytes": 1163785
+    },
+    "https://www.afip.gob.ar/ws/remitoHTSDMT/Manual_Desarrollador_WSREMHARINA_v2.9.pdf": {
+      "file": "assets/pdf/remitoHTSDMT__Manual_Desarrollador_WSREMHARINA_v2.9.pdf",
+      "status": "cached",
+      "bytes": 4623132
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR v2_0_9.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR v2_0_9.pdf",
+      "status": "cached",
+      "bytes": 8753268
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_8.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_8.pdf",
+      "status": "cached",
+      "bytes": 7501558
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_7.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_7.pdf",
+      "status": "cached",
+      "bytes": 9440784
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_6.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_6.pdf",
+      "status": "cached",
+      "bytes": 7043799
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-Desarrollador-WSREMAZUCAR-v2.0.4.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-v2.0.4.pdf",
+      "status": "cached",
+      "bytes": 6425881
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-Desarrollador-WSREMAZUCAR-2.0.3.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-2.0.3.pdf",
+      "status": "cached",
+      "bytes": 3301673
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_2.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_2.pdf",
+      "status": "cached",
+      "bytes": 3282591
+    },
+    "https://www.afip.gob.ar/ws/remitoElecAzucar/Manual_Desarrollador_WSREMAZUCAR.pdf": {
+      "file": "assets/pdf/remitoElecAzucar__Manual_Desarrollador_WSREMAZUCAR.pdf",
+      "status": "cached",
+      "bytes": 3376701
+    },
+    "https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE_v3_6.pdf": {
+      "file": "assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_6.pdf",
+      "status": "cached",
+      "bytes": 4807466
+    },
+    "https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE_v3_5.pdf": {
+      "file": "assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_5.pdf",
+      "status": "cached",
+      "bytes": 14925534
+    },
+    "https://www.afip.gob.ar/ws/remitoElecCarnico/Manual-Desarrollador-WSREMCARNE-v3-4.pdf": {
+      "file": "assets/pdf/remitoElecCarnico__Manual-Desarrollador-WSREMCARNE-v3-4.pdf",
+      "status": "cached",
+      "bytes": 10845811
+    },
+    "https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE v3_2.pdf": {
+      "file": "assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE v3_2.pdf",
+      "status": "cached",
+      "bytes": 7923746
+    },
+    "https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE_v3_1.pdf": {
+      "file": "assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_1.pdf",
+      "status": "cached",
+      "bytes": 7314936
+    },
+    "https://www.afip.gob.ar/ws/sistemaIntegralRetenElect/SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0.pdf": {
+      "file": "assets/pdf/sistemaIntegralRetenElect__SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0.pdf",
+      "status": "cached",
+      "bytes": 495267
+    },
+    "https://www.afip.gob.ar/ws/TRABAJO_F931/TrabajoF931-ManualParaElDesarrollador.pdf": {
+      "file": "assets/pdf/TRABAJO_F931__TrabajoF931-ManualParaElDesarrollador.pdf",
+      "status": "cached",
+      "bytes": 519354
+    },
+    "https://www.afip.gob.ar/ws/TRABAJO_F931/README.txt": {
+      "file": "assets/files/TRABAJO_F931__README.txt",
+      "status": "cached",
+      "bytes": 396
+    },
+    "https://www.afip.gob.ar/ws/TRABAJO_F931/WS_SIPA-Casosdeprueba.xls": {
+      "file": "assets/files/TRABAJO_F931__WS_SIPA-Casosdeprueba.xls",
+      "status": "cached",
+      "bytes": 22016
+    },
+    "https://www.afip.gob.ar/ws/TRABAJO_F931/ejemplos/TrabajoF931_Cliente-php.zip": {
+      "file": "assets/files/TRABAJO_F931__ejemplos__TrabajoF931_Cliente-php.zip",
+      "status": "cached",
+      "bytes": 3344
+    },
+    "https://www.afip.gob.ar/ws/TRABAJO_F931/ejemplos/TrabajoF931_ClienteDemoDotNet_v1.0.0.0.zip": {
+      "file": "assets/files/TRABAJO_F931__ejemplos__TrabajoF931_ClienteDemoDotNet_v1.0.0.0.zip",
+      "status": "cached",
+      "bytes": 11462
+    },
+    "https://www.afip.gob.ar/ws/WDIAUTIDES/ManualDesarrollador-WdiaUtiDEs.pdf": {
+      "file": "assets/pdf/WDIAUTIDES__ManualDesarrollador-WdiaUtiDEs.pdf",
+      "status": "cached",
+      "bytes": 1487064
+    },
+    "https://www.afip.gob.ar/ws/WDEPMOVIMIENTOS/README.txt": {
+      "file": "assets/files/WDEPMOVIMIENTOS__README.txt",
+      "status": "cached",
+      "bytes": 537
+    },
+    "https://www.afip.gob.ar/ws/WGESINV/wgesinv-ManualParaElDesarrollador.pdf": {
+      "file": "assets/pdf/WGESINV__wgesinv-ManualParaElDesarrollador.pdf",
+      "status": "cached",
+      "bytes": 1065455
+    },
+    "https://www.afip.gob.ar/ws/WGESINV/README.txt": {
+      "file": "assets/files/WGESINV__README.txt",
+      "status": "cached",
+      "bytes": 515
+    },
+    "https://www.afip.gob.ar/ws/WGESINV/ejemplos/wgesinv-client-php.zip": {
+      "file": "assets/files/WGESINV__ejemplos__wgesinv-client-php.zip",
+      "status": "cached",
+      "bytes": 5469
+    },
+    "https://www.afip.gob.ar/ws/documentos/Manual_del_Desarrollador_wgestabref.pdf": {
+      "file": "assets/pdf/documentos__Manual_del_Desarrollador_wgestabref.pdf",
+      "status": "cached",
+      "bytes": 671362
+    },
+    "https://www.afip.gob.ar/ws/documentos/README.txt": {
+      "file": "assets/files/documentos__README.txt",
+      "status": "cached",
+      "bytes": 527
+    },
+    "https://www.afip.gob.ar/ws/documentos/Manual-Desarrollador-wConsDepFiel.pdf": {
+      "file": "assets/pdf/documentos__Manual-Desarrollador-wConsDepFiel.pdf",
+      "status": "cached",
+      "bytes": 1206760
+    },
+    "https://www.afip.gob.ar/ws/documentos/README_ConsDepFiel.txt": {
+      "file": "assets/files/documentos__README_ConsDepFiel.txt",
+      "status": "cached",
+      "bytes": 532
+    },
+    "https://www.afip.gob.ar/ws/documentos/ManualDesa-wgestiendaslibres.pdf": {
+      "file": "assets/pdf/documentos__ManualDesa-wgestiendaslibres.pdf",
+      "status": "cached",
+      "bytes": 1274263
+    },
+    "https://www.afip.gob.ar/ws/WSCES/ManualDesa-wgesprecintosdepfis.pdf": {
+      "file": "assets/pdf/WSCES__ManualDesa-wgesprecintosdepfis.pdf",
+      "status": "cached",
+      "bytes": 1104175
+    },
+    "https://www.afip.gob.ar/ws/WSCES/README.txt": {
+      "file": "assets/files/WSCES__README.txt",
+      "status": "cached",
+      "bytes": 597
+    },
+    "https://www.afip.gob.ar/ws/documentos/ManualDesaDigDepFiel.pdf": {
+      "file": "assets/pdf/documentos__ManualDesaDigDepFiel.pdf",
+      "status": "cached",
+      "bytes": 707458
+    },
+    "https://www.afip.gob.ar/ws/documentos/READMEDF.txt": {
+      "file": "assets/files/documentos__READMEDF.txt",
+      "status": "cached",
+      "bytes": 645
+    },
+    "https://www.afip.gob.ar/USAduaneros/documentos/WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_.pdf": {
+      "file": "assets/pdf/USAduaneros__documentos__WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_.pdf",
+      "status": "cached",
+      "bytes": 1382446
+    },
+    "https://www.afip.gob.ar/ws/WDEPMOVIMIENTOS/wdepmovimientos-ManualParaElDesarrollador.pdf": {
+      "file": "assets/pdf/WDEPMOVIMIENTOS__wdepmovimientos-ManualParaElDesarrollador.pdf",
+      "status": "cached",
+      "bytes": 1896262
+    },
+    "https://www.afip.gob.ar/ws/wEnysa/wEnysa-ManualDesarrollador.pdf": {
+      "file": "assets/pdf/wEnysa__wEnysa-ManualDesarrollador.pdf",
+      "status": "cached",
+      "bytes": 1050207
+    },
+    "https://www.afip.gob.ar/ws/wEnysa/README.txt": {
+      "file": "assets/files/wEnysa__README.txt",
+      "status": "cached",
+      "bytes": 500
+    },
+    "https://www.afip.gob.ar/ws/WSSV/WSSV-ManualParaElDesarrollador.pdf": {
+      "file": "assets/pdf/WSSV__WSSV-ManualParaElDesarrollador.pdf",
+      "status": "cached",
+      "bytes": 357144
+    },
+    "https://www.afip.gob.ar/ws/WSSV/ManualDeGeneracionDeRutasConGoogleEarth.pdf": {
+      "file": "assets/pdf/WSSV__ManualDeGeneracionDeRutasConGoogleEarth.pdf",
+      "status": "cached",
+      "bytes": 627527
+    },
+    "https://www.afip.gob.ar/ws/WSSV/RutaDeCalibracion.pdf": {
+      "file": "assets/pdf/WSSV__RutaDeCalibracion.pdf",
+      "status": "cached",
+      "bytes": 63520
+    },
+    "https://www.afip.gob.ar/ws/WSSV/AgregarDatosDeRutas.pdf": {
+      "file": "assets/pdf/WSSV__AgregarDatosDeRutas.pdf",
+      "status": "cached",
+      "bytes": 143571
+    },
+    "https://www.afip.gob.ar/ws/WSSV/README.txt": {
+      "file": "assets/files/WSSV__README.txt",
+      "status": "cached",
+      "bytes": 287
+    },
+    "https://www.afip.gob.ar/ws/WSSV/ejemplos/wssv-client-php.zip": {
+      "file": "assets/files/WSSV__ejemplos__wssv-client-php.zip",
+      "status": "cached",
+      "bytes": 4988
+    },
+    "https://www.afip.gob.ar/fe/ayuda/documentos/wsseg-RG-2668.pdf": {
+      "file": "assets/pdf/fe__ayuda__documentos__wsseg-RG-2668.pdf",
+      "status": "cached",
+      "bytes": 994003
+    },
+    "https://www.afip.gob.ar/fe/ayuda/documentos/wsfev1-RG-4291.pdf": {
+      "file": "assets/pdf/fe__ayuda__documentos__wsfev1-RG-4291.pdf",
+      "status": "cached",
+      "bytes": 4050982
+    },
+    "https://www.afip.gob.ar/fe/ayuda/documentos/Web-Service-MTXCA-Homo-Externa.pdf": {
+      "file": "assets/pdf/fe__ayuda__documentos__Web-Service-MTXCA-Homo-Externa.pdf",
+      "status": "cached",
+      "bytes": 6421272
+    },
+    "https://www.afip.gob.ar/fe/ayuda/documentos/wsbfev1-RG-5427-y-2861.pdf": {
+      "file": "assets/pdf/fe__ayuda__documentos__wsbfev1-RG-5427-y-2861.pdf",
+      "status": "cached",
+      "bytes": 1535816
+    }
+  }
+}

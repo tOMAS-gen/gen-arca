@@ -1,0 +1,180 @@
+# Copia offline de https://www.afip.gob.ar/ws/
+
+Generada 2026-10-17.
+
+## Páginas
+
+- [CÓMO AGREGAR UN CERTIFICADO A UN ALIAS — WSASS - MANUAL DEL USUARIO](WSASS/html/agregarcertificado.md) — <https://www.afip.gob.ar/ws/WSASS/html/agregarcertificado.html>
+- [CONCEPTOS BÁSICOS — WSASS - MANUAL DEL USUARIO](WSASS/html/conceptos.md) — <https://www.afip.gob.ar/ws/WSASS/html/conceptos.html>
+- [CÓMO CREAR UNA AUTORIZACION DE ACCESO — WSASS - MANUAL DEL USUARIO](WSASS/html/crearautorizacion.md) — <https://www.afip.gob.ar/ws/WSASS/html/crearautorizacion.html>
+- [CÓMO CREAR UN CERTIFICADO NUEVO — WSASS - MANUAL DEL USUARIO](WSASS/html/crearcertificado.md) — <https://www.afip.gob.ar/ws/WSASS/html/crearcertificado.html>
+- [CÓMO ELIMINAR UNA AUTORIZACION — WSASS - MANUAL DEL USUARIO](WSASS/html/eliminarautorizacion.md) — <https://www.afip.gob.ar/ws/WSASS/html/eliminarautorizacion.html>
+- [FUNCIONALIDADES DISPONIBLES — WSASS - MANUAL DEL USUARIO](WSASS/html/funcionalidades.md) — <https://www.afip.gob.ar/ws/WSASS/html/funcionalidades.html>
+- [CÓMO GENERAR UNA SOLICITUD DE CERTIFICADO (CSR) — WSASS - MANUAL DEL USUARIO](WSASS/html/generarcsr.md) — <https://www.afip.gob.ar/ws/WSASS/html/generarcsr.html>
+- [MANUAL DEL USUARIO DEL WSASS — WSASS - MANUAL DEL USUARIO](WSASS/html/index.md) — <https://www.afip.gob.ar/ws/WSASS/html/index.html>
+- [INTRODUCCIÓN — WSASS - MANUAL DEL USUARIO](WSASS/html/introduccion.md) — <https://www.afip.gob.ar/ws/WSASS/html/introduccion.html>
+- [CÓMO VER LAS AUTORIZACIONES REALIZADAS — WSASS - MANUAL DEL USUARIO](WSASS/html/verautorizaciones.md) — <https://www.afip.gob.ar/ws/WSASS/html/verautorizaciones.html>
+- [CÓMO VER LOS CERTIFICADOS GENERADOS — WSASS - MANUAL DEL USUARIO](WSASS/html/vercertificados.md) — <https://www.afip.gob.ar/ws/WSASS/html/vercertificados.html>
+- [CÓMO VER LOS SERVICIOS DISPONIBLES — WSASS - MANUAL DEL USUARIO](WSASS/html/verservicios.md) — <https://www.afip.gob.ar/ws/WSASS/html/verservicios.html>
+- [Herramientas - Aplicativos - WEB SERVICES SOAP | ARCA](aplicativos/herramientas.md) — <https://www.afip.gob.ar/ws/aplicativos/herramientas.asp>
+- [Arquitectura - Documentación - WEB SERVICES SOAP | ARCA](documentacion/arquitectura-general.md) — <https://www.afip.gob.ar/ws/documentacion/arquitectura-general.asp>
+- [Autoridades certificantes - Documentación - WEB SERVICES SOAP | ARCA](documentacion/autoridades-certificantes.md) — <https://www.afip.gob.ar/ws/documentacion/autoridades-certificantes.asp>
+- [Catálogo de otros WS de negocio disponibles - Documentación - WEB SERVICES SOAP | ARCA](documentacion/catalogo.md) — <https://www.afip.gob.ar/ws/documentacion/catalogo.asp>
+- [Certificados - Documentación - WEB SERVICES SOAP | ARCA](documentacion/certificados.md) — <https://www.afip.gob.ar/ws/documentacion/certificados.asp>
+- [Cronograma TLS - Documentación - WEB SERVICES SOAP | ARCA](documentacion/cronograma-TLS.md) — <https://www.afip.gob.ar/ws/documentacion/cronograma-TLS.asp>
+- [Homologación externa - Documentación - WEB SERVICES SOAP | ARCA](documentacion/homologacion-externa.md) — <https://www.afip.gob.ar/ws/documentacion/homologacion-externa.asp>
+- [Servicios migrados - Documentación - WEB SERVICES SOAP | ARCA](documentacion/servicios-migrados.md) — <https://www.afip.gob.ar/ws/documentacion/servicios-migrados.asp>
+- [Webservices de factura electrónica - Documentación - WEB SERVICES SOAP | ARCA](documentacion/ws-factura-electronica.md) — <https://www.afip.gob.ar/ws/documentacion/ws-factura-electronica.asp>
+- [WSAA - Documentación - WEB SERVICES SOAP | ARCA](documentacion/wsaa.md) — <https://www.afip.gob.ar/ws/documentacion/wsaa.asp>
+- [WEB SERVICES SOAP | ARCA](index.md) — <https://www.afip.gob.ar/ws/>
+- [Normativa - Ayuda - WEB SERVICES SOAP | ARCA](menu-ayuda/normativa.md) — <https://www.afip.gob.ar/ws/menu-ayuda/normativa.asp>
+- [Preguntas frecuentes - Ayuda - WEB SERVICES SOAP | ARCA](menu-ayuda/preguntas-frecuentes.md) — <https://www.afip.gob.ar/ws/menu-ayuda/preguntas-frecuentes.asp>
+- [Certificados digitales - Programadores - WEB SERVICES SOAP | ARCA](programadores/certificados-digitales.md) — <https://www.afip.gob.ar/ws/programadores/certificados-digitales.asp>
+- [Entornos disponibles - Programadores - WEB SERVICES SOAP | ARCA](programadores/entornos-disponibles.md) — <https://www.afip.gob.ar/ws/programadores/entornos-disponibles.asp>
+- [Web services SOAP - Programadores - WEB SERVICES SOAP | ARCA](programadores/web-services-SOAP.md) — <https://www.afip.gob.ar/ws/programadores/web-services-SOAP.asp>
+
+## Assets
+
+- [assets/pdf/USAduaneros__documentos__WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_.pdf](assets/pdf/USAduaneros__documentos__WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_.pdf) — <https://www.afip.gob.ar/USAduaneros/documentos/WutiGOPDeclaraciones_NuevoEsquema_Manual-Usuario_.pdf> (cached)
+- [assets/pdf/fe__ayuda__documentos__Web-Service-MTXCA-Homo-Externa.pdf](assets/pdf/fe__ayuda__documentos__Web-Service-MTXCA-Homo-Externa.pdf) — <https://www.afip.gob.ar/fe/ayuda/documentos/Web-Service-MTXCA-Homo-Externa.pdf> (cached)
+- [assets/pdf/fe__ayuda__documentos__wsbfev1-RG-5427-y-2861.pdf](assets/pdf/fe__ayuda__documentos__wsbfev1-RG-5427-y-2861.pdf) — <https://www.afip.gob.ar/fe/ayuda/documentos/wsbfev1-RG-5427-y-2861.pdf> (cached)
+- [assets/pdf/fe__ayuda__documentos__wsfev1-RG-4291.pdf](assets/pdf/fe__ayuda__documentos__wsfev1-RG-4291.pdf) — <https://www.afip.gob.ar/fe/ayuda/documentos/wsfev1-RG-4291.pdf> (cached)
+- [assets/pdf/fe__ayuda__documentos__wsmtxca-RG-2904.pdf](assets/pdf/fe__ayuda__documentos__wsmtxca-RG-2904.pdf) — <https://www.afip.gob.ar/fe/ayuda/documentos/wsmtxca-RG-2904.pdf> (cached)
+- [assets/pdf/fe__ayuda__documentos__wsseg-RG-2668.pdf](assets/pdf/fe__ayuda__documentos__wsseg-RG-2668.pdf) — <https://www.afip.gob.ar/fe/ayuda/documentos/wsseg-RG-2668.pdf> (cached)
+- [assets/pdf/juegosdeazar__documentos__WebServiceJAZA.pdf](assets/pdf/juegosdeazar__documentos__WebServiceJAZA.pdf) — <https://www.afip.gob.ar/juegosdeazar/documentos/WebServiceJAZA.pdf> (cached)
+- [assets/pdf/juegosdeazar__documentos__Web_Service_JAZA_20240122_v1.0.5.pdf](assets/pdf/juegosdeazar__documentos__Web_Service_JAZA_20240122_v1.0.5.pdf) — <https://www.afip.gob.ar/juegosdeazar/documentos/Web_Service_JAZA_20240122_v1.0.5.pdf> (cached)
+- [assets/pdf/Mi-argentina__MiArgentina-Webservice-Manual-del-Desarrollador-v2.2.pdf](assets/pdf/Mi-argentina__MiArgentina-Webservice-Manual-del-Desarrollador-v2.2.pdf) — <https://www.afip.gob.ar/ws/Mi-argentina/MiArgentina-Webservice-Manual-del-Desarrollador-v2.2.pdf> (cached)
+- [assets/pdf/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012.pdf](assets/pdf/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012.pdf) — <https://www.afip.gob.ar/ws/SETIWS-PAGO-API/Manual_para_el_desarrollador_setiws-pago-api-anexo-F3012.pdf> (cached)
+- [assets/pdf/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api.pdf](assets/pdf/SETIWS-PAGO-API__Manual_para_el_desarrollador_setiws-pago-api.pdf) — <https://www.afip.gob.ar/ws/SETIWS-PAGO-API/Manual_para_el_desarrollador_setiws-pago-api.pdf> (cached)
+- [assets/pdf/SudContrataciones__manual_sud_contrataciones.pdf](assets/pdf/SudContrataciones__manual_sud_contrataciones.pdf) — <https://www.afip.gob.ar/ws/SudContrataciones/manual_sud_contrataciones.pdf> (cached)
+- [assets/pdf/SudRestricciones__manual_sud_restricciones_1.0.pdf](assets/pdf/SudRestricciones__manual_sud_restricciones_1.0.pdf) — <https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.0.pdf> (cached)
+- [assets/pdf/SudRestricciones__manual_sud_restricciones_1.1.pdf](assets/pdf/SudRestricciones__manual_sud_restricciones_1.1.pdf) — <https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.1.pdf> (cached)
+- [assets/pdf/SudRestricciones__manual_sud_restricciones_1.2.pdf](assets/pdf/SudRestricciones__manual_sud_restricciones_1.2.pdf) — <https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.2.pdf> (cached)
+- [assets/pdf/SudRestricciones__manual_sud_restricciones_1.3.pdf](assets/pdf/SudRestricciones__manual_sud_restricciones_1.3.pdf) — <https://www.afip.gob.ar/ws/SudRestricciones/manual_sud_restricciones_1.3.pdf> (cached)
+- [assets/files/TRABAJO_F931__README.txt](assets/files/TRABAJO_F931__README.txt) — <https://www.afip.gob.ar/ws/TRABAJO_F931/README.txt> (cached)
+- [assets/pdf/TRABAJO_F931__TrabajoF931-ManualParaElDesarrollador.pdf](assets/pdf/TRABAJO_F931__TrabajoF931-ManualParaElDesarrollador.pdf) — <https://www.afip.gob.ar/ws/TRABAJO_F931/TrabajoF931-ManualParaElDesarrollador.pdf> (cached)
+- [assets/files/TRABAJO_F931__WS_SIPA-Casosdeprueba.xls](assets/files/TRABAJO_F931__WS_SIPA-Casosdeprueba.xls) — <https://www.afip.gob.ar/ws/TRABAJO_F931/WS_SIPA-Casosdeprueba.xls> (cached)
+- [assets/files/TRABAJO_F931__ejemplos__TrabajoF931_Cliente-php.zip](assets/files/TRABAJO_F931__ejemplos__TrabajoF931_Cliente-php.zip) — <https://www.afip.gob.ar/ws/TRABAJO_F931/ejemplos/TrabajoF931_Cliente-php.zip> (cached)
+- [assets/files/TRABAJO_F931__ejemplos__TrabajoF931_ClienteDemoDotNet_v1.0.0.0.zip](assets/files/TRABAJO_F931__ejemplos__TrabajoF931_ClienteDemoDotNet_v1.0.0.0.zip) — <https://www.afip.gob.ar/ws/TRABAJO_F931/ejemplos/TrabajoF931_ClienteDemoDotNet_v1.0.0.0.zip> (cached)
+- [assets/files/WDEPMOVIMIENTOS__README.txt](assets/files/WDEPMOVIMIENTOS__README.txt) — <https://www.afip.gob.ar/ws/WDEPMOVIMIENTOS/README.txt> (cached)
+- [assets/pdf/WDEPMOVIMIENTOS__wdepmovimientos-ManualParaElDesarrollador.pdf](assets/pdf/WDEPMOVIMIENTOS__wdepmovimientos-ManualParaElDesarrollador.pdf) — <https://www.afip.gob.ar/ws/WDEPMOVIMIENTOS/wdepmovimientos-ManualParaElDesarrollador.pdf> (cached)
+- [assets/pdf/WDIAUTIDES__ManualDesarrollador-WdiaUtiDEs.pdf](assets/pdf/WDIAUTIDES__ManualDesarrollador-WdiaUtiDEs.pdf) — <https://www.afip.gob.ar/ws/WDIAUTIDES/ManualDesarrollador-WdiaUtiDEs.pdf> (cached)
+- [assets/files/WGESINV__README.txt](assets/files/WGESINV__README.txt) — <https://www.afip.gob.ar/ws/WGESINV/README.txt> (cached)
+- [assets/files/WGESINV__ejemplos__wgesinv-client-php.zip](assets/files/WGESINV__ejemplos__wgesinv-client-php.zip) — <https://www.afip.gob.ar/ws/WGESINV/ejemplos/wgesinv-client-php.zip> (cached)
+- [assets/pdf/WGESINV__wgesinv-ManualParaElDesarrollador.pdf](assets/pdf/WGESINV__wgesinv-ManualParaElDesarrollador.pdf) — <https://www.afip.gob.ar/ws/WGESINV/wgesinv-ManualParaElDesarrollador.pdf> (cached)
+- [assets/pdf/WSAA__ADMINREL.DelegarWS.pdf](assets/pdf/WSAA__ADMINREL.DelegarWS.pdf) — <https://www.afip.gob.ar/ws/WSAA/ADMINREL.DelegarWS.pdf> (cached)
+- [assets/pdf/WSAA__Especificacion_Tecnica_WSAA_1.2.2.pdf](assets/pdf/WSAA__Especificacion_Tecnica_WSAA_1.2.2.pdf) — <https://www.afip.gob.ar/ws/WSAA/Especificacion_Tecnica_WSAA_1.2.2.pdf> (cached)
+- [assets/pdf/WSAA__WSAA.ObtenerCertificado.pdf](assets/pdf/WSAA__WSAA.ObtenerCertificado.pdf) — <https://www.afip.gob.ar/ws/WSAA/WSAA.ObtenerCertificado.pdf> (cached)
+- [assets/pdf/WSAA__WSAAmanualDev.pdf](assets/pdf/WSAA__WSAAmanualDev.pdf) — <https://www.afip.gob.ar/ws/WSAA/WSAAmanualDev.pdf> (cached)
+- [assets/files/WSAA__ejemplos__dev-wsaa-cliente-dotnet-cs.zip](assets/files/WSAA__ejemplos__dev-wsaa-cliente-dotnet-cs.zip) — <https://www.afip.gob.ar/ws/WSAA/ejemplos/dev-wsaa-cliente-dotnet-cs.zip> (cached)
+- [assets/files/WSAA__ejemplos__dev-wsaa-cliente-dotnet-vb.zip](assets/files/WSAA__ejemplos__dev-wsaa-cliente-dotnet-vb.zip) — <https://www.afip.gob.ar/ws/WSAA/ejemplos/dev-wsaa-cliente-dotnet-vb.zip> (cached)
+- [assets/files/WSAA__ejemplos__dev-wsaa-cliente-powershell.zip](assets/files/WSAA__ejemplos__dev-wsaa-cliente-powershell.zip) — <https://www.afip.gob.ar/ws/WSAA/ejemplos/dev-wsaa-cliente-powershell.zip> (cached)
+- [assets/files/WSAA__ejemplos__wsaa-client-php.zip](assets/files/WSAA__ejemplos__wsaa-client-php.zip) — <https://www.afip.gob.ar/ws/WSAA/ejemplos/wsaa-client-php.zip> (cached)
+- [assets/files/WSAA__ejemplos__wsaa_client_java.tgz](assets/files/WSAA__ejemplos__wsaa_client_java.tgz) — <https://www.afip.gob.ar/ws/WSAA/ejemplos/wsaa_client_java.tgz> (cached)
+- [assets/pdf/WSAA__wsaa_asociar_certificado_a_wsn_produccion.pdf](assets/pdf/WSAA__wsaa_asociar_certificado_a_wsn_produccion.pdf) — <https://www.afip.gob.ar/ws/WSAA/wsaa_asociar_certificado_a_wsn_produccion.pdf> (cached)
+- [assets/pdf/WSAA__wsaa_obtener_certificado_produccion.pdf](assets/pdf/WSAA__wsaa_obtener_certificado_produccion.pdf) — <https://www.afip.gob.ar/ws/WSAA/wsaa_obtener_certificado_produccion.pdf> (cached)
+- [assets/files/WSASS__Cadena_de_certificacion_homo_2014_2024.zip](assets/files/WSASS__Cadena_de_certificacion_homo_2014_2024.zip) — <https://www.afip.gob.ar/ws/WSASS/Cadena_de_certificacion_homo_2014_2024.zip> (cached)
+- [assets/files/WSASS__Cadena_de_certificacion_homo_2022_2034.zip](assets/files/WSASS__Cadena_de_certificacion_homo_2022_2034.zip) — <https://www.afip.gob.ar/ws/WSASS/Cadena_de_certificacion_homo_2022_2034.zip> (cached)
+- [assets/pdf/WSASS__WSASS_como_adherirse.pdf](assets/pdf/WSASS__WSASS_como_adherirse.pdf) — <https://www.afip.gob.ar/ws/WSASS/WSASS_como_adherirse.pdf> (cached)
+- [assets/pdf/WSASS__WSASS_manual.pdf](assets/pdf/WSASS__WSASS_manual.pdf) — <https://www.afip.gob.ar/ws/WSASS/WSASS_manual.pdf> (cached)
+- [assets/pdf/WSBFE__WSBFE - Manual para el desarrollador_V1_1.pdf](assets/pdf/WSBFE__WSBFE - Manual para el desarrollador_V1_1.pdf) — <https://www.afip.gob.ar/ws/WSBFE/WSBFE - Manual para el desarrollador_V1_1.pdf> (cached)
+- [assets/pdf/WSBFE__WSBFE-GuiaAdicionalParaElProgramador.pdf](assets/pdf/WSBFE__WSBFE-GuiaAdicionalParaElProgramador.pdf) — <https://www.afip.gob.ar/ws/WSBFE/WSBFE-GuiaAdicionalParaElProgramador.pdf> (cached)
+- [assets/files/WSBFE__ejemplos__wsbfe_cliente_dotnet2-13.04.24.zip](assets/files/WSBFE__ejemplos__wsbfe_cliente_dotnet2-13.04.24.zip) — <https://www.afip.gob.ar/ws/WSBFE/ejemplos/wsbfe_cliente_dotnet2-13.04.24.zip> (cached)
+- [assets/pdf/WSCComu__vecuwsconcomunicaciones.pdf](assets/pdf/WSCComu__vecuwsconcomunicaciones.pdf) — <https://www.afip.gob.ar/ws/WSCComu/vecuwsconcomunicaciones.pdf> (cached)
+- [assets/pdf/WSCDCV1__ManualDelDesarrolladorWSCDCV1.pdf](assets/pdf/WSCDCV1__ManualDelDesarrolladorWSCDCV1.pdf) — <https://www.afip.gob.ar/ws/WSCDCV1/ManualDelDesarrolladorWSCDCV1.pdf> (cached)
+- [assets/pdf/WSCDCV1__WSCDC-manual-desarrollador-v4.pdf](assets/pdf/WSCDCV1__WSCDC-manual-desarrollador-v4.pdf) — <https://www.afip.gob.ar/ws/WSCDCV1/WSCDC-manual-desarrollador-v4.pdf> (cached)
+- [assets/pdf/WSCDCV1__WSCDC_manual_desarrollador_v.2.pdf](assets/pdf/WSCDCV1__WSCDC_manual_desarrollador_v.2.pdf) — <https://www.afip.gob.ar/ws/WSCDCV1/WSCDC_manual_desarrollador_v.2.pdf> (cached)
+- [assets/pdf/WSCDCV1__WSCDC_manual_desarrollador_v.3.pdf](assets/pdf/WSCDCV1__WSCDC_manual_desarrollador_v.3.pdf) — <https://www.afip.gob.ar/ws/WSCDCV1/WSCDC_manual_desarrollador_v.3.pdf> (cached)
+- [assets/pdf/WSCES__ManualDesa-wgesprecintosdepfis.pdf](assets/pdf/WSCES__ManualDesa-wgesprecintosdepfis.pdf) — <https://www.afip.gob.ar/ws/WSCES/ManualDesa-wgesprecintosdepfis.pdf> (cached)
+- [assets/files/WSCES__README.txt](assets/files/WSCES__README.txt) — <https://www.afip.gob.ar/ws/WSCES/README.txt> (cached)
+- [assets/pdf/WSCI__manual_ws_sr_ws_constancia_inscripcion.pdf](assets/pdf/WSCI__manual_ws_sr_ws_constancia_inscripcion.pdf) — <https://www.afip.gob.ar/ws/WSCI/manual_ws_sr_ws_constancia_inscripcion.pdf> (cached)
+- [assets/pdf/WSCREATEVEP__ManualParaElDesarrolladorDelCreateVEPwebService.pdf](assets/pdf/WSCREATEVEP__ManualParaElDesarrolladorDelCreateVEPwebService.pdf) — <https://www.afip.gob.ar/ws/WSCREATEVEP/ManualParaElDesarrolladorDelCreateVEPwebService.pdf> (cached)
+- [assets/files/WSCTA__README.txt](assets/files/WSCTA__README.txt) — <https://www.afip.gob.ar/ws/WSCTA/README.txt> (cached)
+- [assets/pdf/WSCTA__WSCTA-ManualParaElDesarrollador.pdf](assets/pdf/WSCTA__WSCTA-ManualParaElDesarrollador.pdf) — <https://www.afip.gob.ar/ws/WSCTA/WSCTA-ManualParaElDesarrollador.pdf> (cached)
+- [assets/files/WSCTA__ejemplos__wscta-client-php.zip](assets/files/WSCTA__ejemplos__wscta-client-php.zip) — <https://www.afip.gob.ar/ws/WSCTA/ejemplos/wscta-client-php.zip> (cached)
+- [assets/pdf/WSLCA__manual_wslca.pdf](assets/pdf/WSLCA__manual_wslca.pdf) — <https://www.afip.gob.ar/ws/WSLCA/manual_wslca.pdf> (cached)
+- [assets/files/WSLSP__README.txt](assets/files/WSLSP__README.txt) — <https://www.afip.gob.ar/ws/WSLSP/README.txt> (cached)
+- [assets/pdf/WSLSP__manual-wslsp-2.0.0.pdf](assets/pdf/WSLSP__manual-wslsp-2.0.0.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual-wslsp-2.0.0.pdf> (cached)
+- [assets/pdf/WSLSP__manual-wslsp-2.0.4.pdf](assets/pdf/WSLSP__manual-wslsp-2.0.4.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual-wslsp-2.0.4.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.0.pdf](assets/pdf/WSLSP__manual_wslsp_1.0.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.0.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.1.pdf](assets/pdf/WSLSP__manual_wslsp_1.1.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.1.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.2.pdf](assets/pdf/WSLSP__manual_wslsp_1.2.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.2.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.3.pdf](assets/pdf/WSLSP__manual_wslsp_1.3.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.3.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.4.1.pdf](assets/pdf/WSLSP__manual_wslsp_1.4.1.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.4.1.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.4.pdf](assets/pdf/WSLSP__manual_wslsp_1.4.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.4.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.5.pdf](assets/pdf/WSLSP__manual_wslsp_1.5.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.5.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.6.pdf](assets/pdf/WSLSP__manual_wslsp_1.6.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.6.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.7.1.pdf](assets/pdf/WSLSP__manual_wslsp_1.7.1.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.7.1.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_1.7.pdf](assets/pdf/WSLSP__manual_wslsp_1.7.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_1.7.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_2.0.3.pdf](assets/pdf/WSLSP__manual_wslsp_2.0.3.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_2.0.3.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_2.0.5.pdf](assets/pdf/WSLSP__manual_wslsp_2.0.5.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_2.0.5.pdf> (cached)
+- [assets/pdf/WSLSP__manual_wslsp_2.0.6.pdf](assets/pdf/WSLSP__manual_wslsp_2.0.6.pdf) — <https://www.afip.gob.ar/ws/WSLSP/manual_wslsp_2.0.6.pdf> (cached)
+- [assets/pdf/WSLiquiGranos__manual-wslpg.pdf](assets/pdf/WSLiquiGranos__manual-wslpg.pdf) — <https://www.afip.gob.ar/ws/WSLiquiGranos/manual-wslpg.pdf> (cached)
+- [assets/files/WSLiquiGranos__wslpg _cliente_dotnet2-13.04.16.zip](assets/files/WSLiquiGranos__wslpg _cliente_dotnet2-13.04.16.zip) — <https://www.afip.gob.ar/ws/WSLiquiGranos/wslpg _cliente_dotnet2-13.04.16.zip> (cached)
+- [assets/files/WSSEG__F136_MOTIVOS.txt](assets/files/WSSEG__F136_MOTIVOS.txt) — <https://www.afip.gob.ar/ws/WSSEG/F136_MOTIVOS.txt> (cached)
+- [assets/files/WSSEG__README.txt](assets/files/WSSEG__README.txt) — <https://www.afip.gob.ar/ws/WSSEG/README.txt> (cached)
+- [assets/pdf/WSSEG__WSSEG-GuiaAdicionalParaElProgramador.pdf](assets/pdf/WSSEG__WSSEG-GuiaAdicionalParaElProgramador.pdf) — <https://www.afip.gob.ar/ws/WSSEG/WSSEG-GuiaAdicionalParaElProgramador.pdf> (cached)
+- [assets/files/WSSEG__ejemplos__wsseg-client-php.zip](assets/files/WSSEG__ejemplos__wsseg-client-php.zip) — <https://www.afip.gob.ar/ws/WSSEG/ejemplos/wsseg-client-php.zip> (cached)
+- [assets/pdf/WSSV__AgregarDatosDeRutas.pdf](assets/pdf/WSSV__AgregarDatosDeRutas.pdf) — <https://www.afip.gob.ar/ws/WSSV/AgregarDatosDeRutas.pdf> (cached)
+- [assets/pdf/WSSV__ManualDeGeneracionDeRutasConGoogleEarth.pdf](assets/pdf/WSSV__ManualDeGeneracionDeRutasConGoogleEarth.pdf) — <https://www.afip.gob.ar/ws/WSSV/ManualDeGeneracionDeRutasConGoogleEarth.pdf> (cached)
+- [assets/files/WSSV__README.txt](assets/files/WSSV__README.txt) — <https://www.afip.gob.ar/ws/WSSV/README.txt> (cached)
+- [assets/pdf/WSSV__RutaDeCalibracion.pdf](assets/pdf/WSSV__RutaDeCalibracion.pdf) — <https://www.afip.gob.ar/ws/WSSV/RutaDeCalibracion.pdf> (cached)
+- [assets/pdf/WSSV__WSSV-ManualParaElDesarrollador.pdf](assets/pdf/WSSV__WSSV-ManualParaElDesarrollador.pdf) — <https://www.afip.gob.ar/ws/WSSV/WSSV-ManualParaElDesarrollador.pdf> (cached)
+- [assets/files/WSSV__ejemplos__wssv-client-php.zip](assets/files/WSSV__ejemplos__wssv-client-php.zip) — <https://www.afip.gob.ar/ws/WSSV/ejemplos/wssv-client-php.zip> (cached)
+- [assets/pdf/WSTABACO__Manual_Desarrollador_WSTABACO_v1_0.pdf](assets/pdf/WSTABACO__Manual_Desarrollador_WSTABACO_v1_0.pdf) — <https://www.afip.gob.ar/ws/WSTABACO/Manual_Desarrollador_WSTABACO_v1_0.pdf> (cached)
+- [assets/pdf/agrREPROWEB__manual_desarrollador_wsagr.pdf](assets/pdf/agrREPROWEB__manual_desarrollador_wsagr.pdf) — <https://www.afip.gob.ar/ws/agrREPROWEB/manual_desarrollador_wsagr.pdf> (cached)
+- [assets/files/documentacion__certificados__Cadena_de_certificacion_prod_2016_2024.zip](assets/files/documentacion__certificados__Cadena_de_certificacion_prod_2016_2024.zip) — <https://www.afip.gob.ar/ws/documentacion/certificados/Cadena_de_certificacion_prod_2016_2024.zip> (cached)
+- [assets/files/documentacion__certificados__Cadena_de_certificacion_prod_2024_2035.zip](assets/files/documentacion__certificados__Cadena_de_certificacion_prod_2024_2035.zip) — <https://www.afip.gob.ar/ws/documentacion/certificados/Cadena_de_certificacion_prod_2024_2035.zip> (cached)
+- [assets/img/documentacion__images__Java70.jpg](assets/img/documentacion__images__Java70.jpg) — <https://www.afip.gob.ar/ws/documentacion/images/Java70.jpg> (cached)
+- [assets/img/documentacion__images__NET80.jpg](assets/img/documentacion__images__NET80.jpg) — <https://www.afip.gob.ar/ws/documentacion/images/NET80.jpg> (cached)
+- [assets/img/documentacion__images__PHP80.jpg](assets/img/documentacion__images__PHP80.jpg) — <https://www.afip.gob.ar/ws/documentacion/images/PHP80.jpg> (cached)
+- [assets/img/documentacion__images__PowerShell80.png](assets/img/documentacion__images__PowerShell80.png) — <https://www.afip.gob.ar/ws/documentacion/images/PowerShell80.png> (cached)
+- [assets/img/documentacion__images__arquitecturaws.png](assets/img/documentacion__images__arquitecturaws.png) — <https://www.afip.gob.ar/ws/documentacion/images/arquitecturaws.png> (cached)
+- [assets/pdf/documentacion__manuales__Manual_Desarrollador_WSCT_v1.6.4.pdf](assets/pdf/documentacion__manuales__Manual_Desarrollador_WSCT_v1.6.4.pdf) — <https://www.afip.gob.ar/ws/documentacion/manuales/Manual_Desarrollador_WSCT_v1.6.4.pdf> (cached)
+- [assets/pdf/documentacion__manuales__WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0.pdf](assets/pdf/documentacion__manuales__WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0.pdf) — <https://www.afip.gob.ar/ws/documentacion/manuales/WSBFEV1-ManualParaElDesarrollador_ARCA_V3_0.pdf> (cached)
+- [assets/pdf/documentacion__manuales__WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA.pdf](assets/pdf/documentacion__manuales__WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA.pdf) — <https://www.afip.gob.ar/ws/documentacion/manuales/WSFEX-Manualparaeldesarrollador_V3.1.1_ARCA.pdf> (cached)
+- [assets/pdf/documentacion__manuales__WSSEG-ManualParaElDesarrollador_ARCA.pdf](assets/pdf/documentacion__manuales__WSSEG-ManualParaElDesarrollador_ARCA.pdf) — <https://www.afip.gob.ar/ws/documentacion/manuales/WSSEG-ManualParaElDesarrollador_ARCA.pdf> (cached)
+- [assets/pdf/documentacion__manuales__manual-desarrollador-ARCA-COMPG.pdf](assets/pdf/documentacion__manuales__manual-desarrollador-ARCA-COMPG.pdf) — <https://www.afip.gob.ar/ws/documentacion/manuales/manual-desarrollador-ARCA-COMPG.pdf> (cached)
+- [assets/pdf/documentacion__manuales__manualdesarrolladorWSRGIVA.pdf](assets/pdf/documentacion__manuales__manualdesarrolladorWSRGIVA.pdf) — <https://www.afip.gob.ar/ws/documentacion/manuales/manualdesarrolladorWSRGIVA.pdf> (cached)
+- [assets/pdf/documentos__Manual-Desarrollador-wConsDepFiel.pdf](assets/pdf/documentos__Manual-Desarrollador-wConsDepFiel.pdf) — <https://www.afip.gob.ar/ws/documentos/Manual-Desarrollador-wConsDepFiel.pdf> (cached)
+- [assets/pdf/documentos__ManualDesa-wgestiendaslibres.pdf](assets/pdf/documentos__ManualDesa-wgestiendaslibres.pdf) — <https://www.afip.gob.ar/ws/documentos/ManualDesa-wgestiendaslibres.pdf> (cached)
+- [assets/pdf/documentos__ManualDesaDigDepFiel.pdf](assets/pdf/documentos__ManualDesaDigDepFiel.pdf) — <https://www.afip.gob.ar/ws/documentos/ManualDesaDigDepFiel.pdf> (cached)
+- [assets/pdf/documentos__Manual_del_Desarrollador_wgestabref.pdf](assets/pdf/documentos__Manual_del_Desarrollador_wgestabref.pdf) — <https://www.afip.gob.ar/ws/documentos/Manual_del_Desarrollador_wgestabref.pdf> (cached)
+- [assets/files/documentos__README.txt](assets/files/documentos__README.txt) — <https://www.afip.gob.ar/ws/documentos/README.txt> (cached)
+- [assets/files/documentos__READMEDF.txt](assets/files/documentos__READMEDF.txt) — <https://www.afip.gob.ar/ws/documentos/READMEDF.txt> (cached)
+- [assets/files/documentos__README_ConsDepFiel.txt](assets/files/documentos__README_ConsDepFiel.txt) — <https://www.afip.gob.ar/ws/documentos/README_ConsDepFiel.txt> (cached)
+- [assets/pdf/documentos__manual-wscpe.pdf](assets/pdf/documentos__manual-wscpe.pdf) — <https://www.afip.gob.ar/ws/documentos/manual-wscpe.pdf> (cached)
+- [assets/pdf/registroICBD__manual_wsicdb1.1.pdf](assets/pdf/registroICBD__manual_wsicdb1.1.pdf) — <https://www.afip.gob.ar/ws/registroICBD/manual_wsicdb1.1.pdf> (cached)
+- [assets/pdf/registroICBD__manual_wsicdb1.2.pdf](assets/pdf/registroICBD__manual_wsicdb1.2.pdf) — <https://www.afip.gob.ar/ws/registroICBD/manual_wsicdb1.2.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-2.0.3.pdf](assets/pdf/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-2.0.3.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-Desarrollador-WSREMAZUCAR-2.0.3.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-v2.0.4.pdf](assets/pdf/remitoElecAzucar__Manual-Desarrollador-WSREMAZUCAR-v2.0.4.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-Desarrollador-WSREMAZUCAR-v2.0.4.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR v2_0_9.pdf](assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR v2_0_9.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR v2_0_9.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_2.pdf](assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_2.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_2.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_6.pdf](assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_6.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_6.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_7.pdf](assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_7.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_7.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_8.pdf](assets/pdf/remitoElecAzucar__Manual-DesarrolladorWSREMAZUCAR-v2_0_8.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual-DesarrolladorWSREMAZUCAR-v2_0_8.pdf> (cached)
+- [assets/pdf/remitoElecAzucar__Manual_Desarrollador_WSREMAZUCAR.pdf](assets/pdf/remitoElecAzucar__Manual_Desarrollador_WSREMAZUCAR.pdf) — <https://www.afip.gob.ar/ws/remitoElecAzucar/Manual_Desarrollador_WSREMAZUCAR.pdf> (cached)
+- [assets/pdf/remitoElecCarnico__Manual-Desarrollador-WSREMCARNE-v3-4.pdf](assets/pdf/remitoElecCarnico__Manual-Desarrollador-WSREMCARNE-v3-4.pdf) — <https://www.afip.gob.ar/ws/remitoElecCarnico/Manual-Desarrollador-WSREMCARNE-v3-4.pdf> (cached)
+- [assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE v3_2.pdf](assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE v3_2.pdf) — <https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE v3_2.pdf> (cached)
+- [assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_1.pdf](assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_1.pdf) — <https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE_v3_1.pdf> (cached)
+- [assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_5.pdf](assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_5.pdf) — <https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE_v3_5.pdf> (cached)
+- [assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_6.pdf](assets/pdf/remitoElecCarnico__Manual_Desarrollador_WSREMCARNE_v3_6.pdf) — <https://www.afip.gob.ar/ws/remitoElecCarnico/Manual_Desarrollador_WSREMCARNE_v3_6.pdf> (cached)
+- [assets/pdf/remitoHTSDMT__Manual_Desarrollador_WSREMHARINA_v2.9.pdf](assets/pdf/remitoHTSDMT__Manual_Desarrollador_WSREMHARINA_v2.9.pdf) — <https://www.afip.gob.ar/ws/remitoHTSDMT/Manual_Desarrollador_WSREMHARINA_v2.9.pdf> (cached)
+- [assets/pdf/sistemaIntegralRetenElect__SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0.pdf](assets/pdf/sistemaIntegralRetenElect__SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0.pdf) — <https://www.afip.gob.ar/ws/sistemaIntegralRetenElect/SOAP-SIRE-IVA-Manualparaeldesarrollador_V1_0_0.pdf> (cached)
+- [assets/pdf/tabaco__manual-wsltv-1.4.pdf](assets/pdf/tabaco__manual-wsltv-1.4.pdf) — <https://www.afip.gob.ar/ws/tabaco/manual-wsltv-1.4.pdf> (cached)
+- [assets/pdf/tabaco__manual_wsltv_1.0.pdf](assets/pdf/tabaco__manual_wsltv_1.0.pdf) — <https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.0.pdf> (cached)
+- [assets/pdf/tabaco__manual_wsltv_1.1.pdf](assets/pdf/tabaco__manual_wsltv_1.1.pdf) — <https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.1.pdf> (cached)
+- [assets/pdf/tabaco__manual_wsltv_1.2.pdf](assets/pdf/tabaco__manual_wsltv_1.2.pdf) — <https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.2.pdf> (cached)
+- [assets/pdf/tabaco__manual_wsltv_1.3.pdf](assets/pdf/tabaco__manual_wsltv_1.3.pdf) — <https://www.afip.gob.ar/ws/tabaco/manual_wsltv_1.3.pdf> (cached)
+- [assets/files/wEnysa__README.txt](assets/files/wEnysa__README.txt) — <https://www.afip.gob.ar/ws/wEnysa/README.txt> (cached)
+- [assets/pdf/wEnysa__wEnysa-ManualDesarrollador.pdf](assets/pdf/wEnysa__wEnysa-ManualDesarrollador.pdf) — <https://www.afip.gob.ar/ws/wEnysa/wEnysa-ManualDesarrollador.pdf> (cached)
+- [assets/pdf/ws-padron-a13__manual-ws-sr-padron-a13-v1.4.pdf](assets/pdf/ws-padron-a13__manual-ws-sr-padron-a13-v1.4.pdf) — <https://www.afip.gob.ar/ws/ws-padron-a13/manual-ws-sr-padron-a13-v1.4.pdf> (cached)
+- [assets/pdf/ws_sr_padron_a10__manual_ws_sr_padron_a10_v1.2.pdf](assets/pdf/ws_sr_padron_a10__manual_ws_sr_padron_a10_v1.2.pdf) — <https://www.afip.gob.ar/ws/ws_sr_padron_a10/manual_ws_sr_padron_a10_v1.2.pdf> (cached)
+- [assets/pdf/ws_sr_padron_a100__manual_ws_sr_padron_a100_v2.1.pdf](assets/pdf/ws_sr_padron_a100__manual_ws_sr_padron_a100_v2.1.pdf) — <https://www.afip.gob.ar/ws/ws_sr_padron_a100/manual_ws_sr_padron_a100_v2.1.pdf> (cached)
+- [assets/files/ws_sr_padron_a4__datos-prueba-padron-a4.txt](assets/files/ws_sr_padron_a4__datos-prueba-padron-a4.txt) — <https://www.afip.gob.ar/ws/ws_sr_padron_a4/datos-prueba-padron-a4.txt> (cached)
+- [assets/pdf/ws_sr_padron_a4__manual_ws_sr_padron_a4_v1.3.pdf](assets/pdf/ws_sr_padron_a4__manual_ws_sr_padron_a4_v1.3.pdf) — <https://www.afip.gob.ar/ws/ws_sr_padron_a4/manual_ws_sr_padron_a4_v1.3.pdf> (cached)
+- [assets/pdf/wsapoc__ManualUsuario-1.0.9.pdf](assets/pdf/wsapoc__ManualUsuario-1.0.9.pdf) — <https://www.afip.gob.ar/ws/wsapoc/ManualUsuario-1.0.9.pdf> (cached)
+- [assets/pdf/wscec__manual-wscec.pdf](assets/pdf/wscec__manual-wscec.pdf) — <https://www.afip.gob.ar/ws/wscec/manual-wscec.pdf> (cached)
+- [assets/pdf/wsddjj__WSPresentaciondeDDJJManualparaelDesarrollador.pdf](assets/pdf/wsddjj__WSPresentaciondeDDJJManualparaelDesarrollador.pdf) — <https://www.afip.gob.ar/ws/wsddjj/WSPresentaciondeDDJJManualparaelDesarrollador.pdf> (cached)
+- [assets/pdf/wslum__manual_wslum1.3.pdf](assets/pdf/wslum__manual_wslum1.3.pdf) — <https://www.afip.gob.ar/ws/wslum/manual_wslum1.3.pdf> (cached)
+- [assets/pdf/wslum__manual_wslum1.4.pdf](assets/pdf/wslum__manual_wslum1.4.pdf) — <https://www.afip.gob.ar/ws/wslum/manual_wslum1.4.pdf> (cached)
