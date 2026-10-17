@@ -1,5 +1,5 @@
 .venv/
 __pycache__/
-output/assets/
-output/_verify/html/
-output/pdf-md/*/images/
+docs-afip-original/assets/
+docs-afip-original/_verify/html/
+docs-afip-original/pdf-md/*/images/

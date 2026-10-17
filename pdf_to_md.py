@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Convierte output/assets/pdf/*.pdf a Markdown (con bloques de código e imágenes extraídas).
+"""Convierte docs-afip-original/assets/pdf/*.pdf a Markdown (con bloques de código e imágenes extraídas).
 
-Salida: output/pdf-md/<nombre>/<nombre>.md + images/. Los PDFs originales se mantienen.
+Salida: docs-afip-original/pdf-md/<nombre>/<nombre>.md + images/. Los PDFs originales se mantienen.
 Uso: pdf_to_md.py [filtro_nombre ...]
 """
 import json
@@ -14,7 +14,7 @@ import pymupdf
 import pymupdf4llm
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "output")
+OUT = os.path.join(ROOT, "docs-afip-original")
 SRC = os.path.join(OUT, "assets", "pdf")
 DST = os.path.join(OUT, "pdf-md")
 
