@@ -6,11 +6,13 @@ Es un módulo Go aparte (`go.mod` con `replace` a `../`), así que no forma part
 
 ```sh
 cd homologacion
-go run ./all                     # todo: dummy, cert, a4, constancia (muestra de CUITs de prueba)
+go run ./all                     # todo: dummy, cert, a4, constancia, a13, customers (muestra de CUITs)
 go run ./dummy                   # estado de los servicios (sin certificado)
 go run ./cert                    # certificado local + ticket WSAA por servicio
 go run ./a4 20002460123          # padrón A4 para esas CUITs
 go run ./constancia -set todas   # constancia: 30 CUITs de prueba + GetPersonaList
+go run ./customers -set todas    # módulo Customers: condición frente al IVA de cada CUIT (y por DNI)
+go run ./a13                     # padrón A13: GetPersonaV2 y búsqueda por DNI (requiere autorización)
 
 go run ./hist                                  # qué hay guardado
 go run ./hist a4.GetPersona/20002460123        # última respuesta + cambios vs la anterior

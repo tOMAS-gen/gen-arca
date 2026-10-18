@@ -33,7 +33,7 @@ import (
 	"strings"
 	"time"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 )
 
 // KeyBits es el tamaño de clave RSA que pide ARCA.

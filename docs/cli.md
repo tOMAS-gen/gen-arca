@@ -47,7 +47,16 @@ Estado (`sin credenciales` / `pendiente de certificado` / `listo` / `vencido`) y
 
 ## `arca cert check`
 
-Pide (o reutiliza) un ticket WSAA para cada servicio de padrón y muestra ✓/✗. Si algo falla, indica qué hacer.
+Pide (o reutiliza) un ticket WSAA para cada servicio de padrón (A4, Constancia, A13) y muestra ✓/✗. Si algo falla, indica qué hacer.
+
+## `arca customer DNI|CUIT|CUIL`
+
+Identifica al cliente con el módulo `Customers` e imprime el `Customer` en JSON. Si la condición frente al IVA es dudosa, imprime igual los datos obtenidos, lista los motivos y sale con código 1. Con un DNI que tiene varias claves imprime todas.
+
+```sh
+arca customer 20-00246012-3
+arca customer 11709676      # requiere ws_sr_padron_a13 autorizado
+```
 
 ## `arca padron [-servicio a4|constancia] [-rep CUIT] CUIT[,CUIT...]`
 

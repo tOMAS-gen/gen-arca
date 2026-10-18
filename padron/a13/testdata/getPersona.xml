@@ -1,0 +1,13 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+<soap:Body>
+<ns2:getPersonaResponse xmlns:ns2="http://a13.soap.ws.server.puc.sr/">
+<personaReturn>
+<metadata>
+<fechaHora>2018-11-28T14:55:19.023-03:00</fechaHora>
+<servidor>127.0.0.1</servidor>
+</metadata>
+<persona>
+<apellido>INTENTAR</apellido>
+<descripcionActividadPrincipal>SERVICIOS DE ALOJAMIENTO EN HOTELES, HOSTERÍAS Y RESIDENCIALES SIMILARES, EXCEPTO POR HORA, QUE NO INCLUYEN SERVICIO DE RESTAURANTE AL PÚBLICO</descripcionActividadPrincipal>
+<domicilio> <calle>AV LOS INCAS</calle> <codigoPostal>5881</codigoPostal> <descripcionProvincia>SAN LUIS</descripcionProvincia> <direccion>AV LOS INCAS 4137</direccion> <estadoDomicilio>CONFIRMADO</estadoDomicilio> <idProvincia>11</idProvincia> <localidad>MERLO</localidad> <numero>4137</numero> <tipoDomicilio>FISCAL</tipoDomicilio> </domicilio> <domicilio> <calle>AV LOS INCAS</calle> <codigoPostal>5881</codigoPostal> <descripcionProvincia>SAN LUIS</descripcionProvincia> <direccion>AV LOS INCAS 8732</direccion> <estadoDomicilio>NO DENUNCIADO</estadoDomicilio> <idProvincia>11</idProvincia> <localidad>MERLO</localidad> <numero>8732</numero> <tipoDomicilio>LEGAL/REAL</tipoDomicilio> </domicilio> <estadoClave>ACTIVO</estadoClave> <fechaNacimiento>1936-02-11T12:00:00-03:00</fechaNacimiento> <idActividadPrincipal>551023</idActividadPrincipal> <idPersona>27015942210</idPersona> <mesCierre>12</mesCierre> <nombre>JAZMIN</nombre> <numeroDocumento>1594221</numeroDocumento> <periodoActividadPrincipal>201311</periodoActividadPrincipal>
+<tipoClave>CUIT</tipoClave> <tipoDocumento>LC</tipoDocumento> <tipoPersona>FISICA</tipoPersona> </persona> </personaReturn> </ns2:getPersonaResponse> </soap:Body> </soap:Envelope>

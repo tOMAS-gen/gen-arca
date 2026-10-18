@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 )
 
 type fakeAuth struct{ service string }

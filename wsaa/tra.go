@@ -11,7 +11,7 @@ import (
 
 	"github.com/digitorus/pkcs7"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 )
 
 // loginTicketRequest es el TRA según la especificación técnica de WSAA.

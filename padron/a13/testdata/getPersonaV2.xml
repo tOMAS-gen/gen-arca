@@ -1,0 +1,14 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+<soap:Body>
+<ns2:getPersonaV2Response xmlns:ns2="http://a13.soap.ws.server.puc.sr/">
+<personaReturn>
+<metadata>
+<fechaHora>2026-08-14T11:52:48.525-03:00</fechaHora>
+<servidor>127.0.0.1</servidor>
+</metadata>
+<persona>
+<apellido>GEOFFREY WILLIAM</apellido>
+<descripcionActividadPrincipal>FABRICACIÓN DE PARTES, PIEZAS Y ACCESORIOS PARA VEHÍCULOS AUTOMOTORES Y SUS MOTORES N.C.P.</descripcionActividadPrincipal>
+<domicilio>
+<calle>SAN RAMON</calle> <codigoPostal>4600</codigoPostal> <descripcionProvincia>JUJUY</descripcionProvincia> <direccion>SAN RAMON 415</direccion> <estadoDomicilio>DECLARADO</estadoDomicilio> <idProvincia>6</idProvincia> <localidad>CHIJRA</localidad> <numero>415</numero> <tipoDomicilio>FISCAL</tipoDomicilio> </domicilio> <domicilio> <calle>SAN RAMON</calle> <codigoPostal>4600</codigoPostal> <descripcionProvincia>JUJUY</descripcionProvincia> <direccion>SAN RAMON 415</direccion> <estadoDomicilio>DECLARADO</estadoDomicilio> <idProvincia>6</idProvincia> <localidad>CHIJRA</localidad> <numero>415</numero> <tipoDomicilio>LEGAL/REAL</tipoDomicilio> </domicilio> <estadoClave>INACTIVO</estadoClave> <fechaNacimiento>1916-01-31T12:43:12-04:16</fechaNacimiento> <formaJuridica>FIDEICOMISO TESTAMENTARIO</formaJuridica> <idActividadPrincipal>293090</idActividadPrincipal> <idPersona>20002444233</idPersona> <mesCierre>12</mesCierre> <nombre>PHILLIP</nombre> <numeroDocumento>265181</numeroDocumento> <periodoActividadPrincipal>201412</periodoActividadPrincipal>
+<tipoClave>CUIT</tipoClave> <tipoDocumento>DNI</tipoDocumento> <tipoPersona>FISICA</tipoPersona> </persona> </personaReturn> </ns2:getPersonaV2Response> </soap:Body> </soap:Envelope>

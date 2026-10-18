@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 )
 
 // MemoryStore guarda tickets en memoria del proceso.

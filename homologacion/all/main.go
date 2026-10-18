@@ -8,4 +8,6 @@ import (
 	"gen-arca-homologacion/internal/scenario"
 )
 
-func main() { devkit.Main(scenario.Dummy, scenario.Cert, scenario.A4, scenario.Constancia) }
+func main() {
+	devkit.Main(scenario.Dummy, scenario.Cert, scenario.A4, scenario.Constancia, scenario.A13, scenario.Customers)
+}

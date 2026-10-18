@@ -1,6 +1,6 @@
 package constancia
 
-import arca "github.com/tOMAS-gen/gen-arca"
+import "github.com/tOMAS-gen/gen-arca/arca"
 
 // Tipos según el WSDL de personaServiceA5 (manual ws_sr_constancia_inscripcion v4.1, §4.2).
 

@@ -5,6 +5,9 @@
 //   - wsaa: autenticación (ticket de acceso firmado con certificado X.509).
 //   - padron/a4: Consulta a Padrón Alcance 4 (ws_sr_padron_a4).
 //   - padron/constancia: Constancia de Inscripción (ws_sr_constancia_inscripcion).
+//   - padron/a13: Consulta a Padrón Alcance 13 (ws_sr_padron_a13), CUIT por documento.
+//
+// El paquete raíz genarca y customers son el adaptador de negocio sobre estos conectores.
 package arca
 
 import (

@@ -5,12 +5,15 @@ package scenario
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
 	"time"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 
@@ -24,6 +27,9 @@ func Dummy(k *devkit.Kit) {
 	})
 	k.Run("constancia.Dummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
 		return constancia.New(nil, constancia.Config{Env: k.Env, HTTPClient: hc}).Dummy(ctx)
+	})
+	k.Run("a13.Dummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
+		return a13.New(nil, a13.Config{Env: k.Env, HTTPClient: hc}).Dummy(ctx)
 	})
 }
 
@@ -39,7 +45,7 @@ func Cert(k *devkit.Kit) {
 		k.Skip("wsaa.Ticket", "*", err)
 		return
 	}
-	for _, svc := range []string{a4.Service, constancia.Service} {
+	for _, svc := range []string{a4.Service, constancia.Service, a13.Service} {
 		k.Run("wsaa.Ticket", svc, map[string]string{"service": svc}, func(ctx context.Context, _ *http.Client) (any, error) {
 			t, err := auth.Ticket(ctx, svc)
 			if err != nil {
@@ -134,4 +140,93 @@ func cuits(k *devkit.Kit) ([]int64, error) {
 		return nil, fmt.Errorf("-set desconocido %q", k.Set)
 	}
 	return ids, nil
+}
+
+// dniPrueba es el DNI del ejemplo del manual de A13 (devuelve dos claves).
+const dniPrueba = 11709676
+
+// A13 consulta GetPersonaV2 por CUIT y la búsqueda de claves por documento.
+func A13(k *devkit.Kit) {
+	ids, err := cuits(k)
+	if err != nil {
+		k.Skip("a13.GetPersonaV2", "", err)
+		return
+	}
+	auth, rep, err := k.Auth()
+	if err != nil {
+		k.Skip("a13.*", fmt.Sprintf("%d CUITs", len(ids)), err)
+		return
+	}
+	if err := ticket(auth, a13.Service); err != nil {
+		k.Fail("a13.*", fmt.Sprintf("%d CUITs", len(ids)), err)
+		return
+	}
+	newClient := func(hc *http.Client) *a13.Client {
+		return a13.New(auth, a13.Config{Env: k.Env, CUITRepresentada: rep, HTTPClient: hc})
+	}
+	for _, id := range ids {
+		k.Run("a13.GetPersonaV2", strconv.FormatInt(id, 10), map[string]int64{"idPersona": id, "cuitRepresentada": rep}, func(ctx context.Context, hc *http.Client) (any, error) {
+			return newClient(hc).GetPersonaV2(ctx, id)
+		})
+	}
+	k.Run("a13.GetIDsByDocument", strconv.Itoa(dniPrueba), map[string]int{"documento": dniPrueba}, func(ctx context.Context, hc *http.Client) (any, error) {
+		return newClient(hc).GetIDsByDocument(ctx, dniPrueba)
+	})
+}
+
+// customerResult es lo que se guarda por cliente: el dato listo para facturar o,
+// si la condición es dudosa, los datos obtenidos y los motivos (no cuenta como error).
+type customerResult struct {
+	Customer     customers.Customer `json:"customer"`
+	Undetermined []string           `json:"undetermined,omitempty"`
+}
+
+func customerRun(c *customers.Customer, err error) (any, error) {
+	var und *customers.UndeterminedError
+	if errors.As(err, &und) {
+		return customerResult{Customer: und.Customer, Undetermined: und.Reasons}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return customerResult{Customer: *c}, nil
+}
+
+// Customers identifica cada CUIT con el adaptador y, si A13 está autorizado, busca por DNI.
+func Customers(k *devkit.Kit) {
+	ids, err := cuits(k)
+	if err != nil {
+		k.Skip("customers.ByTaxID", "", err)
+		return
+	}
+	auth, rep, err := k.Auth()
+	if err != nil {
+		k.Skip("customers.*", fmt.Sprintf("%d CUITs", len(ids)), err)
+		return
+	}
+	newSvc := func(hc *http.Client) *customers.Service {
+		return customers.New(auth, customers.Config{Env: k.Env, CUIT: rep, HTTPClient: hc})
+	}
+	for _, id := range ids {
+		k.Run("customers.ByTaxID", strconv.FormatInt(id, 10), map[string]int64{"cuit": id}, func(ctx context.Context, hc *http.Client) (any, error) {
+			return customerRun(newSvc(hc).ByTaxID(ctx, id))
+		})
+	}
+	if err := ticket(auth, a13.Service); err != nil {
+		k.Skip("customers.ByDNI", strconv.Itoa(dniPrueba), err)
+		return
+	}
+	k.Run("customers.ByDNI", strconv.Itoa(dniPrueba), map[string]int{"dni": dniPrueba}, func(ctx context.Context, hc *http.Client) (any, error) {
+		list, err := newSvc(hc).ByDNI(ctx, dniPrueba)
+		var out []customerResult
+		for _, c := range list {
+			out = append(out, customerResult{Customer: c})
+		}
+		var und *customers.UndeterminedError
+		if errors.As(err, &und) {
+			out = append(out, customerResult{Customer: und.Customer, Undetermined: und.Reasons})
+			err = nil
+		}
+		return out, err
+	})
 }

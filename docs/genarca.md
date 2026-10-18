@@ -1,0 +1,53 @@
+# Paquete `genarca`
+
+```go
+import "github.com/tOMAS-gen/gen-arca"
+```
+
+El paquete se llama `genarca` (el guion del repo no se admite en nombres de paquete Go), así que no hace falta alias.
+
+Puerta de entrada a la librería. Con la carpeta de credenciales de un ambiente arma la autenticación contra ARCA y expone los módulos de negocio.
+
+```go
+g, err := genarca.New(genarca.Config{Credentials: ".arca/testing"})
+if err != nil { return err }
+
+c, err := g.Customers.Find(ctx, "20-12345678-9")
+```
+
+---
+
+## `Config`
+
+| Campo | Default | Descripción |
+|---|---|---|
+| `Credentials` | — (obligatorio) | Carpeta con el certificado del ambiente, la que arma `arca cert init/import` (ver [cert.md](cert.md#dir)). Ej. `.arca/testing`, `.arca/production`. |
+| `Production` | `false` | Opera contra producción. Por defecto, homologación. |
+| `OnCertExpiring` | `nil` | Aviso cuando el certificado está por vencer, 30 días antes. Ver [wsaa.md](wsaa.md#config). |
+| `HTTPClient` | timeout 30 s | Cliente HTTP para todas las llamadas. |
+
+## `New(cfg Config) (*Client, error)`
+
+Carga el certificado y la clave, verifica que se correspondan y que el certificado sea del ambiente pedido (un certificado de homologación no sirve en producción ni al revés), y arma los módulos.
+
+**Errores:** falta `Credentials`, falta el certificado o la clave, no se corresponden, o son del otro ambiente.
+
+## `Client`
+
+| Campo | Qué es |
+|---|---|
+| `Customers` | Módulo de clientes: [customers.md](customers.md) |
+| `Auth` | Autenticación WSAA, por si se necesita usar un conector directo (`padron/a4`, …) |
+| `Env` | Ambiente en uso |
+| `CUIT` | CUIT del certificado; con ella se hacen las consultas |
+| `Cert` | Datos del certificado: alias, vencimiento (`cert.Info`) |
+
+```go
+// health check
+if e := g.Auth.CertExpiry(); e.DaysLeft < 30 {
+	log.Printf("renovar certificado ARCA: vence %s", e.NotAfter.Format(time.DateOnly))
+}
+
+// conector directo con la misma autenticación
+p, err := a4.New(g.Auth, a4.Config{Env: g.Env, CUITRepresentada: g.CUIT}).GetPersona(ctx, cuit)
+```

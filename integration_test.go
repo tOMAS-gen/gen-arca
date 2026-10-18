@@ -1,6 +1,6 @@
 //go:build integration
 
-package arca_test
+package genarca_test
 
 // Tests contra el ambiente de homologación real de ARCA.
 //
@@ -11,12 +11,15 @@ package arca_test
 
 import (
 	"context"
+	"errors"
 	"os"
 	"testing"
 	"time"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	genarca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
+	"github.com/tOMAS-gen/gen-arca/customers"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
@@ -85,5 +88,31 @@ func TestIntegrationConstancia(t *testing.T) {
 	}
 	if r.DatosGenerales == nil && r.ErrorConstancia == nil {
 		t.Fatalf("respuesta vacía: %+v", r)
+	}
+}
+
+func TestIntegrationCustomers(t *testing.T) {
+	dir := os.Getenv("ARCA_DIR")
+	if dir == "" {
+		dir = ".arca/testing"
+	}
+	if st, _, err := cert.Dir(dir).Status(time.Now()); err != nil || st != cert.Ready {
+		t.Skipf("sin certificado listo en %s", dir)
+	}
+	g, err := genarca.New(genarca.Config{Credentials: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := g.Customers.ByTaxID(ctx(t), cuitPrueba)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Tax.Category != customers.RegisteredVAT || c.Name == "" || c.TaxID.DocType() != 80 {
+		t.Fatalf("cliente: %+v", c)
+	}
+	// Jurídica inactiva y cancelada en homologación: debe ser dudoso con datos.
+	var und *customers.UndeterminedError
+	if _, err := g.Customers.ByTaxID(ctx(t), 30558515305); !errors.As(err, &und) || und.Customer.Name == "" {
+		t.Fatalf("esperaba UndeterminedError con datos: %v", err)
 	}
 }

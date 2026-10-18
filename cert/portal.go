@@ -3,7 +3,7 @@ package cert
 import (
 	"fmt"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 )
 
 // PortalSteps devuelve los pasos manuales en el portal de ARCA para obtener el

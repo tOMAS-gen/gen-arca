@@ -25,15 +25,17 @@ import (
 	"strings"
 	"time"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
+	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
 )
 
 // services son los web services que usa este comando y hay que autorizar en el portal.
-var services = []string{a4.Service, constancia.Service}
+var services = []string{a4.Service, constancia.Service, a13.Service}
 
 const usage = `uso: arca [-prod] [-dir .arca] <comando>
 
@@ -44,6 +46,7 @@ comandos:
                                                   -key para usar una clave sacada fuera de arca
   cert status                                     estado y vencimiento
   cert check                                      prueba WSAA para cada servicio
+  customer DNI|CUIT|CUIL                          identifica al cliente (nombre, domicilio, condición IVA)
   padron [-servicio a4|constancia] [-rep CUIT] CUIT[,CUIT...]
   dummy [-servicio a4|constancia]                 estado del servicio (sin certificado)
 `
@@ -91,6 +94,8 @@ func (a *app) run(args []string) error {
 		case "check":
 			return a.certCheck()
 		}
+	case "customer":
+		return a.customer(rest)
 	case "padron":
 		return a.padron(rest)
 	case "dummy":
@@ -347,6 +352,34 @@ func (a *app) padron(args []string) error {
 		return err
 	}
 	return a.printJSON(out)
+}
+
+// customer identifica al cliente con el módulo Customers. Si la condición frente al
+// IVA es dudosa imprime los datos obtenidos y los motivos, y sale con error.
+func (a *app) customer(args []string) error {
+	if len(args) != 1 {
+		return errors.New("indicar DNI, CUIT o CUIL")
+	}
+	auth, info, err := a.auth()
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	svc := customers.New(auth, customers.Config{Env: a.env, CUIT: info.CUIT})
+	c, err := svc.Find(ctx, args[0])
+	var und *customers.UndeterminedError
+	var multi *customers.MultipleError
+	switch {
+	case errors.As(err, &und):
+		a.printJSON(und.Customer)
+		return fmt.Errorf("condición frente al IVA sin determinar:\n  - %s", strings.Join(und.Reasons, "\n  - "))
+	case errors.As(err, &multi):
+		return a.printJSON(multi.Customers)
+	case err != nil:
+		return err
+	}
+	return a.printJSON(c)
 }
 
 func (a *app) dummy(args []string) error {

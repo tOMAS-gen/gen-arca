@@ -1,6 +1,6 @@
 package a4
 
-import arca "github.com/tOMAS-gen/gen-arca"
+import "github.com/tOMAS-gen/gen-arca/arca"
 
 // Tipos según el WSDL de personaServiceA4 (manual ws_sr_padron_a4 v1.3, §4.2).
 

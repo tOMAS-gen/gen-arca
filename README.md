@@ -1,6 +1,118 @@
 # gen-arca
 
-Librería Go para consumir los Web Services SOAP de **ARCA** (ex AFIP): certificado, autenticación (WSAA) y consulta de padrón.
+Librería Go para **hacer fácil la facturación electrónica y el uso de los servicios de ARCA** (ex AFIP).
+
+## De qué se trata
+
+Hoy, emitir una factura contra ARCA es difícil de usar e integrar. Hay que conocer:
+- web services SOAP;
+- certificados y tickets de acceso;
+- códigos de comprobante, de documento y de IVA;
+- numeración, alícuotas, comprobantes asociados…
+
+Todo eso termina en mucho código y mucho conocimiento de ARCA para un pedido simple.
+
+gen-arca resuelve eso en dos capas:
+
+| Capa | Qué hace |
+|---|---|
+| **Conector** | Habla con ARCA: certificado, autenticación (WSAA), web services de factura electrónica y padrón. |
+| **Adaptador** | API simple encima del conector. El sistema dice *qué* quiere («factura B a este cliente por estos ítems») y la librería resuelve el *cómo*: códigos, numeración, cálculo, pedido a ARCA y CAE. |
+
+**Principio:** ARCA ofrece muchos web services, cada uno con una parte de la información. La librería los reduce a **una sola puerta inteligente**. Según qué dato se tenga y qué falte, elige qué servicio consultar y combina los resultados. Quien la usa no necesita saber qué servicio existe ni cuál conviene.
+
+**Alcance:**
+- Comprobantes: facturas **A, B y C**, y **notas de crédito y de débito**.
+- Usuarios: sistemas en **Go** que importan la librería.
+- El padrón se usa como apoyo para obtener los datos del cliente al facturar.
+
+**Estado:**
+- Conector: certificado, autenticación y padrón (A4, Constancia, A13) funcionando en homologación.
+- Adaptador: `Customers` (identificar al cliente con su condición frente al IVA) **implementado** y verificado contra las 30 CUIT de prueba.
+- Facturación (`Invoices`): a definir; ver [ROADMAP.md](ROADMAP.md).
+
+## Módulos
+
+La librería tiene **una sola puerta** (`genarca.New`) dividida en secciones por tema. La API usa términos del negocio, en inglés: customer, invoice, tax profile. **No repite la terminología de ARCA**: padrón, alcances, constancia, `idPersona` y los nombres de los web services quedan escondidos dentro del conector.
+
+```go
+g, err := genarca.New(genarca.Config{Credentials: ".arca/testing"})
+```
+
+### 1. Customers: identificar al cliente
+
+Para emitir cualquier comprobante (factura, nota de crédito o de débito) primero hay que saber **a quién** se le hace y **cuál es su situación fiscal**. De eso depende el tipo de comprobante (A, B o C) y cómo se arma.
+
+`Customers` recibe lo que el sistema tenga del cliente (DNI, CUIT o CUIL) y devuelve todo lo necesario para registrarlo:
+
+```go
+c, err := g.Customers.Find(ctx, "20-12345678-9") // DNI, CUIT o CUIL: detecta cuál es
+
+c.Name          // nombre completo o razón social
+c.Kind          // Person | Company
+c.TaxID         // {Type: CUIT, Number: 20123456789}
+c.Address       // calle, ciudad, provincia, código postal
+c.Tax.Category  // RegisteredVAT | Monotax | SocialMonotax | Exempt | FinalConsumer | NotSubject | …
+c.Tax.Active    // clave activa
+```
+
+Si ARCA tiene datos contradictorios o dudosos (clave inactiva, CUIT cancelada, IVA y monotributo a la vez, persona jurídica sin IVA…), **no adivina**: devuelve `*customers.UndeterminedError` con los datos obtenidos y los motivos, para que el sistema complete la condición a mano. Detalle de reglas y errores en [docs/customers.md](docs/customers.md).
+
+| Función | Para qué |
+|---|---|
+| `Find(ctx, id string)` | Busca por DNI, CUIT o CUIL; detecta el tipo de dato |
+| `ByTaxID(ctx, cuit int64)` | Busca por CUIT/CUIL |
+| `ByDNI(ctx, dni int64)` | Busca por DNI. Puede devolver más de un resultado (un DNI puede tener CUIT y CUIL) |
+| `NewFinalConsumer(dni, name)` | Consumidor final sin consultar a ARCA (con DNI, o sin identificar) |
+
+Por dentro elige qué servicio de ARCA consultar según el dato que se tenga y lo que falte, y combina los resultados:
+- DNI → CUIT con el servicio de búsqueda por documento (alcance 13);
+- situación fiscal con la constancia de inscripción;
+- si no alcanza, completa con el de datos completos (alcance 4).
+
+Quien usa la librería no ve esos servicios.
+
+#### Listo para facturar
+
+Buscar al cliente no es solo consultar datos: **el `Customer` ya trae preparados los datos y códigos que pide ARCA para facturarle**. Así, lo que devuelve `Customers` se pasa directo a `Invoices`, sin conversiones, y se puede hacer una factura rápida con una búsqueda y una emisión.
+
+| Dato | Para qué en la factura | Código ARCA |
+|---|---|---|
+| Tipo de documento | Identificar al receptor | `DocTipo`: 80 CUIT, 86 CUIL, 96 DNI, 99 sin identificar |
+| Número de documento | Identificar al receptor | `DocNro` |
+| Condición frente al IVA | **Obligatoria desde el 01/12/2026** (RG 5616) | `CondicionIVAReceptorId` |
+| Categoría fiscal | Decidir qué comprobante corresponde (A, B o C) | — |
+| Nombre y domicilio | Imprimir en el comprobante | — |
+
+`Tax.Category` y su código, según la tabla oficial del manual de factura electrónica:
+
+| `Tax.Category` | Condición frente al IVA | Código | Comprobante |
+|---|---|---|---|
+| `RegisteredVAT` | IVA Responsable Inscripto | 1 | A, C |
+| `Exempt` | IVA Sujeto Exento | 4 | B, C |
+| `FinalConsumer` | Consumidor Final | 5 | B, C |
+| `Monotax` | Responsable Monotributo | 6 | A, C |
+| `SocialMonotax` | Monotributista Social | 13 | A, C |
+| `NotSubject` | IVA No Alcanzado | 15 | B, C |
+
+(La tabla completa, con las condiciones menos comunes, está en [docs/customers.md](docs/customers.md).)
+
+Los códigos son detalle interno: el usuario trabaja con `Tax.Category`, y `Code()`, `DocType()` y `AllowedClass("A")` dan el número o la respuesta que pide ARCA.
+
+### 2. Invoices: facturación *(a definir)*
+
+Facturas A, B y C, y notas de crédito y de débito. Recibe el `Customer` tal como lo devuelve `Customers`:
+
+```go
+c, _ := g.Customers.Find(ctx, "20-12345678-9")
+inv, err := g.Invoices.Issue(ctx, invoice) // con c como receptor; diseño a definir
+```
+
+### Conector (por debajo)
+
+Los paquetes `cert`, `wsaa`, `padron/a4`, `padron/constancia` y `padron/a13` son el **conector**. Hablan con ARCA en sus propios términos y los usa el adaptador. También se pueden usar directamente si se necesita algo puntual.
+
+## Instalación
 
 ```sh
 go get github.com/tOMAS-gen/gen-arca
@@ -8,11 +120,14 @@ go get github.com/tOMAS-gen/gen-arca
 
 | Paquete | Para qué | Documentación |
 |---|---|---|
+| `genarca` (raíz) | **Puerta única**: `genarca.New` arma todo con las credenciales | [docs/genarca.md](docs/genarca.md) |
+| `customers` | **Clientes**: DNI/CUIT/CUIL → datos + condición frente al IVA | [docs/customers.md](docs/customers.md) |
 | `arca` | Tipos comunes: ambiente, CUIT, ticket, fechas | [docs/arca.md](docs/arca.md) |
 | `cert` | Certificado: clave, pedido (CSR), importación, **fecha de validez** | [docs/cert.md](docs/cert.md) |
 | `wsaa` | Ticket de acceso con caché y **aviso de vencimiento** | [docs/wsaa.md](docs/wsaa.md) |
 | `padron/a4` | Padrón Alcance 4 (`ws_sr_padron_a4`): datos completos | [docs/padron-a4.md](docs/padron-a4.md) |
 | `padron/constancia` | Constancia de Inscripción (`ws_sr_constancia_inscripcion`), hasta 250 CUITs | [docs/padron-constancia.md](docs/padron-constancia.md) |
+| `padron/a13` | Padrón Alcance 13 (`ws_sr_padron_a13`): CUIT a partir del DNI | [docs/padron-a13.md](docs/padron-a13.md) |
 | `cmd/arca` | Comando de terminal | [docs/cli.md](docs/cli.md) |
 
 ## 1. Certificado
@@ -34,20 +149,25 @@ Producción: lo mismo con `arca -prod ...`. Todo queda en `.arca/testing` y `.ar
 ## 2. Uso en código
 
 ```go
-d := cert.Dir(".arca/testing")
-creds, err := d.Load()
-cfg, err := d.WSAAConfig(arca.Testing) // certificado + clave + caché de tickets
-cfg.OnCertExpiring = func(e wsaa.CertExpiry) {
-	log.Printf("certificado ARCA vence el %s (%d días)", e.NotAfter.Format(time.DateOnly), e.DaysLeft)
+g, err := genarca.New(genarca.Config{
+	Credentials: ".arca/testing", // Production: true para producción
+	OnCertExpiring: func(e wsaa.CertExpiry) {
+		log.Printf("certificado ARCA vence el %s (%d días)", e.NotAfter.Format(time.DateOnly), e.DaysLeft)
+	},
+})
+
+c, err := g.Customers.Find(ctx, "20-00246012-3")
+var und *customers.UndeterminedError
+if errors.As(err, &und) {
+	// und.Customer tiene nombre y domicilio; und.Reasons explica por qué falta la condición
 }
-auth, err := wsaa.New(cfg)
+fmt.Println(c.Name, c.Tax.Category, c.Tax.Category.Code(), c.TaxID.DocType())
+```
 
-a := a4.New(auth, a4.Config{Env: arca.Testing, CUITRepresentada: creds.Info.CUIT})
-r, err := a.GetPersona(ctx, 20002460123)
-fmt.Println(r.Persona.Nombre, r.Persona.Apellido)
+Los conectores se pueden usar directo con la misma autenticación, por ejemplo para los datos completos del padrón:
 
-c := constancia.New(auth, constancia.Config{Env: arca.Testing, CUITRepresentada: creds.Info.CUIT})
-lista, err := c.GetPersonaList(ctx, []int64{20002460123, 20188192514})
+```go
+r, err := a4.New(g.Auth, a4.Config{Env: g.Env, CUITRepresentada: g.CUIT}).GetPersona(ctx, 20002460123)
 ```
 
 ## 3. Vencimiento del certificado
@@ -64,9 +184,9 @@ Para renovar: `arca cert init` (reutiliza la clave), el portal y `arca cert impo
 
 ## 4. Homologación → producción
 
-1. Desarrollar y probar en **homologación**: `Env: arca.Testing` y credenciales en `.arca/testing`.
+1. Desarrollar y probar en **homologación**: `Credentials: ".arca/testing"`.
 2. Verificar con el banco [`homologacion/`](homologacion/README.md): `cd homologacion && go run ./all`.
-3. Producción: sacar el certificado de producción y usar `Env: arca.Production` con `.arca/production`. El código no cambia.
+3. Producción: sacar el certificado de producción y usar `Credentials: ".arca/production", Production: true`. El código no cambia.
 
 ## Tests
 
@@ -75,6 +195,10 @@ go test ./...                       # unitarios (sin red)
 go test -tags integration .         # contra homologación (usa .arca/testing)
 cd homologacion && go run ./all     # banco de verificación con historial
 ```
+
+## Camino
+
+Etapas de implementación y estado: [ROADMAP.md](ROADMAP.md).
 
 ## Convención
 

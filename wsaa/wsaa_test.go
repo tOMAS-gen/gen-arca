@@ -23,7 +23,7 @@ import (
 
 	"github.com/digitorus/pkcs7"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 )
 
 func testCredentials(t *testing.T) (certPEM, keyPEM []byte) {

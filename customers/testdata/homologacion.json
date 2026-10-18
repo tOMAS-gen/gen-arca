@@ -1,0 +1,5443 @@
+{
+ "20002195624": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:19.721-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20002195624,
+    "apellido": "PAUL DEREK PABLO NICOLAS",
+    "errores": [
+     "La CUIT del contribuyente fue limitada en los términos de la RG AFIP 3832/16. Motivo: CUIT LIMITADA - Falta Movimiento y Empleados en DDJJ. ",
+     "La CUIT no registra dependencia de ARCA asignada",
+     "La clave  no registra Apellido y/o Nombre informados",
+     "La CUIT no registra domicilio fiscal declarado, o el mismo se encuentra incompleto o incorrecto."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:11.064-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20002195624,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "apellido": "PAUL DEREK PABLO NICOLAS",
+    "tipoDocumento": "LE",
+    "numeroDocumento": "219562",
+    "fechaInscripcion": "1994-05-01T12:00:00-03:00",
+    "fechaNacimiento": "1893-01-01T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "actividades": [
+     {
+      "idActividad": 649290,
+      "descripcionActividad": "SERVICIOS DE CRÉDITO N.C.P.",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201412
+     },
+     {
+      "idActividad": 31120,
+      "descripcionActividad": "PESCA Y ELABORACIÓN DE PRODUCTOS MARINOS REALIZADA A BORDO DE BUQUES PROCESADORES",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 201901
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "BILLINGHURST 1664",
+      "codPostal": "0000",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1,
+      "tipoDatoAdicional": "BARRIO",
+      "datoAdicional": "BARRIO NANCY"
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "BILLINGHURST 1664",
+      "codPostal": "0000",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1,
+      "tipoDatoAdicional": "BARRIO",
+      "datoAdicional": "BARRIO NANCY"
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:54 Dpto:7",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "ACTIVO",
+      "periodo": 199007,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1990-07-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201906,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2014-03-12T12:00:00-03:00"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "afip6@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20002307554": {
+  "constancia": null,
+  "constanciaError": "constancia: getPersona_v2 20002307554: soap fault soap:Server: No es posible calcular el id AT",
+  "a4": null,
+  "a4Error": "a4: getPersona 20002307554: soap fault soap:Server: No es posible calcular el id AT"
+ },
+ "20002400783": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:19.813-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20002400783,
+    "apellido": "EUIOG SGIOKR",
+    "errores": [
+     "La CUIT no registra dependencia de ARCA asignada",
+     "La clave  no registra Apellido y/o Nombre informados",
+     "La CUIT no registra domicilio fiscal declarado, o el mismo se encuentra incompleto o incorrecto."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:11.275-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20002400783,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "apellido": "EUIOG SGIOKR",
+    "tipoDocumento": "LE",
+    "numeroDocumento": "240078",
+    "fechaInscripcion": "1994-05-01T12:00:00-03:00",
+    "fechaNacimiento": "1910-01-01T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "actividades": [
+     {
+      "idActividad": 641943,
+      "descripcionActividad": "SERVICIOS DE INTERMEDIACIÓN FINANCIERA REALIZADA POR CAJAS DE CRÉDITO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201412
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "LAS HERAS 3385",
+      "localidad": "VICENTE LOPEZ",
+      "codPostal": "0000",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "LAS HERAS 3385",
+      "localidad": "VICENTE LOPEZ",
+      "codPostal": "0000",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:18 Dpto:4",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201906,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2014-03-12T12:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 39164788,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "PARTICULAR"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "mpazos@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20002460123": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:02.738-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20002460123,
+    "nombre": "GEORGE JOSEPH",
+    "apellido": "IGOR",
+    "errores": [
+     "La CUIT registra requerimientos pendientes de verificaciones.",
+     "La constancia de inscripción se encuentra bloqueada porque el contribuyente, o su Administrador de Relaciones, no registró los datos biométricos. Puede hacerlo desde la aplicación Mi AFIP, o en una dependencia de ARCA con un turno previo."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:01.201-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20002460123,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "GEORGE JOSEPH",
+    "apellido": "IGOR",
+    "razonSocial": "XXX S.A.S.",
+    "tipoDocumento": "LE",
+    "numeroDocumento": "246012",
+    "mesCierre": 12,
+    "fechaInscripcion": "2011-08-03T12:00:00-03:00",
+    "fechaNacimiento": "1950-03-12T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "tipoResidencia": "NO RESIDENTE",
+    "actividades": [
+     {
+      "idActividad": 101013,
+      "descripcionActividad": "SALADERO Y PELADERO DE CUEROS DE GANADO BOVINO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201312
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "BOSCH VENTURA 6325 Piso:5 Dpto:7 S:7 T:8 M:3",
+      "codPostal": "1408",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "SIN CALLE 1",
+      "localidad": "SAN PEDRO DE JUJUY",
+      "codPostal": "4500",
+      "idProvincia": 6,
+      "descripcionProvincia": "JUJUY",
+      "orden": 1,
+      "tipoDatoAdicional": "BARRIO",
+      "datoAdicional": "BARRIO CHISTOPHER"
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:53 Dpto:5",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202301,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2020-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 25,
+      "descripcionImpuesto": "GANANCIA MINIMA PRESUNTA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201209,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2011-08-03T12:49:13-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201401,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2014-02-07T12:56:16-03:00"
+     },
+     {
+      "idImpuesto": 149,
+      "descripcionImpuesto": "IMP S/DEB Y CRED EN CTA CTE",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 154,
+      "descripcionImpuesto": "FONDO P/EDUC.Y PROM.COOPTIVA.",
+      "estado": "ACTIVO",
+      "periodo": 201201,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2000-01-01T12:50:04-03:00"
+     },
+     {
+      "idImpuesto": 154,
+      "descripcionImpuesto": "FONDO P/EDUC.Y PROM.COOPTIVA.",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 172,
+      "descripcionImpuesto": "IMPUESTO TRANSF DE INMUEBLES",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estado": "ACTIVO",
+      "periodo": 201001,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2010-01-31T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 212,
+      "descripcionImpuesto": "RESP DEUDA AJENA BP - ACC O PA",
+      "estado": "ACTIVO",
+      "periodo": 200801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2013-08-29T12:15:45-03:00"
+     },
+     {
+      "idImpuesto": 217,
+      "descripcionImpuesto": "SICORE-IMPTO.A LAS GANANCIAS",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 220,
+      "descripcionImpuesto": "PRESENTAC. DJ RET. Y/O PERCEP",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2000-09-13T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 767,
+      "descripcionImpuesto": "SICORE - RETENCIONES Y PERCEPC",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 787,
+      "descripcionImpuesto": "RET ART 79 LEY GCIAS INC A,BYC",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 939,
+      "descripcionImpuesto": "PERCEPCION IMPUESTO PAIS",
+      "estado": "ACTIVO",
+      "periodo": 200101,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2015-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 1025,
+      "descripcionImpuesto": "CEDULARES- VALORES O DEPOSITOS",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201901,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     },
+     {
+      "idImpuesto": 1026,
+      "descripcionImpuesto": "CEDULARES - INMUEBLES",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:30:59-03:00"
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 20002460123,
+      "idPersonaAsociada": 20274414260,
+      "tipoRelacion": "RESPONSABLE SUSTITUTO GAN.MIN.PRES.",
+      "subtipoRelacion": "",
+      "ffRelacion": "2024-08-15T10:05:15-03:00"
+     },
+     {
+      "idPersona": 20002460123,
+      "idPersonaAsociada": 20274414260,
+      "tipoRelacion": "",
+      "subtipoRelacion": "",
+      "ffRelacion": "2024-08-14T13:24:08-03:00"
+     }
+    ],
+    "clavesInactivasAsociadas": [
+     20072057733
+    ],
+    "telefonos": [
+     {
+      "numero": 15652837,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "CAMPAÑA TELEFÓNICA"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2000246012311@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20168598204": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:03.258-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20168598204,
+    "nombre": "VKRSP",
+    "apellido": "IPRKI",
+    "errores": [
+     "La CUIT del contribuyente fue limitada en los términos de la RG AFIP 4320/18. Motivo: Limitado por solicitud de CUIT digital observada. DNI. Limitado por solicitud de CUIT digital observada. Foto y DNI. Limitado por solicitud de CUIT digital observada. Domicilio. ",
+     "La clave registra fecha de fallecimiento y tiene desactualizados los datos de sucesión."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:02.026-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20168598204,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "nombre": "VKRSP",
+    "apellido": "IPRKI",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "16859820",
+    "mesCierre": 12,
+    "fechaInscripcion": "2008-09-27T12:35:25-03:00",
+    "fechaFallecimiento": "2014-01-13T12:13:04-03:00",
+    "fechaNacimiento": "1964-03-31T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "JUAN JOSE PASO 69",
+      "localidad": "POSADAS",
+      "codPostal": "3300",
+      "idProvincia": 19,
+      "descripcionProvincia": "MISIONES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "JUAN JOSE PASO 69",
+      "localidad": "POSADAS",
+      "codPostal": "3300",
+      "idProvincia": 19,
+      "descripcionProvincia": "MISIONES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:19 Dpto:9",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 20168598204,
+      "idPersonaAsociada": 20188189483,
+      "tipoRelacion": "CLAVE INACTIVA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2013-06-14T00:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 38073407,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "PARTICULAR"
+     },
+     {
+      "numero": 83118925,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "PARTICULAR"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2016859820412@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20187387443": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:20.418-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20187387443,
+    "apellido": "CRIED ALEJANDRO",
+    "errores": [
+     "La clave  no registra Apellido y/o Nombre informados"
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:12.604-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20187387443,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "apellido": "CRIED ALEJANDRO",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "18738744",
+    "fechaInscripcion": "2001-08-13T12:00:00-03:00",
+    "fechaNacimiento": "1967-08-05T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "HOLDICH 8",
+      "localidad": "ESQUEL",
+      "codPostal": "9200",
+      "idProvincia": 17,
+      "descripcionProvincia": "CHUBUT",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "HOLDICH 0",
+      "localidad": "ESQUEL",
+      "codPostal": "9200",
+      "idProvincia": 17,
+      "descripcionProvincia": "CHUBUT",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 1234 Piso:10 Dpto:A",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201412,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2014-03-12T12:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 23792012,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "PARTICULAR"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2018738744312@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "No Confirmado por Aplicacion"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20187850143": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:19.893-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20187850143,
+    "apellido": "TERESA FOREST",
+    "errores": [
+     "La clave  no registra Apellido y/o Nombre informados"
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:11.607-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20187850143,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "apellido": "TERESA FOREST",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "18785014",
+    "fechaInscripcion": "2002-04-29T12:00:00-03:00",
+    "fechaNacimiento": "1977-01-13T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "actividades": [
+     {
+      "idActividad": 89110,
+      "descripcionActividad": "EXTRACCIÓN DE MINERALES PARA LA FABRICACIÓN DE ABONOS EXCEPTO TURBA",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201412
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "0 5",
+      "localidad": "SAN SALVADOR DE JUJUY",
+      "codPostal": "4600",
+      "idProvincia": 6,
+      "descripcionProvincia": "JUJUY",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "0 5",
+      "localidad": "SAN SALVADOR DE JUJUY",
+      "codPostal": "4600",
+      "idProvincia": 6,
+      "descripcionProvincia": "JUJUY",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:47 Dpto:2",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201412,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2014-03-12T12:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 14343093,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "PARTICULAR"
+     },
+     {
+      "numero": 387493171,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "DEL ASESOR"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20187908303": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:20.004-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20187908303,
+    "nombre": "PEDRO",
+    "apellido": "CORRERE SANDALIO",
+    "errores": [
+     "La constancia de inscripción se encuentra bloqueada porque el contribuyente, o su Administrador de Relaciones, no registró los datos biométricos. Puede hacerlo desde la aplicación Mi AFIP, o en una dependencia de ARCA con un turno previo."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:11.809-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20187908303,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "PEDRO",
+    "apellido": "CORRERE SANDALIO",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "18790830",
+    "mesCierre": 12,
+    "fechaInscripcion": "2019-05-31T12:00:00-03:00",
+    "fechaNacimiento": "1966-02-16T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "actividades": [
+     {
+      "idActividad": 862110,
+      "descripcionActividad": "SERVICIOS DE  CONSULTA MÉDICA",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201312
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "COLONIA FEDERAL 4 Piso:49 Dpto:442",
+      "localidad": "FEDERAL",
+      "codPostal": "3180",
+      "idProvincia": 5,
+      "descripcionProvincia": "ENTRE RIOS",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "COLONIA FEDERAL 0 Piso:00 Dpto:000",
+      "localidad": "FEDERAL",
+      "codPostal": "3180",
+      "idProvincia": 5,
+      "descripcionProvincia": "ENTRE RIOS",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 1234 Piso:10 Dpto:A",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "TEST 1 Piso:2 Dpto:3 S:4 T:5 M:6",
+      "localidad": "AVELLANEDA",
+      "codPostal": "1870",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 2
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 1025,
+      "descripcionImpuesto": "CEDULARES- VALORES O DEPOSITOS",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201812,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2019-05-31T12:23:56-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 55943790,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "CAMPAÑA TELEFÓNICA"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2018790830311@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "No Confirmado por Aplicacion"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20187986843": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:20.095-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20187986843,
+    "apellido": "JOHN WILLIAN MICHAEL JOHN",
+    "errores": [
+     "La clave  no registra Apellido y/o Nombre informados"
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:12.055-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20187986843,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "apellido": "JOHN WILLIAN MICHAEL JOHN",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "18798684",
+    "mesCierre": 12,
+    "fechaInscripcion": "2001-08-14T12:00:00-03:00",
+    "fechaNacimiento": "1979-10-26T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "actividades": [
+     {
+      "idActividad": 89200,
+      "descripcionActividad": "EXTRACCIÓN Y AGLOMERACIÓN DE TURBA",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201412
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "HILARIO LAGOS 3924",
+      "localidad": "G CATAN",
+      "codPostal": "1741",
+      "idProvincia": 2,
+      "descripcionProvincia": "CATAMARCA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "HILARIO LAGOS 3924",
+      "localidad": "G CATAN",
+      "codPostal": "1741",
+      "idProvincia": 2,
+      "descripcionProvincia": "CATAMARCA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:64 Dpto:9",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201412,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2014-03-12T12:00:00-03:00"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20188027963": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:20.347-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20188027963,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "VENANCIO",
+    "apellido": "PANIAGUA KOLER",
+    "esSucesion": "NO",
+    "mesCierre": 12,
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "MARTINEZ VICTOR 423",
+     "codPostal": "1406",
+     "idProvincia": 0,
+     "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES"
+    }
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 1025,
+      "descripcionImpuesto": "CEDULARES- VALORES O DEPOSITOS",
+      "estadoImpuesto": "AC",
+      "motivo": "ACTIVACIÓN AUTOMÁTICA POR PRESENTACIÓN DE DD.JJ",
+      "periodo": 201910
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 7,
+      "descripcionActividad": "JUBILADO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201910
+     }
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:12.296-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20188027963,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "VENANCIO",
+    "apellido": "PANIAGUA KOLER",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "18802796",
+    "mesCierre": 12,
+    "fechaInscripcion": "2008-10-10T12:04:27-03:00",
+    "fechaNacimiento": "1947-05-06T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "tipoResidencia": "PERMANENTE",
+    "actividades": [
+     {
+      "idActividad": 7,
+      "descripcionActividad": "JUBILADO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201910
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "MARTINEZ VICTOR 423",
+      "codPostal": "1406",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "MARTINEZ VICTOR 423",
+      "codPostal": "4600",
+      "idProvincia": 6,
+      "descripcionProvincia": "JUJUY",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 1025,
+      "descripcionImpuesto": "CEDULARES- VALORES O DEPOSITOS",
+      "estado": "ACTIVO",
+      "periodo": 201910,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2019-10-01T12:00:00-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 38,
+      "descripcionCategoria": "D LOCACIONES DE SERVICIOS",
+      "idImpuesto": 20,
+      "estado": "ACTIVO",
+      "periodo": 201902
+     },
+     {
+      "idCategoria": 18,
+      "descripcionCategoria": "D LOCACIONES DE SERVICIO - ACTIVO",
+      "idImpuesto": 21,
+      "estado": "ACTIVO",
+      "periodo": 201902
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 94477607,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "PARTICULAR"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "gdeuschle@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20188153853": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:19.588-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20188153853,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "EGIDIO",
+    "apellido": "SORRILLA",
+    "esSucesion": "NO",
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "B J D PERON CASA 8 Piso:82 Dpto:801",
+     "localidad": "FORMOSA",
+     "codPostal": "3600",
+     "idProvincia": 18,
+     "descripcionProvincia": "FORMOSA"
+    },
+    "caracterizaciones": [
+     {
+      "idCaracterizacion": 82,
+      "descripcionCaracterizacion": "CUENTA CORRIENTE",
+      "periodo": 20190806,
+      "fechaSolicitud": 20190806
+     },
+     {
+      "idCaracterizacion": 408,
+      "descripcionCaracterizacion": "GRANDES EMPRESAS - DTO 471-2018",
+      "periodo": 20190501,
+      "fechaSolicitud": 20090828
+     }
+    ]
+   },
+   "errorRegimenGeneral": {
+    "errores": [
+     "La CUIT no registra mes de cierre informado."
+    ],
+    "mensaje": "No cumple con las condiciones para enviar datos del regimen general"
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:10.653-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20188153853,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "EGIDIO",
+    "apellido": "SORRILLA",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "18815385",
+    "fechaInscripcion": "2001-08-13T12:00:00-03:00",
+    "fechaNacimiento": "1979-09-01T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "actividades": [
+     {
+      "idActividad": 642000,
+      "descripcionActividad": "SERVICIOS DE SOCIEDADES DE CARTERA",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201412
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "B J D PERON CASA 8 Piso:82 Dpto:801",
+      "localidad": "FORMOSA",
+      "codPostal": "3600",
+      "idProvincia": 18,
+      "descripcionProvincia": "FORMOSA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "B J D PERON CASA 8 Piso:82 Dpto:801",
+      "localidad": "FORMOSA",
+      "codPostal": "3600",
+      "idProvincia": 18,
+      "descripcionProvincia": "FORMOSA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:35 Dpto:7",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201412,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2014-03-12T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 1025,
+      "descripcionImpuesto": "CEDULARES- VALORES O DEPOSITOS",
+      "estado": "ACTIVO",
+      "periodo": 201801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2019-06-05T12:14:19-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 93037518,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "CAMPAÑA TELEFÓNICA"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2018815385315@afip.gob.ar",
+      "tipoEmail": "PERSONAL INTERNET",
+      "estado": "No Verificado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20188192514": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:02.947-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20188192514,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "MARTINCHUS",
+    "apellido": "RAZONAR",
+    "razonSocial": "XXX S. A. S.",
+    "esSucesion": "NO",
+    "mesCierre": 12,
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "ERNESTO CASTELLANO 7",
+     "localidad": "VILLA DOLORES",
+     "codPostal": "5870",
+     "idProvincia": 3,
+     "descripcionProvincia": "CORDOBA"
+    },
+    "caracterizaciones": [
+     {
+      "idCaracterizacion": 639,
+      "descripcionCaracterizacion": "GANANCIAS SIMPLIFICADA LEY 27.779",
+      "periodo": 20250101,
+      "fechaSolicitud": 20260224
+     }
+    ]
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 202307
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 202406
+     },
+     {
+      "idImpuesto": 5578,
+      "descripcionImpuesto": "INGRESOS BRUTOS JUJUY",
+      "estadoImpuesto": "NA",
+      "motivo": "POR CONVENIO MULTILATERAL NRO 188/77",
+      "periodo": 202303
+     },
+     {
+      "idImpuesto": 5579,
+      "descripcionImpuesto": "CONTRIBUCION MUNICIPAL JUJUY",
+      "estadoImpuesto": "NA",
+      "motivo": "JURISDICCIÓN NO ADHERIDA",
+      "periodo": 202303
+     },
+     {
+      "idImpuesto": 5900,
+      "descripcionImpuesto": "IIBB CONVENIO MULTILATERAL",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN DE OFICIO",
+      "periodo": 202303
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 11,
+      "descripcionActividad": "TRABAJADOR RELAC. DEPENDENCIA ",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201311
+     }
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:01.474-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20188192514,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "MARTINCHUS",
+    "apellido": "RAZONAR",
+    "razonSocial": "XXX S. A. S.",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "1154802",
+    "mesCierre": 12,
+    "fechaInscripcion": "2002-04-30T12:00:00-03:00",
+    "fechaNacimiento": "2002-06-26T12:00:00-03:00",
+    "sexo": "FEMENINO",
+    "formaJuridica": "PROYECTOS PRODUCTIVOS",
+    "actividades": [
+     {
+      "idActividad": 11,
+      "descripcionActividad": "TRABAJADOR RELAC. DEPENDENCIA ",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201311
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "ERNESTO CASTELLANO 7",
+      "localidad": "VILLA DOLORES",
+      "codPostal": "5870",
+      "idProvincia": 3,
+      "descripcionProvincia": "CORDOBA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "ERNESTO CASTELLANO 7",
+      "localidad": "VILLA DOLORES",
+      "codPostal": "5870",
+      "idProvincia": 3,
+      "descripcionProvincia": "CORDOBA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:91 Dpto:8",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "ACTIVO",
+      "periodo": 202307,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2016-03-06T12:39:59-03:00"
+     },
+     {
+      "idImpuesto": 21,
+      "descripcionImpuesto": "MONOTRIBUTO AUTONOMO",
+      "estado": "ACTIVO",
+      "periodo": 201904,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2019-05-03T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 25,
+      "descripcionImpuesto": "GANANCIA MINIMA PRESUNTA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201812,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2011-08-03T12:27:33-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 202406,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2016-03-06T12:39:59-03:00"
+     },
+     {
+      "idImpuesto": 308,
+      "descripcionImpuesto": "APORTES SEG.SOCIAL AUTONOMOS",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201712,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2014-01-27T12:53:01-03:00"
+     },
+     {
+      "idImpuesto": 5578,
+      "descripcionImpuesto": "INGRESOS BRUTOS JUJUY",
+      "estado": "NO APORTANTE/NO ALCANZADO",
+      "periodo": 202303,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2023-02-02T12:03:09-03:00"
+     },
+     {
+      "idImpuesto": 5579,
+      "descripcionImpuesto": "CONTRIBUCION MUNICIPAL JUJUY",
+      "estado": "NO APORTANTE/NO ALCANZADO",
+      "periodo": 202303,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2023-02-02T12:03:09-03:00"
+     },
+     {
+      "idImpuesto": 5900,
+      "descripcionImpuesto": "IIBB CONVENIO MULTILATERAL",
+      "estado": "ACTIVO",
+      "periodo": 202303,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2023-02-02T12:03:09-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 8,
+      "descripcionCategoria": "A LOCACIONES DE SERVICIOS",
+      "idImpuesto": 20,
+      "estado": "ACTIVO",
+      "periodo": 202406
+     },
+     {
+      "idCategoria": 104,
+      "descripcionCategoria": "T1 CAT IV INGRES DESDE $15.001 A $30.000",
+      "idImpuesto": 308,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201712
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 20188192514,
+      "idPersonaAsociada": 20274414260,
+      "tipoRelacion": "RESPONSABLE SUSTITUTO GAN.MIN.PRES.",
+      "subtipoRelacion": "",
+      "ffRelacion": "2010-08-15T10:05:15-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 511596,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "PARTICULAR"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2018819251412@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "No Verificado"
+     },
+     {
+      "direccion": "e2018819251422@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "No Confirmado por Aplicacion"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20200083394": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:17.909-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20200083394,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "GEORGE",
+    "apellido": "PATAGER",
+    "razonSocial": "XXX S A S",
+    "esSucesion": "NO",
+    "mesCierre": 12,
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "ARREDONDO VIRREY 2841",
+     "codPostal": "1426",
+     "idProvincia": 0,
+     "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+     "tipoDatoAdicional": "BARRIO",
+     "datoAdicional": "DDSD"
+    }
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 32,
+      "descripcionImpuesto": "IVA EXENTO",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN DE OFICIO",
+      "periodo": 202306
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 202211
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estadoImpuesto": "AC",
+      "motivo": "DDJJ SIN EMPLEADOS",
+      "periodo": 201305
+     },
+     {
+      "idImpuesto": 308,
+      "descripcionImpuesto": "APORTES SEG.SOCIAL AUTONOMOS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN DE OFICIO",
+      "periodo": 202306
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 151,
+      "descripcionRegimen": "REG DE INFORMACIÓN FIDEICOMISOS FINANCIEROS Y NO FINANCIEROS",
+      "idImpuesto": 103,
+      "periodo": 20221111,
+      "tipoRegimen": ""
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 702091,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE LOS ÓRGANOS DE ADMINISTRACIÓN Y/O FISCALIZACIÓN EN SOCIEDADES ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201811
+     }
+    ],
+    "categoriaAutonomo": {
+     "idCategoria": 301,
+     "descripcionCategoria": "T3 CAT I INGRESOS HASTA $25.000",
+     "idImpuesto": 308,
+     "periodo": 202306
+    }
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:07.04-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20200083394,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "GEORGE",
+    "apellido": "PATAGER",
+    "razonSocial": "XXX S A S",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "20008339",
+    "mesCierre": 12,
+    "fechaInscripcion": "2001-10-22T12:00:00-03:00",
+    "fechaNacimiento": "1968-01-17T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "formaJuridica": "FIDEICOMISO PUBLICO",
+    "tipoOrganismoOriginante": "Banco",
+    "actividades": [
+     {
+      "idActividad": 702091,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE LOS ÓRGANOS DE ADMINISTRACIÓN Y/O FISCALIZACIÓN EN SOCIEDADES ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201811
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "ARREDONDO VIRREY 2841",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1,
+      "tipoDatoAdicional": "BARRIO",
+      "datoAdicional": "DDSD"
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 20,
+      "descripcionImpuesto": "MONOTRIBUTO",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202305,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2018-12-04T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 21,
+      "descripcionImpuesto": "MONOTRIBUTO AUTONOMO",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202305,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2018-12-04T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 32,
+      "descripcionImpuesto": "IVA EXENTO",
+      "estado": "ACTIVO",
+      "periodo": 202306,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2024-12-04T12:30:55-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 202211,
+      "diaPeriodo": 11,
+      "ffInscripcion": "2026-06-25T12:55:14-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 201305,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2013-05-10T12:00:07-03:00"
+     },
+     {
+      "idImpuesto": 308,
+      "descripcionImpuesto": "APORTES SEG.SOCIAL AUTONOMOS",
+      "estado": "ACTIVO",
+      "periodo": 202306,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2018-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 5243,
+      "descripcionImpuesto": "REG. SIMPLIFICADO IIBB CORDOBA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202305,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2018-12-04T12:25:42-03:00"
+     },
+     {
+      "idImpuesto": 5244,
+      "descripcionImpuesto": "CONTRIBUCION MUNICIPAL CORDOBA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202305,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2018-12-04T12:25:42-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 61,
+      "descripcionCategoria": "A MONOTRIBUTO SOCIAL AGROP.",
+      "idImpuesto": 20,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202305
+     },
+     {
+      "idCategoria": 11,
+      "descripcionCategoria": "NO APORTANTE AL REGIMEN",
+      "idImpuesto": 21,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202305
+     },
+     {
+      "idCategoria": 301,
+      "descripcionCategoria": "T3 CAT I INGRESOS HASTA $25.000",
+      "idImpuesto": 308,
+      "estado": "ACTIVO",
+      "periodo": 202306
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 34108985,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "CAMPAÑA TELEFÓNICA"
+     },
+     {
+      "numero": 43221540,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2020008339411@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "No Verificado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20201731594": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:18.724-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20201731594,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "FELIX",
+    "apellido": "MICHELLE ELIZABETH",
+    "esSucesion": "SI",
+    "mesCierre": 12,
+    "fechaFallecimiento": "2024-08-06T12:56:26-03:00",
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "SANTA FE 7516",
+     "localidad": "BARRIO YAPEYU",
+     "codPostal": "5000",
+     "idProvincia": 3,
+     "descripcionProvincia": "CORDOBA"
+    },
+    "caracterizaciones": [
+     {
+      "idCaracterizacion": 82,
+      "descripcionCaracterizacion": "CUENTA CORRIENTE",
+      "periodo": 20111124,
+      "fechaSolicitud": 20111124
+     }
+    ]
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 202401
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 202408
+     },
+     {
+      "idImpuesto": 790,
+      "descripcionImpuesto": "CCG - INFORME DE DEUDA",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201001
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 151,
+      "descripcionRegimen": "REG DE INFORMACIÓN FIDEICOMISOS FINANCIEROS Y NO FINANCIEROS",
+      "idImpuesto": 103,
+      "periodo": 20240820,
+      "tipoRegimen": ""
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202407
+     }
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:09-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20201731594,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "FELIX",
+    "apellido": "MICHELLE ELIZABETH",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "20173159",
+    "mesCierre": 12,
+    "fechaInscripcion": "2024-08-20T12:33:43-03:00",
+    "fechaFallecimiento": "2024-08-06T12:56:26-03:00",
+    "fechaNacimiento": "1977-03-19T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "formaJuridica": "FIDEICOMISO PUBLICO",
+    "tipoOrganismoOriginante": "Banco",
+    "organismoOriginante": "CREDICOOP",
+    "actividades": [
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202407
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "SANTA FE 7516",
+      "localidad": "BARRIO YAPEYU",
+      "codPostal": "5000",
+      "idProvincia": 3,
+      "descripcionProvincia": "CORDOBA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "SANTA FE 7516",
+      "localidad": "BARRIO YAPEYU",
+      "codPostal": "5000",
+      "idProvincia": 3,
+      "descripcionProvincia": "CORDOBA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:88 Dpto:5",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 3
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "XCVVB 3443",
+      "localidad": "ALTO ALBERDI",
+      "codPostal": "5000",
+      "idProvincia": 3,
+      "descripcionProvincia": "CORDOBA",
+      "orden": 4
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "ACTIVO",
+      "periodo": 202401,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2025-08-27T12:29:33-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202510,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2024-08-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 202408,
+      "diaPeriodo": 20,
+      "ffInscripcion": "2026-06-25T12:55:14-03:00"
+     },
+     {
+      "idImpuesto": 790,
+      "descripcionImpuesto": "CCG - INFORME DE DEUDA",
+      "estado": "ACTIVO",
+      "periodo": 201001,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2010-01-31T12:00:00-03:00"
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 20201731594,
+      "idPersonaAsociada": 20118376812,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2010-08-31T12:05:41-03:00"
+     },
+     {
+      "idPersona": 20201731594,
+      "idPersonaAsociada": 20188142134,
+      "tipoRelacion": "SUCESIÓN BENEFICIARIO ANSES",
+      "subtipoRelacion": "",
+      "ffRelacion": "2024-03-20T16:40:03-03:00"
+     },
+     {
+      "idPersona": 20201731594,
+      "idPersonaAsociada": 20287716150,
+      "tipoRelacion": "PODERDANTE",
+      "subtipoRelacion": "REORGANIZACIONES Y/O TRANSFORMACIONES",
+      "ffRelacion": "2025-10-21T00:00:00-03:00",
+      "ffVencimiento": "2025-10-31T00:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 77889944,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     },
+     {
+      "numero": 43221540,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "gferrarazzo@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20201797064": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:18.988-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20201797064,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "DARIO",
+    "apellido": "VICTORIA CAROLINA",
+    "esSucesion": "NO",
+    "mesCierre": 12,
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "LARREA 1",
+     "codPostal": "1030",
+     "idProvincia": 0,
+     "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES"
+    },
+    "caracterizaciones": [
+     {
+      "idCaracterizacion": 82,
+      "descripcionCaracterizacion": "CUENTA CORRIENTE",
+      "periodo": 20111124,
+      "fechaSolicitud": 20111124
+     }
+    ]
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201101
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201101
+     },
+     {
+      "idImpuesto": 936,
+      "descripcionImpuesto": "DACIÓN EN PAGO DE ESP.PUBLICI.",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 200701
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 439100,
+      "descripcionActividad": "ALQUILER DE EQUIPO DE CONSTRUCCIÓN O DEMOLICIÓN DOTADO DE OPERARIOS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202405
+     },
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 202504
+     },
+     {
+      "idActividad": 702091,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE LOS ÓRGANOS DE ADMINISTRACIÓN Y/O FISCALIZACIÓN EN SOCIEDADES ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 202504
+     }
+    ]
+   },
+   "errorMonotributo": {
+    "errores": [
+     "La CUIT registra datos del monotributo incompletos. Debe declarar la categoría de Monotributo."
+    ],
+    "mensaje": "No cumple con las condiciones para enviar datos monotributo"
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:09.418-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20201797064,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "DARIO",
+    "apellido": "VICTORIA CAROLINA",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "20179706",
+    "mesCierre": 12,
+    "fechaInscripcion": "2001-10-22T12:00:00-03:00",
+    "fechaNacimiento": "1980-04-01T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "tipoOrganismoOriginante": "Banco",
+    "actividades": [
+     {
+      "idActividad": 439100,
+      "descripcionActividad": "ALQUILER DE EQUIPO DE CONSTRUCCIÓN O DEMOLICIÓN DOTADO DE OPERARIOS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202405
+     },
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 202504
+     },
+     {
+      "idActividad": 702091,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE LOS ÓRGANOS DE ADMINISTRACIÓN Y/O FISCALIZACIÓN EN SOCIEDADES ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 202504
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "LARREA 1",
+      "codPostal": "1030",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "LARREA 1",
+      "codPostal": "1030",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "LARREA 100",
+      "codPostal": "1030",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "ACTIVO",
+      "periodo": 201101,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2011-08-03T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 20,
+      "descripcionImpuesto": "MONOTRIBUTO",
+      "estado": "ACTIVO",
+      "periodo": 201101,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2011-08-03T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201101,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2011-08-03T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202609,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2025-05-13T12:36:27-03:00"
+     },
+     {
+      "idImpuesto": 936,
+      "descripcionImpuesto": "DACIÓN EN PAGO DE ESP.PUBLICI.",
+      "estado": "ACTIVO",
+      "periodo": 200701,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2011-08-03T12:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 75666637,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20203032723": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:03.162-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20203032723,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "FACUNDO NICOLAS",
+    "apellido": "ROSMARIE",
+    "esSucesion": "NO",
+    "mesCierre": 12,
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "SAN JUAN AV. 1801",
+     "codPostal": "1232",
+     "idProvincia": 0,
+     "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES"
+    }
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 32,
+      "descripcionImpuesto": "IVA EXENTO",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 202104
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202503
+     }
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:01.791-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20203032723,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "FACUNDO NICOLAS",
+    "apellido": "ROSMARIE",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "14181349",
+    "mesCierre": 12,
+    "fechaInscripcion": "2017-09-29T12:00:00-03:00",
+    "fechaNacimiento": "1928-10-02T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "tipoOrganismoOriginante": "Banco",
+    "organismoOriginante": "CREDICOOP",
+    "actividades": [
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202503
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "SAN JUAN AV. 1801",
+      "codPostal": "1232",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "MEJICO 1000",
+      "localidad": "EL CERRITO",
+      "codPostal": "5600",
+      "idProvincia": 7,
+      "descripcionProvincia": "MENDOZA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "ALEM LEANDRO N AV. 700",
+      "codPostal": "1001",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202101,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2021-09-03T12:40:24-03:00"
+     },
+     {
+      "idImpuesto": 20,
+      "descripcionImpuesto": "MONOTRIBUTO",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202101,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2020-01-08T12:54:54-03:00"
+     },
+     {
+      "idImpuesto": 21,
+      "descripcionImpuesto": "MONOTRIBUTO AUTONOMO",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202101,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2020-01-08T12:54:54-03:00"
+     },
+     {
+      "idImpuesto": 32,
+      "descripcionImpuesto": "IVA EXENTO",
+      "estado": "ACTIVO",
+      "periodo": 202104,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2021-09-03T12:06:49-03:00"
+     },
+     {
+      "idImpuesto": 5243,
+      "descripcionImpuesto": "REG. SIMPLIFICADO IIBB CORDOBA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202101,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2020-01-08T12:54:54-03:00"
+     },
+     {
+      "idImpuesto": 5244,
+      "descripcionImpuesto": "CONTRIBUCION MUNICIPAL CORDOBA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202101,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2020-01-08T12:54:54-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 97,
+      "descripcionCategoria": "A ACTIVIDAD PRIMARIA",
+      "idImpuesto": 20,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202101
+     },
+     {
+      "idCategoria": 35,
+      "descripcionCategoria": "A ACTIVIDAD PRIMARIA - ACTIVO",
+      "idImpuesto": 21,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202101
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 42563240,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "PARTICULAR"
+     },
+     {
+      "numero": 96857874,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "PARTICULAR"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "jmalpeli@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20220707513": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:18.017-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20220707513,
+    "nombre": "EDBERTOR",
+    "apellido": "MURCHENIK",
+    "errores": [
+     "La constancia de inscripción se encuentra bloqueada porque el contribuyente, o su Administrador de Relaciones, no registró los datos biométricos. Puede hacerlo desde la aplicación Mi AFIP, o en una dependencia de ARCA con un turno previo."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:07.471-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20220707513,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "EDBERTOR",
+    "apellido": "MURCHENIK",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "22070751",
+    "mesCierre": 12,
+    "fechaInscripcion": "2011-04-27T12:00:00-03:00",
+    "fechaNacimiento": "1975-05-22T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "formaJuridica": "FIDEICOMISO PUBLICO",
+    "actividades": [
+     {
+      "idActividad": 170202,
+      "descripcionActividad": "FABRICACIÓN DE CARTÓN ONDULADO Y ENVASES DE CARTÓN",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202201
+     },
+     {
+      "idActividad": 8,
+      "descripcionActividad": "ESTUDIANTE",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 202201
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "SAN JUAN 7794",
+      "localidad": "SANTA FE",
+      "codPostal": "3000",
+      "idProvincia": 12,
+      "descripcionProvincia": "SANTA FE",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "SAN JUAN 4052",
+      "localidad": "SANTA FE",
+      "codPostal": "3000",
+      "idProvincia": 12,
+      "descripcionProvincia": "SANTA FE",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:67 Dpto:3",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "DOMINGUEZ 7094",
+      "localidad": "CASTELAR",
+      "codPostal": "1712",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 7
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "ORO 1812",
+      "localidad": "CASTELAR",
+      "codPostal": "1712",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 2
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "ORTIZ 922",
+      "localidad": "CASTELAR",
+      "codPostal": "1712",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 3
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "LOPEZ 1011",
+      "localidad": "CASTELAR",
+      "codPostal": "1712",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 4
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "",
+      "codPostal": "0000",
+      "idProvincia": 0,
+      "descripcionProvincia": "",
+      "orden": 5,
+      "tipoDatoAdicional": "SITIO WEB",
+      "datoAdicional": "www.sitioweb2022070751335.com.ar"
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "ANDRADE 157",
+      "localidad": "CASTELAR",
+      "codPostal": "1712",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 6
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "ACTIVO",
+      "periodo": 201101,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2011-07-19T12:01:26-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 199810,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1998-10-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 200212,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2002-07-19T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 202212,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2025-05-13T12:36:27-03:00"
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 20220707513,
+      "idPersonaAsociada": 20182480593,
+      "tipoRelacion": "",
+      "subtipoRelacion": "",
+      "ffRelacion": "2021-08-06T15:55:06-03:00"
+     },
+     {
+      "idPersona": 20220707513,
+      "idPersonaAsociada": 20220707513,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2019-02-28T18:06:20-03:00"
+     },
+     {
+      "idPersona": 20220707513,
+      "idPersonaAsociada": 27170944971,
+      "tipoRelacion": "",
+      "subtipoRelacion": "",
+      "ffRelacion": "2021-08-06T16:04:10-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 86868968,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2022070751311@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20221062583": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:17.671-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20221062583,
+    "nombre": "PVPR SPRSUK SGIRUPE",
+    "apellido": "SUSUS",
+    "errores": [
+     "La CUIT fue cancelada de acuerdo a: La CUIT que está consultando se encuentra disuelta de acuerdo a lo normado en el Art. 8 de la RG 2322/07. Período de la disolución informado 01/2000"
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:06.747-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20221062583,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "PVPR SPRSUK SGIRUPE",
+    "apellido": "SUSUS",
+    "razonSocial": "EEE S. G. S.",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "22106258",
+    "mesCierre": 12,
+    "fechaInscripcion": "2001-08-14T12:00:00-03:00",
+    "fechaNacimiento": "1971-10-19T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "formaJuridica": "FIDEICOMISO PUBLICO",
+    "actividades": [
+     {
+      "idActividad": 702091,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE LOS ÓRGANOS DE ADMINISTRACIÓN Y/O FISCALIZACIÓN EN SOCIEDADES ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201312
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "YATAY 2059",
+      "localidad": "PASO DE LOS LIBRES",
+      "codPostal": "3230",
+      "idProvincia": 4,
+      "descripcionProvincia": "CORRIENTES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "YATAY 2059",
+      "localidad": "PASO DE LOS LIBRES",
+      "codPostal": "3230",
+      "idProvincia": 4,
+      "descripcionProvincia": "CORRIENTES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 1234 Piso:10 Dpto:A",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "ACTIVO",
+      "periodo": 201101,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2011-07-06T12:07:06-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202210,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2011-07-06T12:07:06-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 202211,
+      "diaPeriodo": 11,
+      "ffInscripcion": "2014-01-30T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 200801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2015-01-05T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 308,
+      "descripcionImpuesto": "APORTES SEG.SOCIAL AUTONOMOS",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202108,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2014-05-14T12:03:31-03:00"
+     },
+     {
+      "idImpuesto": 351,
+      "descripcionImpuesto": "CONTRIBUCIONES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 200801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2015-01-05T12:00:00-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 100,
+      "descripcionCategoria": "A MONOTRIBUTO SOCIAL VENTAS",
+      "idImpuesto": 20,
+      "estado": "ACTIVO",
+      "periodo": 202211
+     },
+     {
+      "idCategoria": 11,
+      "descripcionCategoria": "NO APORTANTE AL REGIMEN",
+      "idImpuesto": 21,
+      "estado": "ACTIVO",
+      "periodo": 202211
+     },
+     {
+      "idCategoria": 401,
+      "descripcionCategoria": "T4 CAT I VOLUNTARIA",
+      "idImpuesto": 308,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202108
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 17823100,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "COMERCIAL"
+     },
+     {
+      "numero": 399251950788368,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     },
+     {
+      "numero": 515409884200593,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     },
+     {
+      "numero": 249308927668023,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     },
+     {
+      "numero": 133688619515588,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     },
+     {
+      "numero": 591762984408481,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     },
+     {
+      "numero": 317421629556156,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2022106258311@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20221064233": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:18.453-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 20221064233,
+    "nombre": "LAMARA",
+    "apellido": "MARJORIER",
+    "errores": [
+     "La CUIT registra pendiente la constitución del domicilio fiscal electrónico de acuerdo a lo normado en la RG 4280/18 AFIP."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:08.325-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20221064233,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "LAMARA",
+    "apellido": "MARJORIER",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "22106423",
+    "mesCierre": 12,
+    "fechaInscripcion": "2001-10-13T12:00:00-03:00",
+    "fechaNacimiento": "1970-12-30T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "formaJuridica": "FIDEICOMISO PUBLICO",
+    "tipoOrganismoOriginante": "Banco",
+    "organismoOriginante": "CREDICOOP",
+    "actividades": [
+     {
+      "idActividad": 591110,
+      "descripcionActividad": "PRODUCCIÓN DE FILMES Y VIDEOCINTAS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202501
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "RIVADAVIA AV. 10089",
+      "codPostal": "1408",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "LARREA 100 Piso:2 Dpto:2 S:4 T:1 M:6",
+      "codPostal": "1030",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:88 Dpto:2",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "TREWE 22",
+      "localidad": "ADELA CORTI",
+      "codPostal": "8000",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 2
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 20,
+      "descripcionImpuesto": "MONOTRIBUTO",
+      "estado": "ACTIVO",
+      "periodo": 202403,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2024-03-21T12:45:24-03:00"
+     },
+     {
+      "idImpuesto": 21,
+      "descripcionImpuesto": "MONOTRIBUTO AUTONOMO",
+      "estado": "ACTIVO",
+      "periodo": 202403,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2024-03-21T12:45:24-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 202501,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1990-02-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 202211,
+      "diaPeriodo": 11,
+      "ffInscripcion": "2026-06-25T12:55:14-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 9,
+      "descripcionCategoria": "A VENTAS DE COSAS MUEBLES",
+      "idImpuesto": 20,
+      "estado": "ACTIVO",
+      "periodo": 202403
+     },
+     {
+      "idCategoria": 23,
+      "descripcionCategoria": "A VENTAS DE COSAS MUEBLES - ACTIVO",
+      "idImpuesto": 21,
+      "estado": "ACTIVO",
+      "periodo": 202403
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2022106423315@afip.gob.ar",
+      "tipoEmail": "PERSONAL INTERNET",
+      "estado": "No Verificado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "20221124643": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:18.303-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 20221124643,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "ALFREDO OSCAR",
+    "apellido": "ARGÜELLO",
+    "esSucesion": "NO",
+    "mesCierre": 12,
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "CIUDADELA 789",
+     "localidad": "CATAMARCA",
+     "codPostal": "3334",
+     "idProvincia": 14,
+     "descripcionProvincia": "TUCUMAN"
+    }
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201101
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201112
+     },
+     {
+      "idImpuesto": 242,
+      "descripcionImpuesto": "TRANSFERENCIA DE INFORMACIÓN",
+      "estadoImpuesto": "AC",
+      "motivo": "MONOTRIBUTO",
+      "periodo": 201105
+     },
+     {
+      "idImpuesto": 308,
+      "descripcionImpuesto": "APORTES SEG.SOCIAL AUTONOMOS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201201
+     },
+     {
+      "idImpuesto": 5900,
+      "descripcionImpuesto": "IIBB CONVENIO MULTILATERAL",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN DE OFICIO",
+      "periodo": 202410
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 151,
+      "descripcionRegimen": "REG DE INFORMACIÓN FIDEICOMISOS FINANCIEROS Y NO FINANCIEROS",
+      "idImpuesto": 103,
+      "periodo": 20221111,
+      "tipoRegimen": ""
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 11119,
+      "descripcionActividad": "CULTIVO DE CEREALES N.C.P., EXCEPTO LOS DE USO FORRAJERO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202101
+     },
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 202504
+     },
+     {
+      "idActividad": 702092,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE CUERPOS DE DIRECCIÓN EN SOCIEDADES EXCEPTO LAS ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 202504
+     }
+    ]
+   },
+   "datosMonotributo": {
+    "impuestos": [
+     {
+      "idImpuesto": 20,
+      "descripcionImpuesto": "MONOTRIBUTO",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201106
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 11119,
+      "descripcionActividad": "CULTIVO DE CEREALES N.C.P., EXCEPTO LOS DE USO FORRAJERO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202101
+     },
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 202504
+     },
+     {
+      "idActividad": 702092,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE CUERPOS DE DIRECCIÓN EN SOCIEDADES EXCEPTO LAS ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 202504
+     }
+    ],
+    "actividadMonotributista": {
+     "idActividad": 11119,
+     "descripcionActividad": "CULTIVO DE CEREALES N.C.P., EXCEPTO LOS DE USO FORRAJERO",
+     "nomenclador": 883,
+     "orden": 1,
+     "periodo": 202101
+    },
+    "categoriaMonotributo": {
+     "idCategoria": 97,
+     "descripcionCategoria": "A ACTIVIDAD PRIMARIA",
+     "idImpuesto": 20,
+     "periodo": 202311
+    }
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:08.079-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 20221124643,
+    "tipoPersona": "FISICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "nombre": "ALFREDO OSCAR",
+    "apellido": "ARGÜELLO",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "22112464",
+    "mesCierre": 12,
+    "fechaInscripcion": "1997-04-01T12:00:00-03:00",
+    "fechaNacimiento": "1971-04-05T12:00:00-03:00",
+    "sexo": "MASCULINO",
+    "formaJuridica": "FIDEICOMISO PUBLICO",
+    "actividades": [
+     {
+      "idActividad": 11119,
+      "descripcionActividad": "CULTIVO DE CEREALES N.C.P., EXCEPTO LOS DE USO FORRAJERO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202101
+     },
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 202504
+     },
+     {
+      "idActividad": 702092,
+      "descripcionActividad": "SERVICIOS DE ASESORAMIENTO, DIRECCIÓN Y GESTIÓN EMPRESARIAL REALIZADOS POR INTEGRANTES DE CUERPOS DE DIRECCIÓN EN SOCIEDADES EXCEPTO LAS ANÓNIMAS",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 202504
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "CIUDADELA 789",
+      "localidad": "CATAMARCA",
+      "codPostal": "3334",
+      "idProvincia": 14,
+      "descripcionProvincia": "TUCUMAN",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "CIUDADELA 789",
+      "localidad": "CATAMARCA",
+      "codPostal": "3334",
+      "idProvincia": 14,
+      "descripcionProvincia": "TUCUMAN",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "MIGUELETES 401 Piso:17 Dpto:4",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "T$#$#%/&ESTES 22",
+      "localidad": "PIÑEYRO",
+      "codPostal": "1870",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 2
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 11,
+      "descripcionImpuesto": "GANANCIAS PERSONAS FISICAS",
+      "estado": "ACTIVO",
+      "periodo": 201101,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2011-08-03T12:27:33-03:00"
+     },
+     {
+      "idImpuesto": 20,
+      "descripcionImpuesto": "MONOTRIBUTO",
+      "estado": "ACTIVO",
+      "periodo": 201106,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2016-05-09T12:51:34-03:00"
+     },
+     {
+      "idImpuesto": 21,
+      "descripcionImpuesto": "MONOTRIBUTO AUTONOMO",
+      "estado": "ACTIVO",
+      "periodo": 201106,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2016-05-09T12:51:34-03:00"
+     },
+     {
+      "idImpuesto": 5900,
+      "descripcionImpuesto": "IIBB CONVENIO MULTILATERAL",
+      "estado": "ACTIVO",
+      "periodo": 202410,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2024-09-12T12:22:14-03:00"
+     },
+     {
+      "idImpuesto": 308,
+      "descripcionImpuesto": "APORTES SEG.SOCIAL AUTONOMOS",
+      "estado": "ACTIVO",
+      "periodo": 201201,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2013-03-12T12:15:59-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 201112,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2015-02-20T12:36:48-03:00"
+     },
+     {
+      "idImpuesto": 242,
+      "descripcionImpuesto": "TRANSFERENCIA DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 201105,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2011-08-03T12:27:33-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 44,
+      "descripcionCategoria": "B VENTAS DE COSAS MUEBLES",
+      "idImpuesto": 20,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202509
+     },
+     {
+      "idCategoria": 24,
+      "descripcionCategoria": "B VENTAS DE COSAS MUEBLES - ACTIVO",
+      "idImpuesto": 21,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202509
+     },
+     {
+      "idCategoria": 35,
+      "descripcionCategoria": "A ACTIVIDAD PRIMARIA - ACTIVO",
+      "idImpuesto": 21,
+      "estado": "ACTIVO",
+      "periodo": 202311
+     },
+     {
+      "idCategoria": 97,
+      "descripcionCategoria": "A ACTIVIDAD PRIMARIA",
+      "idImpuesto": 20,
+      "estado": "ACTIVO",
+      "periodo": 202311
+     }
+    ],
+    "clavesInactivasAsociadas": [
+     27001075824
+    ],
+    "telefonos": [
+     {
+      "numero": 12345678,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "PARTICULAR"
+     },
+     {
+      "numero": 94838170,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e2022112464321@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30202020204": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:03.46-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 30202020204,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "razonSocial": "RT OGIRKEE",
+    "esSucesion": "NO",
+    "mesCierre": 10,
+    "fechaContratoSocial": "2014-02-19T12:00:00-03:00",
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "DEHEZA 3245",
+     "localidad": "REMEDIOS DE ESCALADA",
+     "codPostal": "1826",
+     "idProvincia": 1,
+     "descripcionProvincia": "BUENOS AIRES"
+    }
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 200801
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 200801
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 201112
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201912
+     },
+     {
+      "idImpuesto": 304,
+      "descripcionImpuesto": "ENTRADAS ESPEC.CINEMATOGRAFICO",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 202501
+     },
+     {
+      "idImpuesto": 305,
+      "descripcionImpuesto": "IMPTO. S/VIDEOGRAMA GRABADOS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 202501
+     },
+     {
+      "idImpuesto": 361,
+      "descripcionImpuesto": "INTERNOS- TABACOS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201903
+     },
+     {
+      "idImpuesto": 420,
+      "descripcionImpuesto": "INTERNOS-FRACCION.ALCOHOL ETIL",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201903
+     },
+     {
+      "idImpuesto": 485,
+      "descripcionImpuesto": "INTERNOS-BEB.ANALCOHOL JARAB ",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201903
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 68,
+      "descripcionRegimen": "PARTICIPACIONES SOCIETARIAS",
+      "idImpuesto": 103,
+      "periodo": 20111201,
+      "tipoRegimen": ""
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 11111,
+      "descripcionActividad": "CULTIVO DE ARROZ",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202007
+     },
+     {
+      "idActividad": 466110,
+      "descripcionActividad": "VENTA AL POR MAYOR DE COMBUSTIBLES Y LUBRICANTES PARA AUTOMOTORES",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 201901
+     },
+     {
+      "idActividad": 591120,
+      "descripcionActividad": "POSTPRODUCCIÓN DE FILMES Y VIDEOCINTAS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202501
+     },
+     {
+      "idActividad": 900011,
+      "descripcionActividad": "PRODUCCIÓN DE ESPECTÁCULOS TEATRALES Y MUSICALES",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 202501
+     }
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:02.259-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30202020204,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "razonSocial": "RT OGIRKEE",
+    "mesCierre": 10,
+    "fechaInscripcion": "1991-08-23T12:00:00-03:00",
+    "fechaContratoSocial": "2014-02-19T12:00:00-03:00",
+    "formaJuridica": "COOPERATIVA EFECTORA",
+    "actividades": [
+     {
+      "idActividad": 11111,
+      "descripcionActividad": "CULTIVO DE ARROZ",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202007
+     },
+     {
+      "idActividad": 591120,
+      "descripcionActividad": "POSTPRODUCCIÓN DE FILMES Y VIDEOCINTAS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 202501
+     },
+     {
+      "idActividad": 466110,
+      "descripcionActividad": "VENTA AL POR MAYOR DE COMBUSTIBLES Y LUBRICANTES PARA AUTOMOTORES",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 201901
+     },
+     {
+      "idActividad": 900011,
+      "descripcionActividad": "PRODUCCIÓN DE ESPECTÁCULOS TEATRALES Y MUSICALES",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 202501
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "DEHEZA 3245",
+      "localidad": "REMEDIOS DE ESCALADA",
+      "codPostal": "1826",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "DEHEZA 3245",
+      "localidad": "REMEDIOS DE ESCALADA",
+      "codPostal": "1826",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "ACTIVO",
+      "periodo": 200801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2008-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 200801,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2008-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 201112,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2026-06-25T12:55:14-03:00"
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estado": "ACTIVO",
+      "periodo": 201912,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2021-03-19T12:04:41-03:00"
+     },
+     {
+      "idImpuesto": 304,
+      "descripcionImpuesto": "ENTRADAS ESPEC.CINEMATOGRAFICO",
+      "estado": "ACTIVO",
+      "periodo": 202501,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2025-01-05T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 305,
+      "descripcionImpuesto": "IMPTO. S/VIDEOGRAMA GRABADOS",
+      "estado": "ACTIVO",
+      "periodo": 202501,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2025-01-05T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 361,
+      "descripcionImpuesto": "INTERNOS- TABACOS",
+      "estado": "ACTIVO",
+      "periodo": 201903,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2021-03-19T12:19:07-03:00"
+     },
+     {
+      "idImpuesto": 365,
+      "descripcionImpuesto": "INTERNOS-SEGUROS ",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202604,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2021-03-19T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 420,
+      "descripcionImpuesto": "INTERNOS-FRACCION.ALCOHOL ETIL",
+      "estado": "ACTIVO",
+      "periodo": 201903,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2021-03-19T12:19:07-03:00"
+     },
+     {
+      "idImpuesto": 485,
+      "descripcionImpuesto": "INTERNOS-BEB.ANALCOHOL JARAB ",
+      "estado": "ACTIVO",
+      "periodo": 201903,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2021-03-19T12:19:07-03:00"
+     }
+    ],
+    "categorias": [
+     {
+      "idCategoria": 93,
+      "descripcionCategoria": "",
+      "idImpuesto": 20,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201805
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30202020204,
+      "idPersonaAsociada": 20002460123,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "OTROS CARGOS",
+      "ffRelacion": "2015-06-05T12:00:00-03:00",
+      "ffVencimiento": "2020-12-13T12:00:00-03:00"
+     },
+     {
+      "idPersona": 30202020204,
+      "idPersonaAsociada": 20666666667,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2010-09-28T12:05:41-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 33078932,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e3020202020411@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "No Confirmado por Aplicacion"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558515305": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:03.669-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 30558515305,
+    "errores": [
+     "La CUIT fue cancelada de acuerdo a: DOMICILIO FISCAL ELECTRÓNICO NO CONSTITUIDO RG 4280."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:22:02.612-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558515305,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "razonSocial": "THE MAGICIAN PETER ALAN I",
+    "mesCierre": 3,
+    "fechaInscripcion": "2010-01-01T12:00:00-03:00",
+    "fechaContratoSocial": "1980-10-13T12:00:00-03:00",
+    "formaJuridica": "SOC. ANONIMA",
+    "actividades": [
+     {
+      "idActividad": 681098,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS POR CUENTA PROPIA, CON BIENES URBANOS PROPIOS O ARRENDADOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201404
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "AVDA MASSEY 2071",
+      "localidad": "LINCOLN",
+      "codPostal": "6070",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "AVDA MASSEY 2071",
+      "localidad": "LINCOLN",
+      "codPostal": "6070",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "ACTIVO",
+      "periodo": 200606,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2015-06-27T12:19:03-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 200606,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2015-06-27T12:19:04-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 200803,
+      "diaPeriodo": 6,
+      "ffInscripcion": "2015-03-09T12:26:41-03:00"
+     },
+     {
+      "idImpuesto": 787,
+      "descripcionImpuesto": "RET ART 79 LEY GCIAS INC A,BYC",
+      "estado": "ACTIVO",
+      "periodo": 202106,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2021-07-13T12:22:04-03:00"
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 718,
+      "descripcionRegimen": "RETENCIONES DE GANANCIAS DE JUBILACIONES Y PENSIONES",
+      "idImpuesto": 787,
+      "estado": "ACTIVO",
+      "periodo": 202106,
+      "tipoRegimen": "RETENCION"
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558515305,
+      "idPersonaAsociada": 20658874471,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2020-06-26T19:08:26-03:00"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e3055851530517@afip.gob.ar",
+      "tipoEmail": "SICNEA",
+      "estado": "No Verificado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558521135": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:20.964-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 30558521135,
+    "errores": [
+     "La CUIT del contribuyente fue limitada en los términos de la RG AFIP 3832/16. Motivo: CUIT LIMITADA - POR FALTA PRESENTACIÓN DDJJ. CUIT/CUIL/CDI INACTIVADA RENAPER/OFICIO JUDICIAL. ",
+     "La CUIT fue cancelada de acuerdo a: DOMICILIO FISCAL ELECTRÓNICO NO CONSTITUIDO RG 4280.CUIT/CUIL/CDI INACTIVADA RENAPER/OFICIO JUDICIAL.",
+     "La CUIT registra una o más actividades económicas que no pertenecen al nomenclador de actividades vigente F. 883 RG AFIP3587/13"
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:13.599-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558521135,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "razonSocial": "RAZON SOCIAL DE 30558521135",
+    "mesCierre": 12,
+    "fechaInscripcion": "1990-01-20T12:00:00-03:00",
+    "fechaContratoSocial": "1901-01-01T12:00:00-03:00",
+    "formaJuridica": "SOC. ANONIMA",
+    "porcentajeCapitalNacional": 100,
+    "numeroInscripcion": "13123",
+    "organismoInscripcion": "IGJ",
+    "localidadInscripcion": "Moron",
+    "provinciaInscripcion": "BUENOS AIRES",
+    "actividades": [
+     {
+      "idActividad": 0,
+      "descripcionActividad": "",
+      "nomenclador": 454,
+      "orden": 1,
+      "periodo": 198901
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "MNOOI 2123",
+      "localidad": "CASTELAR",
+      "codPostal": "1712",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "CAMARONES 1800 Piso:51 Dpto:6",
+      "codPostal": "1416",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1,
+      "tipoDatoAdicional": "NO DETERMINADO",
+      "datoAdicional": "N/A HANDELN"
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 200209,
+      "diaPeriodo": 18,
+      "ffInscripcion": "1990-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 200912,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2024-03-07T12:06:05-03:00"
+     },
+     {
+      "idImpuesto": 186,
+      "descripcionImpuesto": "ACTIVOS SOCIEDADES L.23905",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199506,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1990-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estado": "ACTIVO",
+      "periodo": 200305,
+      "diaPeriodo": 5,
+      "ffInscripcion": "2003-05-23T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 197601,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1976-01-01T12:00:00-03:00"
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558521135,
+      "idPersonaAsociada": 20210439413,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "DIRECTOR TITULAR",
+      "ffRelacion": "2010-01-01T12:00:00-03:00"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558525025": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:21.286-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 30558525025,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "razonSocial": "THE, TORNADO, MIQUEL,OTROS",
+    "esSucesion": "NO",
+    "mesCierre": 10,
+    "fechaContratoSocial": "1970-09-29T12:00:00-03:00",
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "RUTA NAC 14 KM 749.50 0",
+     "localidad": "GOB. ING. V. VIRASORO",
+     "codPostal": "3342",
+     "idProvincia": 4,
+     "descripcionProvincia": "CORRIENTES"
+    },
+    "caracterizaciones": [
+     {
+      "idCaracterizacion": 82,
+      "descripcionCaracterizacion": "CUENTA CORRIENTE",
+      "periodo": 20071201,
+      "fechaSolicitud": 20071129
+     },
+     {
+      "idCaracterizacion": 544,
+      "descripcionCaracterizacion": "ADHESIÓN AL PROGRAMA DE INCREMENTO EXPORTADOR SOLICITADA",
+      "periodo": 20221001,
+      "fechaSolicitud": 20220905
+     }
+    ]
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201301
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 200701
+     },
+     {
+      "idImpuesto": 149,
+      "descripcionImpuesto": "IMP S/DEB Y CRED EN CTA CTE",
+      "estadoImpuesto": "AC",
+      "periodo": 201211
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 200305
+     },
+     {
+      "idImpuesto": 217,
+      "descripcionImpuesto": "SICORE-IMPTO.A LAS GANANCIAS",
+      "estadoImpuesto": "AC",
+      "periodo": 200001
+     },
+     {
+      "idImpuesto": 265,
+      "descripcionImpuesto": "IVA CONSIGNATARIOS DE CARNE",
+      "estadoImpuesto": "AC",
+      "periodo": 201211
+     },
+     {
+      "idImpuesto": 267,
+      "descripcionImpuesto": "IVA ESTAB FAENADOR PORCINO",
+      "estadoImpuesto": "AC",
+      "periodo": 201211
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 197601
+     },
+     {
+      "idImpuesto": 304,
+      "descripcionImpuesto": "ENTRADAS ESPEC.CINEMATOGRAFICO",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201211
+     },
+     {
+      "idImpuesto": 366,
+      "descripcionImpuesto": "ADICIONAL EMERG.CIGARRILLOS",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201211
+     },
+     {
+      "idImpuesto": 377,
+      "descripcionImpuesto": "COM LIQ L.23966/24699 ART 2DOA",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201211
+     },
+     {
+      "idImpuesto": 432,
+      "descripcionImpuesto": "ALCOHOLES-COM.ALCOHOL ETILICO",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 201211
+     },
+     {
+      "idImpuesto": 5900,
+      "descripcionImpuesto": "IIBB CONVENIO MULTILATERAL",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN DE OFICIO",
+      "periodo": 199604
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 373,
+      "descripcionRegimen": "DEBITOS Y CRÉDITOS-COMPRA LETES BCRA",
+      "idImpuesto": 149,
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 374,
+      "descripcionRegimen": "DÉBITOS Y CRÉDITOS-CRÉDITOS CANCELACION DE LETRAS DEL BCRA",
+      "idImpuesto": 149,
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 376,
+      "descripcionRegimen": "DÉBITOS Y CRÉDITOS-CREDITOS EN CTA CTE ",
+      "idImpuesto": 149,
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 390,
+      "descripcionRegimen": "CREDITOS EN CUENTA BANCARIA. MONOTRIBUTO. LEY 24977 CATEG. 4 A 7  DEL ART.6°",
+      "idImpuesto": 149,
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 78,
+      "descripcionRegimen": "ENAJENACION DE BIENES MUEBLES Y BIENES DE CAMBIO",
+      "idImpuesto": 217,
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 116,
+      "descripcionRegimen": "HONORARIOS DE DIRECTOR DE S.A., FIDUCIARIO, INTEGRANTE DE CONSEJOS DE VIGILANCIA Y SOCIOS ADMINISTRADORES DE S.R.L., EN COMANDITA SIMPLE Y POR ACCIONES, ALBACEA, SINDICO, MANDATARIO, GESTOR DE NEGOCIO.",
+      "idImpuesto": 217,
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 673,
+      "descripcionRegimen": "",
+      "idImpuesto": 265,
+      "periodo": 201211,
+      "tipoRegimen": ""
+     },
+     {
+      "idRegimen": 674,
+      "descripcionRegimen": "",
+      "idImpuesto": 267,
+      "periodo": 201211,
+      "tipoRegimen": ""
+     },
+     {
+      "idRegimen": 151,
+      "descripcionRegimen": "REG DE INFORMACIÓN FIDEICOMISOS FINANCIEROS Y NO FINANCIEROS",
+      "idImpuesto": 103,
+      "periodo": 20221111,
+      "tipoRegimen": ""
+     },
+     {
+      "idRegimen": 255,
+      "descripcionRegimen": "PRESENTACION DE ESTADOS CONTABLES EN FORMATO PDF",
+      "idImpuesto": 103,
+      "periodo": 20091201,
+      "tipoRegimen": ""
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 31120,
+      "descripcionActividad": "PESCA Y ELABORACIÓN DE PRODUCTOS MARINOS REALIZADA A BORDO DE BUQUES PROCESADORES",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 201901
+     },
+     {
+      "idActividad": 107930,
+      "descripcionActividad": "ELABORACIÓN DE YERBA MATE",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201311
+     }
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:14.272-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558525025,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "razonSocial": "THE, TORNADO, MIQUEL,OTROS",
+    "mesCierre": 10,
+    "fechaInscripcion": "1989-01-17T12:00:00-03:00",
+    "fechaContratoSocial": "1970-09-29T12:00:00-03:00",
+    "formaJuridica": "FIDEICOMISO",
+    "porcentajeCapitalNacional": 100,
+    "numeroInscripcion": "156",
+    "organismoInscripcion": "RPC",
+    "provinciaInscripcion": "CORRIENTES",
+    "actividades": [
+     {
+      "idActividad": 107930,
+      "descripcionActividad": "ELABORACIÓN DE YERBA MATE",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201311
+     },
+     {
+      "idActividad": 31120,
+      "descripcionActividad": "PESCA Y ELABORACIÓN DE PRODUCTOS MARINOS REALIZADA A BORDO DE BUQUES PROCESADORES",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 201901
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "RUTA NAC 14 KM 749.50 0",
+      "localidad": "GOB. ING. V. VIRASORO",
+      "codPostal": "3342",
+      "idProvincia": 4,
+      "descripcionProvincia": "CORRIENTES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "RUTA NAC 14 KM 749.50 0",
+      "localidad": "GOB. ING. V. VIRASORO",
+      "codPostal": "3342",
+      "idProvincia": 4,
+      "descripcionProvincia": "CORRIENTES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "ACTIVO",
+      "periodo": 201301,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1989-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 25,
+      "descripcionImpuesto": "GANANCIA MINIMA PRESUNTA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201812,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2002-09-26T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 200701,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2009-08-10T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 186,
+      "descripcionImpuesto": "ACTIVOS SOCIEDADES L.23905",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199506,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1989-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estado": "ACTIVO",
+      "periodo": 200305,
+      "diaPeriodo": 5,
+      "ffInscripcion": "2003-05-23T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 217,
+      "descripcionImpuesto": "SICORE-IMPTO.A LAS GANANCIAS",
+      "estado": "ACTIVO",
+      "periodo": 200001,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2001-06-07T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 267,
+      "descripcionImpuesto": "IVA ESTAB FAENADOR PORCINO",
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-06T12:54:27-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202103,
+      "diaPeriodo": 31,
+      "ffInscripcion": "1990-12-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 149,
+      "descripcionImpuesto": "IMP S/DEB Y CRED EN CTA CTE",
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-06T12:54:27-03:00"
+     },
+     {
+      "idImpuesto": 265,
+      "descripcionImpuesto": "IVA CONSIGNATARIOS DE CARNE",
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-06T12:54:27-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 197601,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1976-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 304,
+      "descripcionImpuesto": "ENTRADAS ESPEC.CINEMATOGRAFICO",
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-06T12:53:39-03:00"
+     },
+     {
+      "idImpuesto": 366,
+      "descripcionImpuesto": "ADICIONAL EMERG.CIGARRILLOS",
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-06T12:53:39-03:00"
+     },
+     {
+      "idImpuesto": 377,
+      "descripcionImpuesto": "COM LIQ L.23966/24699 ART 2DOA",
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-06T12:53:39-03:00"
+     },
+     {
+      "idImpuesto": 432,
+      "descripcionImpuesto": "ALCOHOLES-COM.ALCOHOL ETILICO",
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-06T12:53:39-03:00"
+     },
+     {
+      "idImpuesto": 5900,
+      "descripcionImpuesto": "IIBB CONVENIO MULTILATERAL",
+      "estado": "ACTIVO",
+      "periodo": 199604,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1996-04-01T12:00:00-03:00"
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 373,
+      "descripcionRegimen": "DEBITOS Y CRÉDITOS-COMPRA LETES BCRA",
+      "idImpuesto": 149,
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 374,
+      "descripcionRegimen": "DÉBITOS Y CRÉDITOS-CRÉDITOS CANCELACION DE LETRAS DEL BCRA",
+      "idImpuesto": 149,
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 376,
+      "descripcionRegimen": "DÉBITOS Y CRÉDITOS-CREDITOS EN CTA CTE ",
+      "idImpuesto": 149,
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 390,
+      "descripcionRegimen": "CREDITOS EN CUENTA BANCARIA. MONOTRIBUTO. LEY 24977 CATEG. 4 A 7  DEL ART.6°",
+      "idImpuesto": 149,
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 78,
+      "descripcionRegimen": "ENAJENACION DE BIENES MUEBLES Y BIENES DE CAMBIO",
+      "idImpuesto": 217,
+      "estado": "ACTIVO",
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 116,
+      "descripcionRegimen": "HONORARIOS DE DIRECTOR DE S.A., FIDUCIARIO, INTEGRANTE DE CONSEJOS DE VIGILANCIA Y SOCIOS ADMINISTRADORES DE S.R.L., EN COMANDITA SIMPLE Y POR ACCIONES, ALBACEA, SINDICO, MANDATARIO, GESTOR DE NEGOCIO.",
+      "idImpuesto": 217,
+      "estado": "ACTIVO",
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 673,
+      "descripcionRegimen": "",
+      "idImpuesto": 265,
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "tipoRegimen": ""
+     },
+     {
+      "idRegimen": 674,
+      "descripcionRegimen": "",
+      "idImpuesto": 267,
+      "estado": "ACTIVO",
+      "periodo": 201211,
+      "tipoRegimen": ""
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 20115762193,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "DIRECTOR TITULAR",
+      "ffRelacion": "2000-05-21T00:00:00-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 20129389282,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "DIRECTOR TITULAR",
+      "ffRelacion": "1996-05-03T00:00:00-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 20134074079,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "DIRECTOR TITULAR",
+      "ffRelacion": "1996-05-03T00:00:00-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 20274414260,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2024-08-14T13:46:55-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 20666666667,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2010-09-28T12:05:41-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 20933367011,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "DIRECTOR TITULAR",
+      "ffRelacion": "1996-05-03T00:00:00-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 27009867339,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "DIRECTOR TITULAR",
+      "ffRelacion": "1986-08-26T00:00:00-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 27312084002,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2021-10-14T16:52:30-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 27224486273,
+      "tipoRelacion": "",
+      "subtipoRelacion": "",
+      "ffRelacion": "2024-08-01T15:57:21-03:00"
+     },
+     {
+      "idPersona": 30558525025,
+      "idPersonaAsociada": 27295302750,
+      "tipoRelacion": "PODERDANTE",
+      "subtipoRelacion": "AUTORIZACIÓN PLENA",
+      "ffRelacion": "2025-02-28T00:00:00-03:00",
+      "ffVencimiento": "2025-03-04T00:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 756586,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e3055852502511@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     },
+     {
+      "direccion": "e3055852502528@afip.gob.ar",
+      "tipoEmail": "E-VENTANILLA",
+      "estado": "No Verificado"
+     },
+     {
+      "direccion": "e3055852502533@afip.gob.ar",
+      "tipoEmail": "TRIBUTARIO",
+      "estado": "No Verificado"
+     },
+     {
+      "direccion": "e3055852502546@afip.gob.ar",
+      "tipoEmail": "CONTACTO ADUANERO",
+      "estado": "No Verificado"
+     },
+     {
+      "direccion": "e3055852502552@afip.gob.ar",
+      "tipoEmail": "PERSONAL",
+      "estado": "No Verificado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558525645": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:21.52-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 30558525645,
+    "errores": [
+     "La CUIT del contribuyente fue limitada en los términos de la RG AFIP 3832/16. Motivo: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable. ",
+     "La CUIT fue cancelada de acuerdo a: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable.DOMICILIO FISCAL ELECTRÓNICO NO CONSTITUIDO RG 4280.",
+     "La CUIT registra pendiente la constitución del domicilio fiscal electrónico de acuerdo a lo normado en la RG 4280/18 AFIP."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:14.611-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558525645,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "razonSocial": "EL CASAMIENTO DE GIAN CARLO",
+    "mesCierre": 3,
+    "fechaInscripcion": "1901-01-01T12:00:00-03:00",
+    "fechaContratoSocial": "1976-01-15T12:00:00-03:00",
+    "formaJuridica": "S.R.L.",
+    "actividades": [
+     {
+      "idActividad": 920001,
+      "descripcionActividad": "SERVICIOS DE RECEPCIÓN DE APUESTAS DE QUINIELA, LOTERÍA Y SIMILARES",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201410
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "INDEPENDENCIA 751",
+      "localidad": "GODOY CRUZ",
+      "codPostal": "5501",
+      "idProvincia": 7,
+      "descripcionProvincia": "MENDOZA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "INDEPENDENCIA 751",
+      "localidad": "GODOY CRUZ",
+      "codPostal": "5501",
+      "idProvincia": 7,
+      "descripcionProvincia": "MENDOZA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "SAN MARTIN 1",
+      "localidad": "GODOY CRUZ",
+      "codPostal": "5501",
+      "idProvincia": 7,
+      "descripcionProvincia": "MENDOZA",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "BELGRANO 2",
+      "localidad": "GODOY CRUZ",
+      "codPostal": "5501",
+      "idProvincia": 7,
+      "descripcionProvincia": "MENDOZA",
+      "orden": 2
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "SARMIENTO 3",
+      "localidad": "GODOY CRUZ",
+      "codPostal": "5501",
+      "idProvincia": 7,
+      "descripcionProvincia": "MENDOZA",
+      "orden": 3
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "ACTIVO",
+      "periodo": 201409,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1976-06-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201409,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1990-02-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 201504,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2009-08-10T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 186,
+      "descripcionImpuesto": "ACTIVOS SOCIEDADES L.23905",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199506,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1984-10-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201003,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2003-05-23T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 200502,
+      "diaPeriodo": 28,
+      "ffInscripcion": "1975-05-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 440,
+      "descripcionImpuesto": "ESPECIFICO DE APUESTAS",
+      "estado": "ACTIVO",
+      "periodo": 201601,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2016-01-28T12:00:00-03:00"
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558525645,
+      "idPersonaAsociada": 27233294220,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "GERENTE TITULAR",
+      "ffRelacion": "2012-05-30T12:00:00-03:00"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558529535": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:21.979-03:00",
+    "servidor": "setiwsh2"
+   },
+   "datosGenerales": {
+    "idPersona": 30558529535,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "razonSocial": "KKOOPR KIP SG",
+    "esSucesion": "NO",
+    "mesCierre": 12,
+    "fechaContratoSocial": "1977-06-26T12:00:00-03:00",
+    "domicilioFiscal": {
+     "tipoDomicilio": "FISCAL",
+     "direccion": "JUAN MANUEL DE ROSAS 10784",
+     "localidad": "GREGORIO DE LAFERRERE",
+     "codPostal": "1757",
+     "idProvincia": 1,
+     "descripcionProvincia": "BUENOS AIRES"
+    },
+    "caracterizaciones": [
+     {
+      "idCaracterizacion": 82,
+      "descripcionCaracterizacion": "CUENTA CORRIENTE",
+      "periodo": 20071201,
+      "fechaSolicitud": 20071129
+     },
+     {
+      "idCaracterizacion": 553,
+      "descripcionCaracterizacion": "EMERGENCIA POR SEQUIA",
+      "periodo": 20071201,
+      "fechaSolicitud": 20071129
+     }
+    ]
+   },
+   "datosRegimenGeneral": {
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 197805
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 198903
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN NO TRAMITADA EN AGENCIA",
+      "periodo": 200701
+     },
+     {
+      "idImpuesto": 217,
+      "descripcionImpuesto": "SICORE-IMPTO.A LAS GANANCIAS",
+      "estadoImpuesto": "AC",
+      "periodo": 200001
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estadoImpuesto": "AC",
+      "motivo": "INSCRIPCIÓN TRAMITADA EN AGENCIA",
+      "periodo": 197103
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 78,
+      "descripcionRegimen": "ENAJENACION DE BIENES MUEBLES Y BIENES DE CAMBIO",
+      "idImpuesto": 217,
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 116,
+      "descripcionRegimen": "HONORARIOS DE DIRECTOR DE S.A., FIDUCIARIO, INTEGRANTE DE CONSEJOS DE VIGILANCIA Y SOCIOS ADMINISTRADORES DE S.R.L., EN COMANDITA SIMPLE Y POR ACCIONES, ALBACEA, SINDICO, MANDATARIO, GESTOR DE NEGOCIO.",
+      "idImpuesto": 217,
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 68,
+      "descripcionRegimen": "PARTICIPACIONES SOCIETARIAS",
+      "idImpuesto": 103,
+      "periodo": 20070101,
+      "tipoRegimen": ""
+     },
+     {
+      "idRegimen": 255,
+      "descripcionRegimen": "PRESENTACION DE ESTADOS CONTABLES EN FORMATO PDF",
+      "idImpuesto": 103,
+      "periodo": 20100101,
+      "tipoRegimen": ""
+     },
+     {
+      "idRegimen": 337,
+      "descripcionRegimen": "REGIMEN INFORMATIVO DE COMPRAS Y VENTAS",
+      "idImpuesto": 103,
+      "periodo": 20150701,
+      "tipoRegimen": ""
+     }
+    ],
+    "actividades": [
+     {
+      "idActividad": 243200,
+      "descripcionActividad": "FUNDICIÓN DE METALES NO FERROSOS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201311
+     },
+     {
+      "idActividad": 466200,
+      "descripcionActividad": "VENTA AL POR MAYOR DE METALES Y MINERALES METALÍFEROS",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 201311
+     }
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:14.927-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558529535,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "razonSocial": "KKOOPR KIP SG",
+    "mesCierre": 12,
+    "fechaInscripcion": "1901-01-01T12:00:00-03:00",
+    "fechaContratoSocial": "1977-06-26T12:00:00-03:00",
+    "formaJuridica": "SOC. ANONIMA",
+    "actividades": [
+     {
+      "idActividad": 243200,
+      "descripcionActividad": "FUNDICIÓN DE METALES NO FERROSOS",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201311
+     },
+     {
+      "idActividad": 466200,
+      "descripcionActividad": "VENTA AL POR MAYOR DE METALES Y MINERALES METALÍFEROS",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 201311
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "JUAN MANUEL DE ROSAS 10784",
+      "localidad": "GREGORIO DE LAFERRERE",
+      "codPostal": "1757",
+      "idProvincia": 1,
+      "descripcionProvincia": "BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "PIEDRAS 1319",
+      "codPostal": "1140",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "ACTIVO",
+      "periodo": 197805,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1978-05-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 25,
+      "descripcionImpuesto": "GANANCIA MINIMA PRESUNTA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201612,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2000-06-29T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 198903,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1989-03-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "ACTIVO",
+      "periodo": 200701,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2009-08-10T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 186,
+      "descripcionImpuesto": "ACTIVOS SOCIEDADES L.23905",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199506,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1982-04-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 217,
+      "descripcionImpuesto": "SICORE-IMPTO.A LAS GANANCIAS",
+      "estado": "ACTIVO",
+      "periodo": 200001,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2001-06-07T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 197103,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1971-03-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 211,
+      "descripcionImpuesto": "BP-ACCIONES O PARTICIPACIONES",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 202012,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2003-05-23T12:00:00-03:00"
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 78,
+      "descripcionRegimen": "ENAJENACION DE BIENES MUEBLES Y BIENES DE CAMBIO",
+      "idImpuesto": 217,
+      "estado": "ACTIVO",
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 116,
+      "descripcionRegimen": "HONORARIOS DE DIRECTOR DE S.A., FIDUCIARIO, INTEGRANTE DE CONSEJOS DE VIGILANCIA Y SOCIOS ADMINISTRADORES DE S.R.L., EN COMANDITA SIMPLE Y POR ACCIONES, ALBACEA, SINDICO, MANDATARIO, GESTOR DE NEGOCIO.",
+      "idImpuesto": 217,
+      "estado": "ACTIVO",
+      "periodo": 200001,
+      "tipoRegimen": "RETENCION"
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558529535,
+      "idPersonaAsociada": 20085054040,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "PRESIDENTE",
+      "ffRelacion": "2007-05-14T04:38:25-03:00"
+     },
+     {
+      "idPersona": 30558529535,
+      "idPersonaAsociada": 20236787959,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "OTROS CARGOS",
+      "ffRelacion": "2007-05-14T04:38:25-03:00"
+     },
+     {
+      "idPersona": 30558529535,
+      "idPersonaAsociada": 20666666667,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2010-09-28T12:05:41-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 48532328,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "CAMPAÑA TELEFÓNICA"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e3055852953528@afip.gob.ar",
+      "tipoEmail": "E-VENTANILLA",
+      "estado": "No Confirmado por Aplicacion"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558535365": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:22.336-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 30558535365,
+    "errores": [
+     "La CUIT registra pendiente la constitución del domicilio fiscal electrónico de acuerdo a lo normado en la RG 4280/18 AFIP."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:15.503-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558535365,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "ACTIVO",
+    "razonSocial": "TEMPORADA DE CRISTIAN OMAR",
+    "mesCierre": 10,
+    "fechaInscripcion": "1992-10-19T12:00:00-03:00",
+    "fechaContratoSocial": "1976-01-28T12:00:00-03:00",
+    "formaJuridica": "ORGAN. PUBLICO",
+    "porcentajeCapitalNacional": 100,
+    "numeroInscripcion": "1245",
+    "organismoInscripcion": "IGJ",
+    "localidadInscripcion": "san miguel de  tucuman",
+    "provinciaInscripcion": "TUCUMAN",
+    "actividades": [
+     {
+      "idActividad": 101013,
+      "descripcionActividad": "SALADERO Y PELADERO DE CUEROS DE GANADO BOVINO",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201311
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "ALVAREZ JONTE AV. 1632",
+      "codPostal": "1416",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "ALVAREZ JONTE AV 1637",
+      "codPostal": "1416",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LOCALES Y ESTABLECIMIENTOS",
+      "direccion": "AV. SENADOR PEREZ 83",
+      "localidad": "ALTO LA VIÑA",
+      "codPostal": "4600",
+      "idProvincia": 6,
+      "descripcionProvincia": "JUJUY",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201309,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2012-03-29T12:58:17-03:00"
+     },
+     {
+      "idImpuesto": 32,
+      "descripcionImpuesto": "IVA EXENTO",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201309,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2013-09-04T12:14:48-03:00"
+     },
+     {
+      "idImpuesto": 103,
+      "descripcionImpuesto": "REGIMENES DE INFORMACIÓN",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201309,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2012-03-29T12:43:45-03:00"
+     },
+     {
+      "idImpuesto": 212,
+      "descripcionImpuesto": "RESP DEUDA AJENA BP - ACC O PA",
+      "estado": "ACTIVO",
+      "periodo": 201309,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2013-09-09T12:35:14-03:00"
+     },
+     {
+      "idImpuesto": 217,
+      "descripcionImpuesto": "SICORE-IMPTO.A LAS GANANCIAS",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201101,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2010-03-15T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 197501,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1975-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 353,
+      "descripcionImpuesto": "RETENCIONES CONTRIB.SEG.SOCIAL",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201101,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2010-03-15T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 767,
+      "descripcionImpuesto": "SICORE - RETENCIONES Y PERCEPC",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1992-10-01T12:00:00-03:00"
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 94,
+      "descripcionRegimen": "REG.RET.A LAS GANANCIAS - LOCACIONES DE OBRAS Y/O SERVICIOS, NO EJECUTADOS EN RELACION DE DEPENDENCIA, QUE NO SE ENCUENTREN TAXATIVAMENTE MENCIONADOS EN LOS INCISOS I Y J.",
+      "idImpuesto": 217,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201101,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 754,
+      "descripcionRegimen": "RETENCION CONTRIBUCIONES PATRONALES PRESTACION SERVICIOS DE INVESTIGACIÓN Y SEGURIDAD",
+      "idImpuesto": 353,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201101,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 523,
+      "descripcionRegimen": "",
+      "idImpuesto": 767,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "tipoRegimen": ""
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558535365,
+      "idPersonaAsociada": 20210021184,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "OTROS CARGOS",
+      "ffRelacion": "2012-02-28T00:00:00-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 9440088,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "DEL CONTADOR"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e3055853536517@afip.gob.ar",
+      "tipoEmail": "SICNEA",
+      "estado": "No Verificado"
+     },
+     {
+      "direccion": "e3055853536521@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "No Verificado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558535985": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:22.431-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 30558535985,
+    "errores": [
+     "La CUIT del contribuyente fue limitada en los términos de la RG AFIP 3832/16. Motivo: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable. ",
+     "La CUIT fue cancelada de acuerdo a: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable.DOMICILIO FISCAL ELECTRÓNICO NO CONSTITUIDO RG 4280.",
+     "La CUIT registra pendiente la constitución del domicilio fiscal electrónico de acuerdo a lo normado en la RG 4280/18 AFIP.",
+     "La CUIT registra una o más actividades económicas que no pertenecen al nomenclador de actividades vigente F. 883 RG AFIP3587/13"
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:15.887-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558535985,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "razonSocial": "LA DAMA MARIA ALEJANDRA",
+    "mesCierre": 6,
+    "fechaInscripcion": "1992-02-19T12:00:00-03:00",
+    "fechaContratoSocial": "1972-12-01T12:00:00-03:00",
+    "formaJuridica": "CONS. PROPIET.",
+    "porcentajeCapitalNacional": 100,
+    "actividades": [
+     {
+      "idActividad": 702000,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS A CAMBIO DE UNA RETRIBUCION O POR CONTRATA",
+      "nomenclador": 150,
+      "orden": 1,
+      "periodo": 199903
+     },
+     {
+      "idActividad": 439910,
+      "descripcionActividad": "HINCADO DE PILOTES, CIMENTACIÓN Y OTROS TRABAJOS DE HORMIGÓN ARMADO",
+      "nomenclador": 883,
+      "orden": 3,
+      "periodo": 201311
+     },
+     {
+      "idActividad": 562010,
+      "descripcionActividad": "SERVICIOS DE PREPARACIÓN DE COMIDAS PARA EMPRESAS Y EVENTOS",
+      "nomenclador": 883,
+      "orden": 5,
+      "periodo": 201311
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "LIBERTADOR DEL AV. 5092",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "AVDA DEL LIBERTADOR 5092",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 25,
+      "descripcionImpuesto": "GANANCIA MINIMA PRESUNTA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201906,
+      "diaPeriodo": 30,
+      "ffInscripcion": "2012-11-07T12:27:40-03:00"
+     },
+     {
+      "idImpuesto": 149,
+      "descripcionImpuesto": "IMP S/DEB Y CRED EN CTA CTE",
+      "estado": "ACTIVO",
+      "periodo": 201212,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-07T12:27:40-03:00"
+     },
+     {
+      "idImpuesto": 181,
+      "descripcionImpuesto": "COMB LIQ L 23966 NAFTAS",
+      "estado": "ACTIVO",
+      "periodo": 201212,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2012-11-07T12:27:40-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 197210,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1972-10-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 767,
+      "descripcionImpuesto": "SICORE - RETENCIONES Y PERCEPC",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1992-02-01T12:00:00-03:00"
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 373,
+      "descripcionRegimen": "DEBITOS Y CRÉDITOS-COMPRA LETES BCRA",
+      "idImpuesto": 149,
+      "estado": "ACTIVO",
+      "periodo": 201212,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 374,
+      "descripcionRegimen": "DÉBITOS Y CRÉDITOS-CRÉDITOS CANCELACION DE LETRAS DEL BCRA",
+      "idImpuesto": 149,
+      "estado": "ACTIVO",
+      "periodo": 201212,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 375,
+      "descripcionRegimen": "DÉBITOS Y CRÉDITOS-DEBITOS EN CTA CTE ",
+      "idImpuesto": 149,
+      "estado": "ACTIVO",
+      "periodo": 201212,
+      "tipoRegimen": "RETENCION"
+     },
+     {
+      "idRegimen": 523,
+      "descripcionRegimen": "",
+      "idImpuesto": 767,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "tipoRegimen": ""
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558535985,
+      "idPersonaAsociada": 20210021184,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "OTROS CARGOS",
+      "ffRelacion": "2012-03-30T12:00:00-03:00"
+     },
+     {
+      "idPersona": 30558535985,
+      "idPersonaAsociada": 20223625399,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "OTROS CARGOS",
+      "ffRelacion": "2008-03-25T11:42:09-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 16679768,
+      "tipoLinea": "FIJO",
+      "tipoTelefono": "CAMPAÑA TELEFÓNICA"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558539565": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:22.526-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 30558539565,
+    "errores": [
+     "La CUIT del contribuyente fue limitada en los términos de la RG AFIP 3832/16. Motivo: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable. ",
+     "La CUIT fue cancelada de acuerdo a: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable."
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:16.22-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558539565,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "razonSocial": "TEMPORADA DE DANIEL ROBERTO",
+    "mesCierre": 10,
+    "fechaInscripcion": "1992-04-28T12:00:00-03:00",
+    "fechaContratoSocial": "1975-12-22T12:00:00-03:00",
+    "formaJuridica": "CONS. PROPIET.",
+    "porcentajeCapitalNacional": 100,
+    "actividades": [
+     {
+      "idActividad": 952990,
+      "descripcionActividad": "REPARACIÓN DE EFECTOS PERSONALES Y ENSERES DOMÉSTICOS N.C.P.",
+      "nomenclador": 883,
+      "orden": 1,
+      "periodo": 201312
+     },
+     {
+      "idActividad": 31120,
+      "descripcionActividad": "PESCA Y ELABORACIÓN DE PRODUCTOS MARINOS REALIZADA A BORDO DE BUQUES PROCESADORES",
+      "nomenclador": 883,
+      "orden": 2,
+      "periodo": 201901
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "PELLEGRINI CARLOS 1055",
+      "codPostal": "1009",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "TEST 433",
+      "localidad": "BARRIO GUEMES",
+      "codPostal": "5000",
+      "idProvincia": 3,
+      "descripcionProvincia": "CORDOBA",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "ACTIVO",
+      "periodo": 201011,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2016-10-30T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 25,
+      "descripcionImpuesto": "GANANCIA MINIMA PRESUNTA",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201812,
+      "diaPeriodo": 31,
+      "ffInscripcion": "2015-06-05T12:29:00-03:00"
+     },
+     {
+      "idImpuesto": 30,
+      "descripcionImpuesto": "IVA",
+      "estado": "ACTIVO",
+      "periodo": 201311,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2016-10-30T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "ACTIVO",
+      "periodo": 201701,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1976-02-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 767,
+      "descripcionImpuesto": "SICORE - RETENCIONES Y PERCEPC",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1992-04-01T12:00:00-03:00"
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 523,
+      "descripcionRegimen": "",
+      "idImpuesto": 767,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "tipoRegimen": ""
+     }
+    ],
+    "relaciones": [
+     {
+      "idPersona": 30558539565,
+      "idPersonaAsociada": 20210021184,
+      "tipoRelacion": "SOCIEDAD CON INTEGRANTES",
+      "subtipoRelacion": "OTROS CARGOS",
+      "ffRelacion": "2013-09-30T12:00:00-03:00"
+     },
+     {
+      "idPersona": 30558539565,
+      "idPersonaAsociada": 20666666667,
+      "tipoRelacion": "PERSONA JURIDICA/ PERSONA FISICA REPRESENTADA",
+      "subtipoRelacion": "",
+      "ffRelacion": "2010-09-28T12:05:41-03:00"
+     }
+    ],
+    "telefonos": [
+     {
+      "numero": 57217752,
+      "tipoLinea": "MÓVIL",
+      "tipoTelefono": "COMERCIAL"
+     }
+    ],
+    "emails": [
+     {
+      "direccion": "e3055853956515@afip.gob.ar",
+      "tipoEmail": "COMERCIAL",
+      "estado": "Confirmado"
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ },
+ "30558564675": {
+  "constancia": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:22.649-03:00",
+    "servidor": "setiwsh2"
+   },
+   "errorConstancia": {
+    "idPersona": 30558564675,
+    "errores": [
+     "La CUIT del contribuyente fue limitada en los términos de la RG AFIP 3832/16. Motivo: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable. <br>La CUIT del contribuyente fue limitada en los términos de la RG AFIP 4087/17. Motivo: SUJETO NO CONFIABLE EN MATERIA DE SEG. SOCIAL ORIGEN AFIP. ",
+     "La CUIT fue cancelada de acuerdo a: CUIT LIMITADA - Incluido en Base Contribuyentes NO Confiable.SUJETO NO CONFIABLE EN MATERIA DE SEG. SOCIAL ORIGEN AFIP.",
+     "La CUIT registra una o más actividades económicas que no pertenecen al nomenclador de actividades vigente F. 883 RG AFIP3587/13"
+    ]
+   }
+  },
+  "constanciaError": "",
+  "a4": {
+   "metadata": {
+    "fechaHora": "2026-10-18T00:21:16.556-03:00",
+    "servidor": "setiwsh2"
+   },
+   "persona": {
+    "idPersona": 30558564675,
+    "tipoPersona": "JURIDICA",
+    "tipoClave": "CUIT",
+    "estadoClave": "INACTIVO",
+    "razonSocial": "RAZÓN SOCIAL DE 30558564675",
+    "mesCierre": 10,
+    "fechaInscripcion": "1993-06-03T12:00:00-03:00",
+    "fechaContratoSocial": "1951-10-31T12:00:00-03:00",
+    "formaJuridica": "CONS. PROPIET.",
+    "porcentajeCapitalNacional": 100,
+    "actividades": [
+     {
+      "idActividad": 702000,
+      "descripcionActividad": "SERVICIOS INMOBILIARIOS REALIZADOS A CAMBIO DE UNA RETRIBUCION O POR CONTRATA",
+      "nomenclador": 150,
+      "orden": 1,
+      "periodo": 199903
+     }
+    ],
+    "domicilios": [
+     {
+      "tipoDomicilio": "FISCAL",
+      "direccion": "LIBERTADOR DEL AV. 4966",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     },
+     {
+      "tipoDomicilio": "LEGAL/REAL",
+      "direccion": "AV LIBERTADOR 4966",
+      "codPostal": "1426",
+      "idProvincia": 0,
+      "descripcionProvincia": "CIUDAD AUTONOMA BUENOS AIRES",
+      "orden": 1
+     }
+    ],
+    "impuestos": [
+     {
+      "idImpuesto": 10,
+      "descripcionImpuesto": "GANANCIAS SOCIEDADES",
+      "estado": "ACTIVO",
+      "periodo": 202008,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2020-08-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 32,
+      "descripcionImpuesto": "IVA EXENTO",
+      "estado": "ACTIVO",
+      "periodo": 200808,
+      "diaPeriodo": 1,
+      "ffInscripcion": "2008-09-08T12:37:50-03:00"
+     },
+     {
+      "idImpuesto": 301,
+      "descripcionImpuesto": "EMPLEADOR-APORTES SEG. SOCIAL",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 201301,
+      "diaPeriodo": 31,
+      "ffInscripcion": "1952-01-01T12:00:00-03:00"
+     },
+     {
+      "idImpuesto": 767,
+      "descripcionImpuesto": "SICORE - RETENCIONES Y PERCEPC",
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "diaPeriodo": 1,
+      "ffInscripcion": "1993-06-01T12:00:00-03:00"
+     }
+    ],
+    "regimenes": [
+     {
+      "idRegimen": 523,
+      "descripcionRegimen": "",
+      "idImpuesto": 767,
+      "estado": "BAJA DEFINITIVA",
+      "periodo": 199612,
+      "tipoRegimen": ""
+     }
+    ]
+   }
+  },
+  "a4Error": ""
+ }
+}

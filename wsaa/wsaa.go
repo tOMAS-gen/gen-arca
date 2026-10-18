@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/internal/soap"
 )
 

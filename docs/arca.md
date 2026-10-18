@@ -1,7 +1,7 @@
 # Paquete `arca`
 
 ```go
-import arca "github.com/tOMAS-gen/gen-arca"
+import "github.com/tOMAS-gen/gen-arca/arca"
 ```
 
 Tipos comunes que usan todos los servicios: ambiente, ticket de acceso, CUIT y fechas.
