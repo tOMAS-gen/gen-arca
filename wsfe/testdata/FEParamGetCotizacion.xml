@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <FEParamGetCotizacionResponse xmlns="http://ar.gov.afip.dif.FEV1/">
+      <FEParamGetCotizacionResult>
+        <ResultGet>
+          <MonId>DOL</MonId>
+          <MonCotiz>1234.5</MonCotiz>
+          <FchCotiz>20261017</FchCotiz>
+        </ResultGet>
+      </FEParamGetCotizacionResult>
+    </FEParamGetCotizacionResponse>
+  </soap:Body>
+</soap:Envelope>

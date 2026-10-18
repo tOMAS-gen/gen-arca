@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <FECAESolicitarResponse xmlns="http://ar.gov.afip.dif.FEV1/">
+      <FECAESolicitarResult>
+        <FeCabResp>
+          <Cuit>33693450239</Cuit>
+          <PtoVta>15</PtoVta>
+          <CbteTipo>1</CbteTipo>
+          <FchProceso>20100902</FchProceso>
+          <CantReg>2</CantReg>
+          <Resultado>R</Resultado>
+          <Reproceso>N</Reproceso>
+        </FeCabResp>
+        <Errors>
+          <Err>
+            <Code>10002</Code>
+            <Msg>No coincide la cantidad de registros informadas con la cantidad real enviada</Msg>
+          </Err>
+          <Err>
+            <Code>1005</Code>
+            <Msg>El punto de venta no se encuentra empadronado</Msg>
+          </Err>
+        </Errors>
+      </FECAESolicitarResult>
+    </FECAESolicitarResponse>
+  </soap:Body>
+</soap:Envelope>

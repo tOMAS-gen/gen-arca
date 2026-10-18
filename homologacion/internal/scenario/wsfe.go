@@ -1,0 +1,68 @@
+package scenario
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"time"
+
+	"github.com/tOMAS-gen/gen-arca/wsfe"
+
+	"gen-arca-homologacion/internal/devkit"
+)
+
+// Wsfe prueba el conector de factura electrónica sin emitir: estado, tablas de códigos,
+// puntos de venta y último número autorizado de factura A, B y C en el punto de venta -pos.
+func Wsfe(k *devkit.Kit) {
+	k.Run("wsfe.FEDummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
+		return wsfe.New(nil, wsfe.Config{Env: k.Env, HTTPClient: hc}).FEDummy(ctx)
+	})
+	auth, rep, err := k.Auth()
+	if err != nil {
+		k.Skip("wsfe.*", "", err)
+		return
+	}
+	if err := ticket(auth, wsfe.Service); err != nil {
+		k.Fail("wsfe.*", "", err)
+		return
+	}
+	newClient := func(hc *http.Client) *wsfe.Client {
+		return wsfe.New(auth, wsfe.Config{Env: k.Env, CUIT: rep, HTTPClient: hc})
+	}
+	tables := []struct {
+		name string
+		fn   func(context.Context, *wsfe.Client) (any, error)
+	}{
+		{"FEParamGetTiposCbte", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposCbte(ctx) }},
+		{"FEParamGetTiposConcepto", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposConcepto(ctx) }},
+		{"FEParamGetTiposDoc", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposDoc(ctx) }},
+		{"FEParamGetTiposIva", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposIva(ctx) }},
+		{"FEParamGetTiposMonedas", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposMonedas(ctx) }},
+		{"FEParamGetTiposTributos", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposTributos(ctx) }},
+		{"FEParamGetPtosVenta", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetPtosVenta(ctx) }},
+	}
+	for _, t := range tables {
+		fn := t.fn
+		k.Run("wsfe."+t.name, "", nil, func(ctx context.Context, hc *http.Client) (any, error) { return fn(ctx, newClient(hc)) })
+	}
+	// Condición frente al IVA del receptor: todas las combinaciones y por clase.
+	for _, clase := range []string{"", "A", "B", "C"} {
+		key := clase
+		if key == "" {
+			key = "todas"
+		}
+		k.Run("wsfe.FEParamGetCondicionIvaReceptor", key, map[string]string{"claseCmp": clase}, func(ctx context.Context, hc *http.Client) (any, error) {
+			return newClient(hc).FEParamGetCondicionIvaReceptor(ctx, clase)
+		})
+	}
+	k.Run("wsfe.FEParamGetCotizacion", "DOL", map[string]string{"monId": "DOL"}, func(ctx context.Context, hc *http.Client) (any, error) {
+		return newClient(hc).FEParamGetCotizacion(ctx, "DOL", time.Time{})
+	})
+	// Último autorizado por tipo: 1 Factura A, 6 Factura B, 11 Factura C, 3/8/13 notas de crédito.
+	for _, tipo := range []int{1, 6, 11, 3, 8, 13} {
+		key := fmt.Sprintf("%d-%d", k.Pos, tipo)
+		k.Run("wsfe.FECompUltimoAutorizado", key, map[string]int{"ptoVta": k.Pos, "cbteTipo": tipo}, func(ctx context.Context, hc *http.Client) (any, error) {
+			return newClient(hc).FECompUltimoAutorizado(ctx, k.Pos, tipo)
+		})
+	}
+}

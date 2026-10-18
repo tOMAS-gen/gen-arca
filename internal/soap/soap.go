@@ -45,7 +45,14 @@ type faultBody struct {
 
 // Call envía req (un struct con XMLName en el namespace del servicio) y decodifica
 // el contenido del Body en resp. Devuelve *Fault si el servicio responde con un Fault.
+// Manda SOAPAction vacío, que es lo que aceptan los servicios JAX-WS del padrón.
 func Call(ctx context.Context, hc *http.Client, url string, req, resp any) error {
+	return CallAction(ctx, hc, url, "", req, resp)
+}
+
+// CallAction es Call con el header SOAPAction indicado. Los servicios ASMX (wsfe)
+// exigen la URI de la operación, ej. "http://ar.gov.afip.dif.FEV1/FEDummy".
+func CallAction(ctx context.Context, hc *http.Client, url, action string, req, resp any) error {
 	if hc == nil {
 		hc = http.DefaultClient
 	}
@@ -62,7 +69,7 @@ func Call(ctx context.Context, hc *http.Client, url string, req, resp any) error
 		return err
 	}
 	httpReq.Header.Set("Content-Type", "text/xml; charset=utf-8")
-	httpReq.Header.Set("SOAPAction", `""`)
+	httpReq.Header.Set("SOAPAction", `"`+action+`"`)
 
 	httpResp, err := hc.Do(httpReq)
 	if err != nil {

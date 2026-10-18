@@ -47,7 +47,7 @@ Estado (`sin credenciales` / `pendiente de certificado` / `listo` / `vencido`) y
 
 ## `arca cert check`
 
-Pide (o reutiliza) un ticket WSAA para cada servicio de padrón (A4, Constancia, A13) y muestra ✓/✗. Si algo falla, indica qué hacer.
+Pide (o reutiliza) un ticket WSAA para cada servicio que usa la librería (padrón A4, Constancia, A13 y factura electrónica `wsfe`) y muestra ✓/✗. Si algo falla, indica qué hacer.
 
 ## `arca customer DNI|CUIT|CUIL`
 

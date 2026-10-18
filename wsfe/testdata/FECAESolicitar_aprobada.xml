@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Header>
+    <FEHeaderInfo xmlns="http://ar.gov.afip.dif.FEV1/">
+      <ambiente>Homologacion - Clo</ambiente>
+      <fecha>2018-09-13T12:43:28.2091828-03:00</fecha>
+      <id>1.0.2.0</id>
+    </FEHeaderInfo>
+  </soap:Header>
+  <soap:Body>
+    <FECAESolicitarResponse xmlns="http://ar.gov.afip.dif.FEV1/">
+      <FECAESolicitarResult>
+        <FeCabResp>
+          <Cuit>33693450239</Cuit>
+          <PtoVta>12</PtoVta>
+          <CbteTipo>1</CbteTipo>
+          <FchProceso>20100902</FchProceso>
+          <CantReg>1</CantReg>
+          <Resultado>A</Resultado>
+          <Reproceso>N</Reproceso>
+        </FeCabResp>
+        <FeDetResp>
+          <FECAEDetResponse>
+            <Concepto>1</Concepto>
+            <DocTipo>80</DocTipo>
+            <DocNro>20111111112</DocNro>
+            <CbteDesde>1</CbteDesde>
+            <CbteHasta>1</CbteHasta>
+            <CbteFch>20100903</CbteFch>
+            <Resultado>A</Resultado>
+            <CAE>41124578989845</CAE>
+            <CAEFchVto>20100913</CAEFchVto>
+          </FECAEDetResponse>
+        </FeDetResp>
+      </FECAESolicitarResult>
+    </FECAESolicitarResponse>
+  </soap:Body>
+</soap:Envelope>

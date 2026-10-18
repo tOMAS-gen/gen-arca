@@ -207,9 +207,13 @@ g.Invoices.NextNumber(ctx, pos, class, kind)
 
 Códigos de comprobante y de alícuota, `DocTipo`, `CondicionIVAReceptorId`, `ImpTotConc/ImpNeto/ImpOpEx/ImpTrib/ImpIVA`, el pedido distinto para C, `MonId/MonCotiz`, la numeración y el redondeo half-even. El conector (`wsfe`) los expone para quien necesite el servicio crudo.
 
-## Pendientes de confirmar en homologación
+## Confirmado en homologación (2026-10-18, conector `wsfe`)
 
-- Tablas de códigos de IVA, tributos y monedas (marcadas en el manual como «consultar `FEParamGet*`»).
-- Monto vigente de la RG 4444 para consumidor final sin identificar.
-- Nombre exacto del elemento de `FEParamGetCondicionIvaReceptor` (el ejemplo del manual lo llama `FEParamGetCondicionFrenteIvaReceptor`).
-- Requiere autorizar `wsfe` para el certificado `genstock2` en WSASS.
+- **Alícuotas de IVA:** 3 = 0 %, 4 = 10,5 %, 5 = 21 %, 6 = 27 %, 8 = 5 %, 9 = 2,5 %.
+- **Tributos:** 1 nacionales, 2 provinciales, 3 municipales, 4 internos, 5 IIBB, 6 percepción de IVA, 7 percepción de IIBB, 8 percepciones municipales, 9 otras percepciones, 13 percepción de IVA a no categorizado, 99 otro.
+- **Condición frente al IVA:** el método se llama `FEParamGetCondicionIvaReceptor` y su tabla coincide con la de [customers.md](customers.md#category-condición-frente-al-iva). En el listado de todas las clases ARCA trunca `Cmp_Clase` a 5 caracteres (Consumidor Final sale «C/49»); consultando por clase B aparece.
+- **Puntos de venta:** `FEParamGetPtosVenta` devuelve vacío en homologación (602 «Sin resultados»), pero `FECompUltimoAutorizado` acepta el punto de venta 1 sin error. Queda por ver si `FECAESolicitar` también lo acepta.
+- **Monto para identificar al consumidor final:** hoy lo fija la **RG 5700/2025: $10.000.000**, sin distinción por medio de pago (reemplaza el régimen de la RG 4444/1415). Fuentes: [Blog del Contador](https://blogdelcontador.com.ar/arca-actualiza-montos-para-identificar-consumidores-finales), [CPCE Córdoba](https://web.cpcecba.org.ar/?p=56255), [texto de la RG 5700](https://www.consejosalta.org.ar/wp-content/uploads/ARCA-5700.pdf).
+- `wsfe` está autorizado para el certificado de homologación `genstock2`.
+
+Detalle del conector: [wsfe.md](wsfe.md).

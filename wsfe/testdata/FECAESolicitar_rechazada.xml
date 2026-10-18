@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <FECAESolicitarResponse xmlns="http://ar.gov.afip.dif.FEV1/">
+      <FECAESolicitarResult>
+        <FeCabResp>
+          <Cuit>33693450239</Cuit>
+          <PtoVta>12</PtoVta>
+          <CbteTipo>1</CbteTipo>
+          <FchProceso>20100902</FchProceso>
+          <CantReg>1</CantReg>
+          <Resultado>R</Resultado>
+          <Reproceso>N</Reproceso>
+        </FeCabResp>
+        <FeDetResp>
+          <FECAEDetResponse>
+            <Concepto>1</Concepto>
+            <DocTipo>80</DocTipo>
+            <DocNro>10222222222</DocNro>
+            <CbteDesde>4</CbteDesde>
+            <CbteHasta>4</CbteHasta>
+            <CbteFch>20100901</CbteFch>
+            <Resultado>R</Resultado>
+            <Observaciones>
+              <Obs>
+                <Code>10030</Code>
+                <Msg>Cuit 10222222222 no registrada en padrón arca</Msg>
+              </Obs>
+              <Obs>
+                <Code>10016</Code>
+                <Msg>comp. 4 no coincide con el próximo a autorizar</Msg>
+              </Obs>
+            </Observaciones>
+            <CAE/>
+            <CAEFchVto/>
+          </FECAEDetResponse>
+        </FeDetResp>
+      </FECAESolicitarResult>
+    </FECAESolicitarResponse>
+  </soap:Body>
+</soap:Envelope>

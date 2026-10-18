@@ -32,10 +32,11 @@ import (
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
+	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
 
 // services son los web services que usa este comando y hay que autorizar en el portal.
-var services = []string{a4.Service, constancia.Service, a13.Service}
+var services = []string{a4.Service, constancia.Service, a13.Service, wsfe.Service}
 
 const usage = `uso: arca [-prod] [-dir .arca] <comando>
 

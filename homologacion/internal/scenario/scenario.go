@@ -16,6 +16,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
+	"github.com/tOMAS-gen/gen-arca/wsfe"
 
 	"gen-arca-homologacion/internal/devkit"
 )
@@ -45,7 +46,7 @@ func Cert(k *devkit.Kit) {
 		k.Skip("wsaa.Ticket", "*", err)
 		return
 	}
-	for _, svc := range []string{a4.Service, constancia.Service, a13.Service} {
+	for _, svc := range []string{a4.Service, constancia.Service, a13.Service, wsfe.Service} {
 		k.Run("wsaa.Ticket", svc, map[string]string{"service": svc}, func(ctx context.Context, _ *http.Client) (any, error) {
 			t, err := auth.Ticket(ctx, svc)
 			if err != nil {

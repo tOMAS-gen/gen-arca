@@ -17,8 +17,11 @@ var dateTimeLayouts = []string{
 	"2006-01-02",
 }
 
-// argentina se usa cuando la fecha viene sin zona horaria.
-var argentina = time.FixedZone("ART", -3*60*60)
+// ART es la zona horaria de Argentina (UTC-3), la de todas las fechas de ARCA. Se usa
+// cuando una fecha viene sin zona horaria.
+var ART = time.FixedZone("ART", -3*60*60)
+
+var argentina = ART
 
 // UnmarshalText implementa encoding.TextUnmarshaler.
 func (d *DateTime) UnmarshalText(b []byte) error {

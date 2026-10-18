@@ -120,7 +120,7 @@ ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería ca
 
 ### Conector (por debajo)
 
-Los paquetes `cert`, `wsaa`, `padron/a4`, `padron/constancia` y `padron/a13` son el **conector**. Hablan con ARCA en sus propios términos y los usa el adaptador. También se pueden usar directamente si se necesita algo puntual.
+Los paquetes `cert`, `wsaa`, `padron/a4`, `padron/constancia`, `padron/a13` y `wsfe` son el **conector**. Hablan con ARCA en sus propios términos y los usa el adaptador. También se pueden usar directamente si se necesita algo puntual.
 
 ## Instalación
 
@@ -138,8 +138,9 @@ go get github.com/tOMAS-gen/gen-arca
 | `padron/a4` | Padrón Alcance 4 (`ws_sr_padron_a4`): datos completos | [docs/padron-a4.md](docs/padron-a4.md) |
 | `padron/constancia` | Constancia de Inscripción (`ws_sr_constancia_inscripcion`), hasta 250 CUITs | [docs/padron-constancia.md](docs/padron-constancia.md) |
 | `padron/a13` | Padrón Alcance 13 (`ws_sr_padron_a13`): CUIT a partir del DNI | [docs/padron-a13.md](docs/padron-a13.md) |
+| `wsfe` | Factura Electrónica (`wsfe`): CAE, último número, consulta de comprobantes, tablas de códigos | [docs/wsfe.md](docs/wsfe.md) |
 | `cmd/arca` | Comando de terminal | [docs/cli.md](docs/cli.md) |
-| *Invoices* | Facturación: investigación de datos y reglas (en diseño) | [docs/invoices.md](docs/invoices.md) |
+| *Invoices* | Facturación: datos, reglas y diseño (adaptador en desarrollo) | [docs/invoices.md](docs/invoices.md) |
 
 ## 1. Certificado
 

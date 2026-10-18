@@ -58,14 +58,14 @@ Manuales: `docs-afip-original/pdf-md/ws-padron-a13__…`, `ws_sr_padron_a10__…
 
 La más grande. Se divide en pasos que se pueden commitear por separado.
 
-- [ ] 3.1 Cliente base + `FEDummy` + parámetros (`FEParamGetTiposCbte`, `TiposDoc`, `TiposIva`, `PtosVenta`, `Monedas`, `Cotizacion`…)
-- [ ] 3.2 `FECompUltimoAutorizado` (próximo número de comprobante)
-- [ ] 3.3 `FECAESolicitar` — emitir factura y obtener CAE (A, B, C; con IVA, tributos, comprobantes asociados)
-- [ ] 3.4 `FECompConsultar` — consultar comprobante emitido
-- [ ] 3.5 Observaciones y errores de ARCA tipados (rechazos, eventos)
-- [ ] 3.6 Validaciones locales antes de enviar (totales, alícuotas, fechas)
+- [x] 3.1 Cliente base + `FEDummy` + parámetros (`FEParamGetTiposCbte`, `TiposDoc`, `TiposIva`, `PtosVenta`, `Monedas`, `Cotizacion`, `CondicionIvaReceptor`) — verificado en homologación
+- [x] 3.2 `FECompUltimoAutorizado` (próximo número de comprobante) — verificado en homologación
+- [x] 3.3 `FECAESolicitar` — conector listo (A, B, C; IVA, tributos, comprobantes asociados). Emisión real: con el adaptador `invoices`
+- [x] 3.4 `FECompConsultar` — conector listo
+- [x] 3.5 Observaciones y errores de ARCA tipados (`*wsfe.Error`, observaciones en la respuesta)
+- [ ] 3.6 Validaciones locales antes de enviar (totales, alícuotas, fechas) → adaptador `invoices`
 
-Autorizar `wsfe` en WSASS para `genstock2`. Manual: `docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`
+`wsfe` autorizado en WSASS para `genstock2` (2026-10-18). Manual: `docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`. Docs: [docs/wsfe.md](docs/wsfe.md)
 
 ## Etapa 4 — Servicio HTTP
 

@@ -26,6 +26,7 @@ type Kit struct {
 	Env  arca.Environment
 	Root string   // carpeta homologacion
 	Set  string   // conjunto de CUITs de prueba (-set)
+	Pos  int      // punto de venta para facturación (-pos)
 	Args []string // CUITs pasadas por argumento
 
 	auth    *wsaa.Client
@@ -39,9 +40,10 @@ type Kit struct {
 func Setup() *Kit {
 	prod := flag.Bool("prod", false, "usar producción (default: homologación)")
 	set := flag.String("set", "muestra", "CUITs de prueba: muestra | fisicas | cuiles | juridicas | todas")
+	pos := flag.Int("pos", 1, "punto de venta para facturación")
 	flag.Parse()
 	_, file, _, _ := runtime.Caller(0) // homologacion/internal/devkit/devkit.go
-	k := &Kit{Env: arca.Testing, Root: filepath.Join(filepath.Dir(file), "..", ".."), Set: *set, Args: flag.Args()}
+	k := &Kit{Env: arca.Testing, Root: filepath.Join(filepath.Dir(file), "..", ".."), Set: *set, Pos: *pos, Args: flag.Args()}
 	if *prod {
 		k.Env = arca.Production
 	}

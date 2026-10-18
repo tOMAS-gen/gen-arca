@@ -6,8 +6,9 @@
 //   - padron/a4: Consulta a Padrón Alcance 4 (ws_sr_padron_a4).
 //   - padron/constancia: Constancia de Inscripción (ws_sr_constancia_inscripcion).
 //   - padron/a13: Consulta a Padrón Alcance 13 (ws_sr_padron_a13), CUIT por documento.
+//   - wsfe: Factura Electrónica (wsfev1), autorización de comprobantes por CAE.
 //
-// El paquete raíz genarca y customers son el adaptador de negocio sobre estos conectores.
+// El paquete raíz genarca, customers e invoices son el adaptador de negocio sobre estos conectores.
 package arca
 
 import (

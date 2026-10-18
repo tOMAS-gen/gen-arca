@@ -82,10 +82,20 @@ Lo que necesitan los clientes de servicio (`a4.New`, `constancia.New`) para aute
 
 ## `DateTime`
 
-`time.Time` que acepta los formatos de fecha que devuelve ARCA: con o sin milisegundos, con o sin zona horaria, o solo fecha. Si no trae zona, se asume la hora de Argentina (-03:00). Se usa en los tipos de respuesta (`FechaNacimiento`, `Metadata.FechaHora`, …).
+`time.Time` que acepta los formatos de fecha que devuelve ARCA: con o sin milisegundos, con o sin zona horaria, o solo fecha. Si no trae zona, se asume la hora de Argentina (`ART`). Se usa en los tipos de respuesta (`FechaNacimiento`, `Metadata.FechaHora`, …).
 
 ```go
 if p.FechaNacimiento != nil {
 	fmt.Println(p.FechaNacimiento.Year())
 }
+```
+
+---
+
+## `ART`
+
+`*time.Location` de Argentina (UTC−3), la zona de todas las fechas de ARCA. Sirve para armar la fecha de un comprobante o leer las que devuelve el servicio (`wsfe.ParseDate` la usa).
+
+```go
+hoy := time.Now().In(arca.ART)
 ```
