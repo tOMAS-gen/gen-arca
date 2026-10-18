@@ -99,14 +99,24 @@ Buscar al cliente no es solo consultar datos: **el `Customer` ya trae preparados
 
 Los códigos son detalle interno: el usuario trabaja con `Tax.Category`, y `Code()`, `DocType()` y `AllowedClass("A")` dan el número o la respuesta que pide ARCA.
 
-### 2. Invoices: facturación *(a definir)*
+### 2. Invoices: facturación *(diseñado, en desarrollo)*
 
-Facturas A, B y C, y notas de crédito y de débito. Recibe el `Customer` tal como lo devuelve `Customers`:
+Facturas A, B y C, y notas de crédito y de débito. **El emisor manda:** la librería detecta con el certificado qué puede emitir (responsable inscripto → A y B; monotributista → C). El sistema carga ítems como los tiene (cantidad, precio, IVA incluido o no, descuento) y la librería resuelve el resto:
 
 ```go
+iss, _ := g.Invoices.Issuer(ctx)            // qué puede emitir y con qué puntos de venta
 c, _ := g.Customers.Find(ctx, "20-12345678-9")
-inv, err := g.Invoices.Issue(ctx, invoice) // con c como receptor; diseño a definir
+
+inv := invoices.Invoice{
+	PointOfSale: 1, Customer: *c, Concept: invoices.Products, PricesIncludeVAT: true,
+	Items: []invoices.Item{{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21}},
+}
+t, err := g.Invoices.Preview(ctx, inv)      // clase, subtotal, IVA, total; valida sin llamar a ARCA
+res, err := g.Invoices.Issue(ctx, inv)      // emite: res.Ref, res.CAE, res.CAEExpires
+res, err := g.Invoices.Cancel(ctx, res.Ref) // nota de crédito espejo
 ```
+
+ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula, redondea como pide ARCA, elige el código de comprobante, numera y emite. Datos, reglas y diseño completo: [docs/invoices.md](docs/invoices.md).
 
 ### Conector (por debajo)
 
@@ -129,6 +139,7 @@ go get github.com/tOMAS-gen/gen-arca
 | `padron/constancia` | Constancia de Inscripción (`ws_sr_constancia_inscripcion`), hasta 250 CUITs | [docs/padron-constancia.md](docs/padron-constancia.md) |
 | `padron/a13` | Padrón Alcance 13 (`ws_sr_padron_a13`): CUIT a partir del DNI | [docs/padron-a13.md](docs/padron-a13.md) |
 | `cmd/arca` | Comando de terminal | [docs/cli.md](docs/cli.md) |
+| *Invoices* | Facturación: investigación de datos y reglas (en diseño) | [docs/invoices.md](docs/invoices.md) |
 
 ## 1. Certificado
 

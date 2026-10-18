@@ -7,7 +7,9 @@
 - [ ] Cómo se generan hoy las facturas (a explicar)
 - [x] API del adaptador: una sola puerta `genarca.New`, en inglés de negocio, sin terminología de ARCA
 - [x] Módulo 1 `Customers`: identificar al cliente (DNI/CUIT/CUIL → datos + situación fiscal). **Implementado** (casos dudosos → error con datos). Falta autorizar `ws_sr_padron_a13` en WSASS para la búsqueda por DNI.
-- [ ] Módulo 2 `Invoices`: cómo debería verse su uso (a definir)
+- [x] Módulo 2 `Invoices`: datos y reglas que pide ARCA investigados → [docs/invoices.md](docs/invoices.md)
+- [x] Módulo 2 `Invoices`: diseño de la API acordado → [docs/invoices.md](docs/invoices.md#diseño-del-uso-acordado-el-2026-10-18)
+- [ ] Módulo 2 `Invoices`: implementar (conector `wsfe` + adaptador). Autorizar `wsfe` en WSASS.
 - [ ] Servicio HTTP para otros lenguajes: ¿sí o no?, ¿cuándo?
 - [ ] Producción: sin fecha. Todo se desarrolla y valida primero en homologación.
 
