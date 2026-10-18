@@ -1,8 +1,8 @@
 // Visor del historial de homologacion/history.
 //
 //	go run ./hist                                    # lista función/clave, corridas y último estado
-//	go run ./hist a4.GetPersona/20002307554          # última respuesta + cambios vs la anterior
-//	go run ./hist -raw a4.GetPersona/20002307554     # XML SOAP crudo de la última corrida
+//	go run ./hist a4.GetPersona/20002460123          # última respuesta + cambios vs la anterior
+//	go run ./hist -raw a4.GetPersona/20002460123     # XML SOAP crudo de la última corrida
 //	go run ./hist -prod ...
 package main
 

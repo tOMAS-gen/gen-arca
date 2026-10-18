@@ -41,7 +41,7 @@ Los **errores de negocio** no vuelven como `error`. Ejemplos: no está inscripto
 **Errores (`error`):** CUIT inválida, falla de WSAA o SOAP Fault.
 
 ```go
-r, err := c.GetPersona(ctx, 20002307554)
+r, err := c.GetPersona(ctx, 20002460123)
 if err != nil { return err }
 if g := r.DatosGenerales; g != nil {
 	fmt.Println(g.Nombre, g.Apellido)
@@ -63,8 +63,10 @@ Constancias de varias CUITs (`getPersonaList_v2`). `Personas` viene en el mismo 
 
 **Errores:** lista vacía, más de `MaxPersonaList`, alguna CUIT inválida, falla de WSAA o SOAP Fault.
 
+Si ARCA no puede procesar **una** de las CUIT (error de servidor, no de negocio), falla **toda** la lista. En ese caso, consultar de a una con `GetPersona` para identificar cuál es.
+
 ```go
-r, err := c.GetPersonaList(ctx, []int64{20002307554, 20002460123})
+r, err := c.GetPersonaList(ctx, []int64{20002460123, 20188192514})
 for _, p := range r.Personas {
 	if p.ErrorConstancia != nil {
 		fmt.Println(p.ErrorConstancia.IDPersona, p.ErrorConstancia.Errores)

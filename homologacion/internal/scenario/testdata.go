@@ -18,10 +18,14 @@ var (
 )
 
 // TestCUITs devuelve un conjunto de CUITs de prueba. "muestra" toma dos de cada tipo.
+//
+// 20002307554 (fisicas[0]) falla en homologación con "No es posible calcular el id AT"
+// (dato de ARCA, visto el 2026-10-18; arrastra a GetPersonaList si está en la lista),
+// por eso la muestra no la usa. Sigue en "fisicas" y "todas" para detectar si ARCA lo corrige.
 func TestCUITs(set string) ([]int64, bool) {
 	switch set {
 	case "muestra":
-		return []int64{fisicas[0], fisicas[1], cuiles[0], cuiles[1], juridicas[0], juridicas[1]}, true
+		return []int64{fisicas[1], fisicas[2], cuiles[0], cuiles[1], juridicas[0], juridicas[1]}, true
 	case "fisicas":
 		return fisicas, true
 	case "cuiles":

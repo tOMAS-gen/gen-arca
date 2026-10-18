@@ -23,7 +23,7 @@ import (
 )
 
 // CUIT de prueba publicada por ARCA (datos-prueba-padron-a4.txt).
-const cuitPrueba = 20002307554
+const cuitPrueba = 20002460123
 
 func ctx(t *testing.T) context.Context {
 	c, cancel := context.WithTimeout(context.Background(), time.Minute)

@@ -43,11 +43,11 @@ cfg.OnCertExpiring = func(e wsaa.CertExpiry) {
 auth, err := wsaa.New(cfg)
 
 a := a4.New(auth, a4.Config{Env: arca.Testing, CUITRepresentada: creds.Info.CUIT})
-r, err := a.GetPersona(ctx, 20002307554)
+r, err := a.GetPersona(ctx, 20002460123)
 fmt.Println(r.Persona.Nombre, r.Persona.Apellido)
 
 c := constancia.New(auth, constancia.Config{Env: arca.Testing, CUITRepresentada: creds.Info.CUIT})
-lista, err := c.GetPersonaList(ctx, []int64{20002307554, 20002460123})
+lista, err := c.GetPersonaList(ctx, []int64{20002460123, 20188192514})
 ```
 
 ## 3. Vencimiento del certificado

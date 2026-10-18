@@ -44,7 +44,7 @@ Datos de la persona con CUIT/CUIL `idPersona`.
 - SOAP Fault de ARCA (ej. `No existe persona con ese Id`): el texto viene en `err.Error()`.
 
 ```go
-r, err := c.GetPersona(ctx, 20002307554)
+r, err := c.GetPersona(ctx, 20002460123)
 if err != nil { return err }
 p := r.Persona
 fmt.Println(p.Nombre, p.Apellido, p.TipoPersona)

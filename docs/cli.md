@@ -54,8 +54,8 @@ Pide (o reutiliza) un ticket WSAA para cada servicio de padrón y muestra ✓/�
 Consulta e imprime el resultado en JSON. `-rep` es la CUIT representada; por defecto, la del certificado. Con `constancia` se pueden pasar varias CUITs separadas por coma.
 
 ```sh
-arca padron 20002307554
-arca padron -servicio constancia 20002307554,20002460123
+arca padron 20002460123
+arca padron -servicio constancia 20002460123,20188192514
 ```
 
 ## `arca dummy [-servicio a4|constancia]`

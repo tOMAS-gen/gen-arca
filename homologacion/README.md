@@ -9,12 +9,12 @@ cd homologacion
 go run ./all                     # todo: dummy, cert, a4, constancia (muestra de CUITs de prueba)
 go run ./dummy                   # estado de los servicios (sin certificado)
 go run ./cert                    # certificado local + ticket WSAA por servicio
-go run ./a4 20002307554          # padrón A4 para esas CUITs
+go run ./a4 20002460123          # padrón A4 para esas CUITs
 go run ./constancia -set todas   # constancia: 30 CUITs de prueba + GetPersonaList
 
 go run ./hist                                  # qué hay guardado
-go run ./hist a4.GetPersona/20002307554        # última respuesta + cambios vs la anterior
-go run ./hist -raw a4.GetPersona/20002307554   # XML SOAP enviado y recibido
+go run ./hist a4.GetPersona/20002460123        # última respuesta + cambios vs la anterior
+go run ./hist -raw a4.GetPersona/20002460123   # XML SOAP enviado y recibido
 go test ./...                                  # tests del propio banco
 ```
 
@@ -28,6 +28,8 @@ Si hubo errores, el programa termina con código 1.
 - `muestra`: 2 de cada tipo (default);
 - `fisicas`, `cuiles`, `juridicas`: los 10 de cada tipo;
 - `todas`: los 30.
+
+La CUIT de prueba `20002307554` falla en homologación con `No es posible calcular el id AT`. Es un problema de los datos de ARCA (visto el 2026-10-18) y la muestra no la usa. Sigue incluida en `fisicas` y `todas` para detectar si ARCA lo corrige. Si va dentro de un `GetPersonaList`, hace fallar toda la lista.
 
 `-prod` corre contra producción. En ese caso hay que pasar las CUITs por argumento.
 

@@ -7,8 +7,8 @@
 //	arca cert import                                     # pegar el certificado emitido
 //	arca cert check                                      # verifica autorización por servicio
 //	arca cert status
-//	arca padron 20002307554
-//	arca padron -servicio constancia 20002307554,20002460123
+//	arca padron 20002460123
+//	arca padron -servicio constancia 20002460123,20188192514
 //	arca -prod ...                                       # lo mismo contra producción
 package main
 
