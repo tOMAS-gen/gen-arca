@@ -1,0 +1,195 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/invoices"
+)
+
+// invoice es el comando de facturación: arca invoice [-issuer C|RI] <subcomando> ...
+func (a *app) invoice(args []string) error {
+	fs := flag.NewFlagSet("invoice", flag.ExitOnError)
+	issuer := fs.String("issuer", "", "condición del emisor: C (monotributista) | RI (responsable inscripto) | exento | nombre de customers.Category; vacío: consulta el padrón")
+	fs.Parse(args)
+	if fs.NArg() == 0 {
+		return errors.New(usage)
+	}
+	cat, err := parseIssuer(*issuer)
+	if err != nil {
+		return err
+	}
+	auth, info, err := a.auth()
+	if err != nil {
+		return err
+	}
+	svc := invoices.New(auth, invoices.Config{
+		Env: a.env, CUIT: info.CUIT, IssuerCategory: cat,
+		Customers: customers.New(auth, customers.Config{Env: a.env, CUIT: info.CUIT}),
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+
+	sub, rest := fs.Arg(0), fs.Args()[1:]
+	switch sub {
+	case "issuer":
+		iss, err := svc.Issuer(ctx)
+		if err != nil {
+			return err
+		}
+		return a.printJSON(iss)
+	case "next":
+		ref, err := parseRef(sub, rest, false)
+		if err != nil {
+			return err
+		}
+		n, err := svc.NextNumber(ctx, ref.PointOfSale, ref.Class, ref.Kind)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintln(a.out, n)
+		return nil
+	case "get":
+		ref, err := parseRef(sub, rest, true)
+		if err != nil {
+			return err
+		}
+		res, err := svc.Get(ctx, ref)
+		if err != nil {
+			return err
+		}
+		return a.printJSON(res)
+	case "cancel":
+		ref, err := parseRef(sub, rest, true)
+		if err != nil {
+			return err
+		}
+		return a.printIssued(svc.Cancel(ctx, ref))
+	case "preview", "issue":
+		if len(rest) != 1 {
+			return fmt.Errorf("invoice %s: indicar el archivo JSON con el comprobante", sub)
+		}
+		inv, err := readInvoice(rest[0])
+		if err != nil {
+			return err
+		}
+		if sub == "preview" {
+			t, err := svc.Preview(ctx, *inv)
+			if err != nil {
+				return a.invoiceError(err)
+			}
+			return a.printJSON(t)
+		}
+		return a.printIssued(svc.Issue(ctx, *inv))
+	}
+	return fmt.Errorf("invoice: subcomando desconocido %q\n%s", sub, usage)
+}
+
+// printIssued imprime el comprobante emitido, o el motivo del rechazo con código de salida 1.
+func (a *app) printIssued(res *invoices.Issued, err error) error {
+	if err != nil {
+		return a.invoiceError(err)
+	}
+	return a.printJSON(res)
+}
+
+// invoiceError muestra las validaciones y los rechazos de ARCA de forma legible.
+func (a *app) invoiceError(err error) error {
+	var val *invoices.ValidationError
+	var rej *invoices.RejectedError
+	switch {
+	case errors.As(err, &val):
+		return fmt.Errorf("el comprobante no se puede emitir:\n  - %s", strings.Join(val.Problems, "\n  - "))
+	case errors.As(err, &rej):
+		a.printJSON(map[string]any{"ref": rej.Ref, "errors": rej.Errors, "observations": rej.Observations})
+		return fmt.Errorf("ARCA rechazó %s", rej.Ref)
+	}
+	return err
+}
+
+// parseIssuer traduce -issuer a una condición frente al IVA.
+func parseIssuer(s string) (customers.Category, error) {
+	switch strings.ToUpper(strings.TrimSpace(s)) {
+	case "":
+		return customers.Unknown, nil
+	case "C", "MONO", "MONOTRIBUTO", "MONOTAX":
+		return customers.Monotax, nil
+	case "RI", "A", "REGISTEREDVAT":
+		return customers.RegisteredVAT, nil
+	case "EXENTO", "EXEMPT":
+		return customers.Exempt, nil
+	}
+	var cat customers.Category
+	if err := json.Unmarshal([]byte(strconv.Quote(s)), &cat); err != nil || cat == customers.Unknown {
+		return 0, fmt.Errorf("-issuer %q desconocido: C | RI | exento | nombre de customers.Category", s)
+	}
+	return cat, nil
+}
+
+// parseRef lee -pos, -class, -kind y, si withNumber, el número del comprobante.
+func parseRef(sub string, args []string, withNumber bool) (invoices.Ref, error) {
+	fs := flag.NewFlagSet("invoice "+sub, flag.ExitOnError)
+	pos := fs.Int("pos", 1, "punto de venta")
+	class := fs.String("class", "", "clase: A | B | C")
+	kind := fs.String("kind", "invoice", "tipo: invoice | credit | debit")
+	fs.Parse(args)
+	ref := invoices.Ref{PointOfSale: *pos}
+	switch strings.ToUpper(*class) {
+	case "A", "B", "C":
+		ref.Class = invoices.Class(strings.ToUpper(*class))
+	default:
+		return ref, fmt.Errorf("invoice %s: -class debe ser A, B o C", sub)
+	}
+	switch strings.ToLower(*kind) {
+	case "invoice", "factura", "":
+		ref.Kind = invoices.Regular
+	case "credit", "nc", "creditnote":
+		ref.Kind = invoices.CreditNote
+	case "debit", "nd", "debitnote":
+		ref.Kind = invoices.DebitNote
+	default:
+		return ref, fmt.Errorf("invoice %s: -kind debe ser invoice, credit o debit", sub)
+	}
+	if withNumber {
+		if fs.NArg() != 1 {
+			return ref, fmt.Errorf("invoice %s: indicar el número de comprobante", sub)
+		}
+		n, err := strconv.ParseInt(fs.Arg(0), 10, 64)
+		if err != nil || n <= 0 {
+			return ref, fmt.Errorf("invoice %s: número inválido %q", sub, fs.Arg(0))
+		}
+		ref.Number = n
+	}
+	return ref, nil
+}
+
+// readInvoice carga un invoices.Invoice desde un archivo JSON ("-" lee la entrada estándar).
+func readInvoice(path string) (*invoices.Invoice, error) {
+	var data []byte
+	var err error
+	if path == "-" {
+		data, err = io.ReadAll(os.Stdin)
+	} else {
+		data, err = os.ReadFile(path)
+	}
+	if err != nil {
+		return nil, err
+	}
+	var inv invoices.Invoice
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&inv); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &inv, nil
+}

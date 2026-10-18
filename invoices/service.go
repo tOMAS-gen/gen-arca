@@ -103,7 +103,7 @@ func (s *Service) Issuer(ctx context.Context) (*Issuer, error) {
 	if err != nil {
 		return nil, fmt.Errorf("invoices: puntos de venta: %w", err)
 	}
-	iss := &Issuer{CUIT: s.cuit, Category: cat, Classes: classes}
+	iss := &Issuer{CUIT: s.cuit, Category: cat, Classes: classes, PointsOfSale: []PointOfSale{}}
 	for _, p := range pts {
 		iss.PointsOfSale = append(iss.PointsOfSale, PointOfSale{Number: p.Nro, Blocked: p.Bloqueado == "S", Kind: p.EmisionTipo})
 	}

@@ -9,6 +9,7 @@
 //	arca cert status
 //	arca padron 20002460123
 //	arca padron -servicio constancia 20002460123,20188192514
+//	arca invoice -issuer C issue factura.json             # emite y devuelve el CAE
 //	arca -prod ...                                       # lo mismo contra producción
 package main
 
@@ -48,8 +49,15 @@ comandos:
   cert status                                     estado y vencimiento
   cert check                                      prueba WSAA para cada servicio
   customer DNI|CUIT|CUIL                          identifica al cliente (nombre, domicilio, condición IVA)
+  invoice [-issuer C|RI] issuer                   emisor: condición, clases que emite, puntos de venta
+  invoice [-issuer C|RI] next -pos N -class A|B|C [-kind invoice|credit|debit]
+  invoice [-issuer C|RI] preview ARCHIVO.json     calcula y valida sin emitir
+  invoice [-issuer C|RI] issue ARCHIVO.json       emite y devuelve el CAE
+  invoice [-issuer C|RI] get -pos N -class A|B|C [-kind invoice|credit|debit] NUMERO
+  invoice [-issuer C|RI] cancel -pos N -class A|B|C [-kind invoice|debit] NUMERO
+                                                  -issuer: condición del emisor (obligatoria en homologación)
   padron [-servicio a4|constancia] [-rep CUIT] CUIT[,CUIT...]
-  dummy [-servicio a4|constancia]                 estado del servicio (sin certificado)
+  dummy [-servicio a4|constancia|wsfe]            estado del servicio (sin certificado)
 `
 
 type app struct {
@@ -97,6 +105,8 @@ func (a *app) run(args []string) error {
 		}
 	case "customer":
 		return a.customer(rest)
+	case "invoice":
+		return a.invoice(rest)
 	case "padron":
 		return a.padron(rest)
 	case "dummy":
@@ -385,7 +395,7 @@ func (a *app) customer(args []string) error {
 
 func (a *app) dummy(args []string) error {
 	fs := flag.NewFlagSet("dummy", flag.ExitOnError)
-	servicio := fs.String("servicio", "a4", "a4 | constancia")
+	servicio := fs.String("servicio", "a4", "a4 | constancia | wsfe")
 	fs.Parse(args)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
@@ -396,6 +406,8 @@ func (a *app) dummy(args []string) error {
 		out, err = a4.New(nil, a4.Config{Env: a.env}).Dummy(ctx)
 	case "constancia":
 		out, err = constancia.New(nil, constancia.Config{Env: a.env}).Dummy(ctx)
+	case "wsfe":
+		out, err = wsfe.New(nil, wsfe.Config{Env: a.env}).FEDummy(ctx)
 	default:
 		return fmt.Errorf("servicio desconocido %q", *servicio)
 	}

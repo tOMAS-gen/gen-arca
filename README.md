@@ -189,7 +189,15 @@ if errors.As(err, &und) {
 	// und.Customer tiene nombre y domicilio; und.Reasons explica por qué falta la condición
 }
 fmt.Println(c.Name, c.Tax.Category, c.Tax.Category.Code(), c.TaxID.DocType())
+
+res, err := g.Invoices.Issue(ctx, invoices.Invoice{
+	PointOfSale: 1, Customer: *c, PricesIncludeVAT: true,
+	Items: []invoices.Item{{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21}},
+})
+fmt.Println(res.Ref, res.CAE, res.Totals.Total) // Factura C 0001-00000003 86421005416589 24200
 ```
+
+Desde la terminal, lo mismo con `arca customer 20-00246012-3` y `arca invoice -issuer C issue factura.json` ([docs/cli.md](docs/cli.md)).
 
 Los conectores se pueden usar directo con la misma autenticación, por ejemplo para los datos completos del padrón:
 
