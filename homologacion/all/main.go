@@ -1,6 +1,6 @@
 // Corre todos los escenarios en orden.
 //
-//	go run ./all [-prod] [-set muestra|fisicas|cuiles|juridicas|todas] [-pos 1] [CUIT ...]
+//	go run ./all [-prod] [-set muestra|fisicas|cuiles|juridicas|todas] [-pos 1] [-issuer C|RI] [CUIT ...]
 package main
 
 import (
@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	devkit.Main(scenario.Dummy, scenario.Cert, scenario.A4, scenario.Constancia, scenario.A13, scenario.Customers, scenario.Wsfe)
+	devkit.Main(scenario.Dummy, scenario.Cert, scenario.A4, scenario.Constancia, scenario.A13, scenario.Customers, scenario.Wsfe, scenario.Invoices)
 }

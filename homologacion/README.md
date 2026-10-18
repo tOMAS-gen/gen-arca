@@ -14,6 +14,7 @@ go run ./constancia -set todas   # constancia: 30 CUITs de prueba + GetPersonaLi
 go run ./customers -set todas    # módulo Customers: condición frente al IVA de cada CUIT (y por DNI)
 go run ./a13                     # padrón A13: GetPersonaV2 y búsqueda por DNI (requiere autorización)
 go run ./wsfe [-pos 1]           # factura electrónica: estado, tablas de códigos, puntos de venta, último autorizado (no emite)
+go run ./invoices [-issuer C|RI] # módulo Invoices: EMITE comprobantes de prueba (factura, Get, Cancel, servicios; con RI también A y NC parcial)
 
 go run ./hist                                  # qué hay guardado
 go run ./hist a4.GetPersona/20002460123        # última respuesta + cambios vs la anterior
@@ -34,7 +35,9 @@ Si hubo errores, el programa termina con código 1.
 
 La CUIT de prueba `20002307554` falla en homologación con `No es posible calcular el id AT`. Es un problema de los datos de ARCA (visto el 2026-10-18) y la muestra no la usa. Sigue incluida en `fisicas` y `todas` para detectar si ARCA lo corrige. Si va dentro de un `GetPersonaList`, hace fallar toda la lista.
 
-`-prod` corre contra producción. En ese caso hay que pasar las CUITs por argumento.
+`-pos` es el punto de venta para facturar (default 1) y `-issuer` la condición del emisor: `C` (monotributista, default: factura C) o `RI` (responsable inscripto: facturas A y B). Hace falta porque el padrón de homologación no tiene la CUIT real del certificado.
+
+`-prod` corre contra producción. En ese caso hay que pasar las CUITs por argumento. **`invoices` emite comprobantes reales**: en producción, no correrlo sin querer facturar.
 
 ## Historial
 

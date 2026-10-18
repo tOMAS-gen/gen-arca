@@ -9,7 +9,7 @@
 - [x] Módulo 1 `Customers`: identificar al cliente (DNI/CUIT/CUIL → datos + situación fiscal). **Implementado** (casos dudosos → error con datos). Falta autorizar `ws_sr_padron_a13` en WSASS para la búsqueda por DNI.
 - [x] Módulo 2 `Invoices`: datos y reglas que pide ARCA investigados → [docs/invoices.md](docs/invoices.md)
 - [x] Módulo 2 `Invoices`: diseño de la API acordado → [docs/invoices.md](docs/invoices.md#diseño-del-uso-acordado-el-2026-10-18)
-- [ ] Módulo 2 `Invoices`: implementar (conector `wsfe` + adaptador). Autorizar `wsfe` en WSASS.
+- [x] Módulo 2 `Invoices`: conector `wsfe` + adaptador `invoices`. **Implementado y verificado en homologación** (A, B, C, notas, `Cancel`). Falta el comando `arca invoice`.
 - [ ] Servicio HTTP para otros lenguajes: ¿sí o no?, ¿cuándo?
 - [ ] Producción: sin fecha. Todo se desarrolla y valida primero en homologación.
 
@@ -60,10 +60,12 @@ La más grande. Se divide en pasos que se pueden commitear por separado.
 
 - [x] 3.1 Cliente base + `FEDummy` + parámetros (`FEParamGetTiposCbte`, `TiposDoc`, `TiposIva`, `PtosVenta`, `Monedas`, `Cotizacion`, `CondicionIvaReceptor`) — verificado en homologación
 - [x] 3.2 `FECompUltimoAutorizado` (próximo número de comprobante) — verificado en homologación
-- [x] 3.3 `FECAESolicitar` — conector listo (A, B, C; IVA, tributos, comprobantes asociados). Emisión real: con el adaptador `invoices`
-- [x] 3.4 `FECompConsultar` — conector listo
-- [x] 3.5 Observaciones y errores de ARCA tipados (`*wsfe.Error`, observaciones en la respuesta)
-- [ ] 3.6 Validaciones locales antes de enviar (totales, alícuotas, fechas) → adaptador `invoices`
+- [x] 3.3 `FECAESolicitar` — conector y emisión real desde `invoices` (A, B, C, notas; IVA, tributos, comprobantes asociados)
+- [x] 3.4 `FECompConsultar` — conector e `invoices.Get`
+- [x] 3.5 Observaciones y errores de ARCA tipados (`*wsfe.Error`, `*invoices.RejectedError`, `Issued.Notes`)
+- [x] 3.6 Validaciones locales antes de enviar (`*invoices.ValidationError`: totales, alícuotas, fechas, receptor, notas)
+- [x] 3.7 Adaptador `invoices`: cálculo exacto con redondeo half-even, clase por emisor y cliente, `Issuer`, `Preview`, `Issue`, `Cancel`, `Get`, `NextNumber` — verificado en homologación (`homologacion/invoices`)
+- [ ] 3.8 Comando `arca invoice …` (issuer, next, preview, issue, get, cancel)
 
 `wsfe` autorizado en WSASS para `genstock2` (2026-10-18). Manual: `docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`. Docs: [docs/wsfe.md](docs/wsfe.md)
 

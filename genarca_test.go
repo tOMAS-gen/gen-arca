@@ -53,7 +53,7 @@ func TestNew(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if g.Customers == nil || g.Auth == nil || g.Env != arca.Testing || g.CUIT != 20436823658 || g.Cert.CommonName != "genstock2" {
+	if g.Customers == nil || g.Invoices == nil || g.Auth == nil || g.Env != arca.Testing || g.CUIT != 20436823658 || g.Cert.CommonName != "genstock2" {
 		t.Errorf("client: %+v", g)
 	}
 	if e := g.Auth.CertExpiry(); e.DaysLeft != 0 || e.NotAfter.IsZero() {

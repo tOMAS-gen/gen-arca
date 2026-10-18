@@ -20,6 +20,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
@@ -114,5 +115,34 @@ func TestIntegrationCustomers(t *testing.T) {
 	var und *customers.UndeterminedError
 	if _, err := g.Customers.ByTaxID(ctx(t), 30558515305); !errors.As(err, &und) || und.Customer.Name == "" {
 		t.Fatalf("esperaba UndeterminedError con datos: %v", err)
+	}
+}
+
+// TestIntegrationInvoices consulta sin emitir: emisor, próximo número y vista previa.
+func TestIntegrationInvoices(t *testing.T) {
+	dir := os.Getenv("ARCA_DIR")
+	if dir == "" {
+		dir = ".arca/testing"
+	}
+	if st, _, err := cert.Dir(dir).Status(time.Now()); err != nil || st != cert.Ready {
+		t.Skipf("sin certificado listo en %s", dir)
+	}
+	g, err := genarca.New(genarca.Config{Credentials: dir, IssuerCategory: customers.Monotax})
+	if err != nil {
+		t.Fatal(err)
+	}
+	iss, err := g.Invoices.Issuer(ctx(t))
+	if err != nil || !iss.CanIssue(invoices.ClassC) || iss.CanIssue(invoices.ClassA) {
+		t.Fatalf("emisor: %+v %v", iss, err)
+	}
+	if n, err := g.Invoices.NextNumber(ctx(t), 1, invoices.ClassC, invoices.Regular); err != nil || n < 1 {
+		t.Fatalf("próximo número: %d %v", n, err)
+	}
+	tot, err := g.Invoices.Preview(ctx(t), invoices.Invoice{
+		PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), PricesIncludeVAT: true,
+		Items: []invoices.Item{{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21}},
+	})
+	if err != nil || tot.Class != invoices.ClassC || tot.Total != 24200 {
+		t.Fatalf("preview: %+v %v", tot, err)
 	}
 }

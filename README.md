@@ -29,7 +29,7 @@ gen-arca resuelve eso en dos capas:
 **Estado:**
 - Conector: certificado, autenticación y padrón (A4, Constancia, A13) funcionando en homologación.
 - Adaptador: `Customers` (identificar al cliente con su condición frente al IVA) **implementado** y verificado contra las 30 CUIT de prueba.
-- Facturación (`Invoices`): a definir; ver [ROADMAP.md](ROADMAP.md).
+- Facturación (`Invoices`): implementado y verificado en homologación (facturas A, B y C, notas de crédito y débito).
 
 ## Módulos
 
@@ -99,24 +99,39 @@ Buscar al cliente no es solo consultar datos: **el `Customer` ya trae preparados
 
 Los códigos son detalle interno: el usuario trabaja con `Tax.Category`, y `Code()`, `DocType()` y `AllowedClass("A")` dan el número o la respuesta que pide ARCA.
 
-### 2. Invoices: facturación *(diseñado, en desarrollo)*
+### 2. Invoices: facturación
 
-Facturas A, B y C, y notas de crédito y de débito. **El emisor manda:** la librería detecta con el certificado qué puede emitir (responsable inscripto → A y B; monotributista → C). El sistema carga ítems como los tiene (cantidad, precio, IVA incluido o no, descuento) y la librería resuelve el resto:
+Facturas A, B y C, y notas de crédito y de débito. **El emisor manda:** la librería sabe qué puede emitir (responsable inscripto → A y B; monotributista → C). El sistema carga ítems como los tiene (cantidad, precio, IVA incluido o no, descuento) y la librería resuelve el resto:
 
 ```go
 iss, _ := g.Invoices.Issuer(ctx)            // qué puede emitir y con qué puntos de venta
 c, _ := g.Customers.Find(ctx, "20-12345678-9")
 
 inv := invoices.Invoice{
-	PointOfSale: 1, Customer: *c, Concept: invoices.Products, PricesIncludeVAT: true,
-	Items: []invoices.Item{{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21}},
+	PointOfSale: 1, Customer: *c, PricesIncludeVAT: true,
+	Items: []invoices.Item{
+		{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21},
+		{Description: "Cable", Quantity: 3, UnitPrice: 1050, VAT: 10.5, Discount: 10},
+	},
+	Discount: 5,
 }
-t, err := g.Invoices.Preview(ctx, inv)      // clase, subtotal, IVA, total; valida sin llamar a ARCA
-res, err := g.Invoices.Issue(ctx, inv)      // emite: res.Ref, res.CAE, res.CAEExpires
-res, err := g.Invoices.Cancel(ctx, res.Ref) // nota de crédito espejo
+t, err := g.Invoices.Preview(ctx, inv)      // clase, subtotal, IVA por alícuota, total, avisos; no llama a ARCA
+res, err := g.Invoices.Issue(ctx, inv)      // emite: res.Ref, res.CAE, res.CAEExpires, res.Notes (leyendas)
+nc, err := g.Invoices.Cancel(ctx, res.Ref)  // nota de crédito espejo
 ```
 
-ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula, redondea como pide ARCA, elige el código de comprobante, numera y emite. Datos, reglas y diseño completo: [docs/invoices.md](docs/invoices.md).
+| Función | Para qué |
+|---|---|
+| `Issuer(ctx)` | Condición del emisor, clases que puede emitir, puntos de venta |
+| `Preview(ctx, inv)` | Calcula y valida sin emitir: lo que ARCA rechazaría sale como `*ValidationError` |
+| `Issue(ctx, inv)` | Numera, emite y devuelve CAE, vencimiento y observaciones. Rechazo → `*RejectedError` |
+| `Cancel(ctx, ref)` | Nota de crédito espejo del comprobante |
+| `Get(ctx, ref)` | Comprobante emitido (también para recuperar un CAE tras un timeout) |
+| `NextNumber(ctx, pos, class, kind)` | Próximo número |
+
+ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula con aritmética exacta, redondea como pide ARCA (half-even), elige el código de comprobante, numera y emite. Monotributista: precios finales, el IVA de los ítems se ignora. Responsable inscripto a consumidor final: `VATContained` para imprimir el IVA contenido. Detalle: [docs/invoices.md](docs/invoices.md).
+
+En homologación hay que fijar la condición del emisor (`genarca.Config{IssuerCategory: customers.Monotax}`): el padrón de prueba no tiene la CUIT real.
 
 ### Conector (por debajo)
 
@@ -132,6 +147,7 @@ go get github.com/tOMAS-gen/gen-arca
 |---|---|---|
 | `genarca` (raíz) | **Puerta única**: `genarca.New` arma todo con las credenciales | [docs/genarca.md](docs/genarca.md) |
 | `customers` | **Clientes**: DNI/CUIT/CUIL → datos + condición frente al IVA | [docs/customers.md](docs/customers.md) |
+| `invoices` | **Facturación**: ítems → factura A/B/C o nota con CAE | [docs/invoices.md](docs/invoices.md) |
 | `arca` | Tipos comunes: ambiente, CUIT, ticket, fechas | [docs/arca.md](docs/arca.md) |
 | `cert` | Certificado: clave, pedido (CSR), importación, **fecha de validez** | [docs/cert.md](docs/cert.md) |
 | `wsaa` | Ticket de acceso con caché y **aviso de vencimiento** | [docs/wsaa.md](docs/wsaa.md) |
@@ -140,7 +156,6 @@ go get github.com/tOMAS-gen/gen-arca
 | `padron/a13` | Padrón Alcance 13 (`ws_sr_padron_a13`): CUIT a partir del DNI | [docs/padron-a13.md](docs/padron-a13.md) |
 | `wsfe` | Factura Electrónica (`wsfe`): CAE, último número, consulta de comprobantes, tablas de códigos | [docs/wsfe.md](docs/wsfe.md) |
 | `cmd/arca` | Comando de terminal | [docs/cli.md](docs/cli.md) |
-| *Invoices* | Facturación: datos, reglas y diseño (adaptador en desarrollo) | [docs/invoices.md](docs/invoices.md) |
 
 ## 1. Certificado
 

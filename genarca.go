@@ -16,6 +16,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
 )
 
@@ -31,12 +32,18 @@ type Config struct {
 	OnCertExpiring func(wsaa.CertExpiry)
 	// HTTPClient opcional para todas las llamadas a ARCA.
 	HTTPClient *http.Client
+	// IssuerCategory fija la condición frente al IVA del emisor para facturar. Si falta,
+	// Invoices la busca en el padrón con la CUIT del certificado. Necesaria en
+	// homologación: el padrón de prueba no tiene la CUIT real.
+	IssuerCategory customers.Category
 }
 
 // Client es la librería lista para usar.
 type Client struct {
 	// Customers identifica clientes (DNI/CUIT/CUIL → datos + situación fiscal).
 	Customers *customers.Service
+	// Invoices emite facturas y notas de crédito y débito.
+	Invoices *invoices.Service
 
 	// Auth es la autenticación contra ARCA, por si se necesita un conector directo.
 	Auth *wsaa.Client
@@ -73,11 +80,15 @@ func New(cfg Config) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("genarca: %w", err)
 	}
+	cust := customers.New(auth, customers.Config{Env: env, CUIT: creds.Info.CUIT, HTTPClient: cfg.HTTPClient})
 	return &Client{
-		Customers: customers.New(auth, customers.Config{Env: env, CUIT: creds.Info.CUIT, HTTPClient: cfg.HTTPClient}),
-		Auth:      auth,
-		Env:       env,
-		CUIT:      creds.Info.CUIT,
-		Cert:      creds.Info,
+		Customers: cust,
+		Invoices: invoices.New(auth, invoices.Config{
+			Env: env, CUIT: creds.Info.CUIT, HTTPClient: cfg.HTTPClient, Customers: cust, IssuerCategory: cfg.IssuerCategory,
+		}),
+		Auth: auth,
+		Env:  env,
+		CUIT: creds.Info.CUIT,
+		Cert: creds.Info,
 	}, nil
 }

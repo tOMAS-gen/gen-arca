@@ -13,6 +13,7 @@ g, err := genarca.New(genarca.Config{Credentials: ".arca/testing"})
 if err != nil { return err }
 
 c, err := g.Customers.Find(ctx, "20-12345678-9")
+res, err := g.Invoices.Issue(ctx, invoices.Invoice{PointOfSale: 1, Customer: *c, Items: ...})
 ```
 
 ---
@@ -25,6 +26,7 @@ c, err := g.Customers.Find(ctx, "20-12345678-9")
 | `Production` | `false` | Opera contra producción. Por defecto, homologación. |
 | `OnCertExpiring` | `nil` | Aviso cuando el certificado está por vencer, 30 días antes. Ver [wsaa.md](wsaa.md#config). |
 | `HTTPClient` | timeout 30 s | Cliente HTTP para todas las llamadas. |
+| `IssuerCategory` | se consulta al padrón | Condición frente al IVA del emisor para facturar (`customers.Monotax`, `customers.RegisteredVAT`…). **Obligatoria en homologación**: el padrón de prueba no tiene la CUIT real. Ver [invoices.md](invoices.md#el-emisor-manda). |
 
 ## `New(cfg Config) (*Client, error)`
 
@@ -37,6 +39,7 @@ Carga el certificado y la clave, verifica que se correspondan y que el certifica
 | Campo | Qué es |
 |---|---|
 | `Customers` | Módulo de clientes: [customers.md](customers.md) |
+| `Invoices` | Módulo de facturación: [invoices.md](invoices.md) |
 | `Auth` | Autenticación WSAA, por si se necesita usar un conector directo (`padron/a4`, …) |
 | `Env` | Ambiente en uso |
 | `CUIT` | CUIT del certificado; con ella se hacen las consultas |

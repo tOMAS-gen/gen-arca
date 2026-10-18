@@ -1,8 +1,245 @@
-# Facturación: qué datos hacen falta
+# Paquete `invoices`
 
-> Investigación previa al diseño del módulo `Invoices`. Fuente: manual oficial de factura electrónica wsfev1 v4.8 (`docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`), que es el web service para facturas A, B y C y notas de crédito/débito, con autorización por CAE.
+```go
+import "github.com/tOMAS-gen/gen-arca/invoices"
+```
 
-## Resumen
+Emite comprobantes electrónicos: **facturas A, B y C** y **notas de crédito y débito**. El sistema carga los ítems como los tiene (cantidad, precio, alícuota, IVA incluido o no, descuentos) y la librería resuelve lo de ARCA: deduce la clase con la condición del emisor y la del cliente, calcula y redondea los totales como pide ARCA, elige los códigos, numera, emite y traduce los rechazos.
+
+Por dentro usa el conector [`wsfe`](wsfe.md). Quien lo usa no ve sus códigos. Verificado en homologación el 2026-10-18 (`homologacion/invoices`): facturas C, B y A con CAE, notas de crédito por `Cancel` y por `Issue`.
+
+Se obtiene desde la puerta única (`g.Invoices`, ver [genarca.md](genarca.md)) o directo con `New`.
+
+```go
+g, _ := genarca.New(genarca.Config{Credentials: ".arca/testing", IssuerCategory: customers.Monotax})
+
+c, _ := g.Customers.Find(ctx, "20-00246012-3")        // o customers.NewFinalConsumer(0, "")
+inv := invoices.Invoice{
+	PointOfSale: 1, Customer: *c, PricesIncludeVAT: true,
+	Items: []invoices.Item{
+		{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21},
+		{Description: "Cable", Quantity: 3, UnitPrice: 1050, VAT: 10.5, Discount: 10},
+	},
+	Discount: 5,
+}
+t, err := g.Invoices.Preview(ctx, inv)   // clase, subtotal, IVA, total, avisos; no emite
+res, err := g.Invoices.Issue(ctx, inv)   // emite: res.Ref, res.CAE, res.CAEExpires, res.Notes
+nc, err := g.Invoices.Cancel(ctx, res.Ref) // nota de crédito espejo
+```
+
+---
+
+## El emisor manda
+
+```go
+iss, err := g.Invoices.Issuer(ctx)
+iss.Category      // condición frente al IVA del emisor
+iss.Classes       // []Class: [ClassA ClassB] responsable inscripto · [ClassC] monotributista o exento
+iss.PointsOfSale  // []PointOfSale{Number, Blocked, Kind CAE|CAEA} según ARCA
+iss.CanIssue(invoices.ClassA)
+```
+
+`Class` es `"A"`, `"B"` o `"C"` (`ClassA`, `ClassB`, `ClassC`).
+
+La condición sale de `Config.IssuerCategory` o, si falta, del padrón con la CUIT del certificado (`Customers.ByTaxID`). **En homologación hay que fijarla** (`IssuerCategory`): el padrón de prueba no tiene la CUIT real. Se recuerda una hora.
+
+| Condición del emisor | Clases |
+|---|---|
+| `RegisteredVAT` | A (a responsables inscriptos y monotributistas) y B (a consumidores finales, exentos, no alcanzados…) |
+| `Monotax`, `SocialMonotax`, `PromotedIndependentWorker`, `Exempt` | C |
+| otra | error: no emite comprobantes con esta librería |
+
+`PointsOfSale` suele venir vacío en homologación: la librería lo avisa en `Totals.Warnings` y emite igual (ARCA acepta el punto de venta 1).
+
+---
+
+## `Invoice`: el comprobante en los términos del sistema
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `PointOfSale` | int | Punto de venta habilitado para web services |
+| `Customer` | `customers.Customer` | El que devuelve `Customers`, o `customers.NewFinalConsumer(dni, nombre)`. Su `Tax.Category` define la clase; `Unknown` es error |
+| `Kind` | `Kind` | `Regular` (factura, default), `CreditNote`, `DebitNote` |
+| `Concept` | `Concept` | `Products` (default), `Services`, `Both` |
+| `PricesIncludeVAT` | bool | Default de la factura: los precios unitarios incluyen el IVA. Cada ítem puede pisarlo |
+| `Items` | `[]Item` | Los renglones. ARCA no los recibe: la librería los totaliza por alícuota |
+| `Discount` | float64 | Descuento global en %, prorrateado en todos los ítems |
+| `Service` | `*ServicePeriod{From, To, DueDate}` | Obligatorio si `Concept` no es `Products`; no se admite con `Products` |
+| `Taxes` | `[]Tax` | Otros tributos: `{Kind, Description, Base, Rate, Amount}`. `Amount` 0 se calcula como `Base × Rate` |
+| `Date` | time.Time | Fecha del comprobante. Cero = hoy (hora argentina). Ventana de ARCA: ±5 días (productos), ±10 (servicios), sin pasar al mes siguiente |
+| `Related` | `*Ref` | Comprobante que ajusta una nota. Obligatorio en notas; no se admite en facturas. Si no trae `Date`, la librería la consulta |
+| `ExpectedTotal` | float64 | Total que calculó el sistema. Si difiere en más de 0,01 del calculado, `Preview` e `Issue` fallan |
+
+### `Item`
+
+| Campo | Regla |
+|---|---|
+| `Description` | Texto libre (no viaja a ARCA) |
+| `Quantity`, `UnitPrice` | Cantidad > 0, precio ≥ 0. Se multiplican con aritmética exacta |
+| `VAT` | Alícuota en %: `0`, `2.5`, `5`, `10.5`, `21`, `27`. Otra es error. **En clase C se ignora** |
+| `Discount` | Descuento del ítem en % (0–100) |
+| `PriceIncludesVAT` | `Inherit` (default: usa el de la factura), `Included`, `Excluded` |
+| `Exempt` / `NotTaxed` | Operación exenta / no gravada: van a importes aparte, sin IVA. No admiten `VAT` |
+
+### `Tax` y `TaxKind`
+
+`TaxKind` son los códigos de tributo de ARCA: `NationalTax` (1), `ProvincialTax` (2), `MunicipalTax` (3), `InternalTax` (4), `GrossIncome` (5), `VATPerception` (6), `GrossIncomePerception` (7), `MunicipalPerception` (8), `OtherPerception` (9), `VATPerceptionNonCategorized` (13), `OtherTax` (99, exige `Description`). `Code()` y `Description()` dan el código y el nombre oficial.
+
+### `Ref`
+
+`{Class, Kind, PointOfSale, Number, Date}` identifica un comprobante emitido. `String()` da `"Factura B 0001-00000012"`. `Date` es opcional al referenciar.
+
+### JSON
+
+Todos los tipos tienen tags JSON. `Kind`, `Concept` y `VATInclusion` se escriben como texto (`"creditNote"`, `"services"`, `"included"`) y aceptan texto o número al leer. Sirve para cargar un `Invoice` desde un archivo (lo usa `arca invoice`).
+
+---
+
+## Métodos
+
+Todos reciben `context.Context`.
+
+### `New(auth arca.TicketProvider, cfg Config) *Service`
+
+| Campo de `Config` | Descripción |
+|---|---|
+| `Env`, `CUIT`, `HTTPClient` | Ambiente, CUIT emisora (la del certificado), cliente HTTP opcional |
+| `Customers` | Para la condición del emisor y la del receptor en `Cancel`. Opcional si se da `IssuerCategory` |
+| `IssuerCategory` | Condición del emisor fija (ver arriba) |
+| `FinalConsumerIDThreshold` | Monto desde el cual hay que identificar al consumidor final. 0 usa `DefaultFinalConsumerIDThreshold` (10.000.000, RG 5700/2025) |
+| `URL` | Para tests |
+
+### `Issuer(ctx) (*Issuer, error)`
+
+El emisor (ver [El emisor manda](#el-emisor-manda)). Errores: condición dudosa o CUIT fuera del padrón (pide fijar `IssuerCategory`), condición que no factura, falla de ARCA al listar puntos de venta.
+
+### `Preview(ctx, inv Invoice) (*Totals, error)`
+
+Calcula y valida sin emitir. Solo llama a ARCA la primera vez (el emisor). Devuelve `*ValidationError` con todos los problemas si ARCA lo rechazaría.
+
+| Campo de `Totals` | Qué es |
+|---|---|
+| `Class`, `Type` | Clase deducida y código de tipo de comprobante de ARCA (1, 6, 11; notas 3/8/13 y 2/7/12) |
+| `Subtotal` | Neto gravado. En C, la suma de los precios finales |
+| `VAT`, `VATByRate` | IVA total y por alícuota (`[]VATLine{Rate, Base, Amount}`). En C son 0 |
+| `NotTaxed`, `Exempt` | Importes no gravados y exentos (0 en C) |
+| `OtherTaxes` | Suma de `Taxes` |
+| `Total` | `NotTaxed + Subtotal + Exempt + OtherTaxes + VAT` (la fórmula de ARCA) |
+| `VATContained` | Solo en B: el IVA contenido en el total, para imprimirlo (transparencia fiscal, RG 5614). Informativo |
+| `Warnings` | Avisos que no bloquean (punto de venta sin confirmar, leyenda a monotributista…) |
+
+### `Issue(ctx, inv Invoice) (*Issued, error)`
+
+Valida y calcula (como `Preview`), completa la fecha del comprobante asociado si falta, pide el próximo número a ARCA, emite y devuelve:
+
+| Campo de `Issued` | Qué es |
+|---|---|
+| `Ref` | Clase, tipo, punto de venta, número y fecha asignados |
+| `CAE`, `CAEExpires` | Código de autorización (14 dígitos) y su vencimiento. **Guardar e imprimir** |
+| `Date` | Fecha del comprobante |
+| `Totals` | Los mismos de `Preview` |
+| `Notes` | Observaciones de ARCA sobre el comprobante aprobado, `{Code, Text}`. Ej. 10217: leyenda del crédito fiscal cuando se le factura A a un monotributista. Imprimir el texto tal como viene |
+| `Customer` | Documento del receptor con que se emitió |
+| `Recovered` | `true` si la respuesta de ARCA se perdió (timeout) y el CAE se recuperó consultando el comprobante |
+
+Errores: `*ValidationError` (no se envió), `*RejectedError` (ARCA lo rechazó), o el error de conexión si no se pudo confirmar ni recuperar: en ese caso **verificar con `Get` antes de reintentar**, para no saltar un número.
+
+### `NextNumber(ctx, pos int, class Class, kind Kind) (int64, error)`
+
+El próximo número para ese punto de venta, clase y tipo: el último autorizado por ARCA más uno. `Issue` lo usa solo; sirve para mostrarlo antes de emitir.
+
+### `Get(ctx, ref Ref) (*Issued, error)`
+
+Consulta un comprobante emitido: CAE, fecha, totales (reconstruidos de los importes de ARCA) y receptor. `ErrNotFound` si no existe. Sirve para recuperar un CAE tras un timeout.
+
+### `Cancel(ctx, ref Ref) (*Issued, error)`
+
+Anula un comprobante emitiendo la **nota de crédito espejo**: mismos importes, IVA por alícuota, tributos, concepto y receptor, asociada al original. Solo facturas y notas de débito (una nota de crédito se ajusta con una de débito vía `Issue`). La condición frente al IVA del receptor sale de lo que guardó ARCA (lo devuelve en la consulta), si no del padrón (receptor con CUIT/CUIL) o consumidor final si estaba sin identificar; si no se puede saber, `*ValidationError`: emitir la nota con `Issue{Kind: CreditNote, Related: &ref, Customer: …}`.
+
+Para una nota **parcial** (devolver un ítem), usar `Issue` con `Kind: CreditNote`, `Related` y los ítems a acreditar.
+
+---
+
+## Cómo calcula
+
+Aritmética exacta (`math/big`); se redondea una sola vez por alícuota, a centavos, con **half-even**, el criterio de ARCA.
+
+1. Por ítem: `Quantity × UnitPrice`, menos el descuento del ítem, menos el descuento global.
+2. Si el precio incluye IVA, el neto es `importe / (1 + alícuota)`; si no, el IVA se suma.
+3. Por alícuota: `Base = round(Σ neto)` y `IVA = round(Σ bruto) − Base`, así el total coincide con lo que suma el sistema. Si eso se aparta de `Base × alícuota` más que la tolerancia de ARCA (0,01), se usa `round(Base × alícuota)`.
+4. Exentos y no gravados van a sus importes. Tributos: `Amount`, o `round(Base × Rate)`.
+5. `Total = NotTaxed + Subtotal + Exempt + OtherTaxes + VAT`.
+
+**Clase C (monotributista o exento):** los precios son finales. El `VAT` de los ítems se ignora, todo va al subtotal y no se envía IVA (ARCA lo rechaza, error 10071). Así el sistema carga los ítems igual para cualquier emisor.
+
+**Clase B:** el IVA viaja a ARCA por alícuota pero no se discrimina en el impreso; `VATContained` lo da para imprimir «IVA contenido».
+
+Para ARCA: una fila por alícuota (`Id` 3 = 0 %, 4 = 10,5 %, 5 = 21 %, 6 = 27 %, 8 = 5 %, 9 = 2,5 %); si el IVA total es 0, solo la alícuota 3; sin `Tributos` si no hay; importes con 2 decimales.
+
+## Cómo decide la clase
+
+La primera clase que el emisor emite y el cliente admite (tabla `FEParamGetCondicionIvaReceptor`, la misma de [customers.md](customers.md#category-condición-frente-al-iva)):
+
+| Emisor | Cliente | Clase |
+|---|---|---|
+| Responsable inscripto | `RegisteredVAT`, `Monotax`, `SocialMonotax`, `PromotedIndependentWorker` | **A** (a monotributistas con leyenda: RG 5003/2021) |
+| Responsable inscripto | `FinalConsumer`, `Exempt`, `NotSubject`, `NonCategorized`, `ForeignCustomer`, … | **B** |
+| Monotributista o exento | cualquiera con condición | **C** |
+| cualquiera | `Unknown` | error: completar la condición |
+
+Códigos: factura A 1 / B 6 / C 11, nota de débito 2 / 7 / 12, nota de crédito 3 / 8 / 13.
+
+## Validaciones (antes de llamar a ARCA)
+
+`Preview` e `Issue` devuelven `*ValidationError` con **todos** los problemas juntos:
+
+- sin ítems; cantidad ≤ 0; precio < 0; descuento fuera de rango; alícuota desconocida; exento o no gravado con IVA; tributo desconocido o «otro» sin descripción;
+- cliente sin condición frente al IVA; clase A con documento que no es CUIT (10013); receptor igual al emisor (10069);
+- consumidor final sin identificar con total ≥ `FinalConsumerIDThreshold` (RG 5700: $10.000.000);
+- servicios sin `Service`, productos con `Service`, período invertido, vencimiento de pago anterior a la fecha;
+- nota sin `Related`, `Related` de otra clase (10040), factura con `Related`;
+- fecha fuera de la ventana (±5 días productos, ±10 servicios) o que pasa al mes siguiente;
+- total ≤ 0; `ExpectedTotal` distinto del calculado (±0,01);
+- punto de venta faltante, bloqueado o no habilitado (si ARCA informó la lista).
+
+Avisos (`Warnings`, no bloquean): puntos de venta no verificables; factura A a monotributista (ARCA agrega la leyenda, observación 10217).
+
+## Errores
+
+| Error | Cuándo | Qué trae |
+|---|---|---|
+| `*ValidationError` | El comprobante no se puede emitir tal como está. No se llamó a ARCA | `Problems []string` |
+| `*RejectedError` | ARCA lo rechazó | `Ref` (con el número que se intentó), `Errors` (del pedido) y `Observations` (del comprobante), `[]wsfe.Message{Code, Msg}`; `Has(code)` |
+| `ErrNotFound` | `Get`/`Cancel` de un comprobante que ARCA no tiene | — |
+| otro | Error de ARCA, WSAA o red (ej. emisión sin confirmar) | el error original |
+
+```go
+res, err := g.Invoices.Issue(ctx, inv)
+var val *invoices.ValidationError
+var rej *invoices.RejectedError
+switch {
+case errors.As(err, &val):
+	// mostrar val.Problems y corregir
+case errors.As(err, &rej):
+	// rej.Has(10016): numeración; rej.Observations: motivos de ARCA
+case err != nil:
+	// conexión: g.Invoices.Get(ctx, ref) antes de reintentar
+}
+```
+
+---
+
+## Verificado en homologación (2026-10-18)
+
+`homologacion/invoices` (`-issuer C` y `-issuer RI`, punto de venta 1): factura C a consumidor final con dos alícuotas y descuentos (CAE), su anulación con `Cancel`, factura C de servicios a un DNI, factura B a consumidor final con IVA contenido, su anulación, factura A a la CUIT de prueba 20002460123 con dos alícuotas y una percepción (CAE con observación 10217) y nota de crédito A parcial con `Issue`. Totales iguales a los esperados a mano. ARCA devuelve `CondicionIVAReceptorId` al consultar, así que `Cancel` siempre lo tiene.
+
+Tablas confirmadas (conector): alícuotas 3/4/5/6/8/9, tributos, condición frente al IVA (coincide con `customers`), `FEParamGetPtosVenta` vacío en homologación aunque se autorice con el punto de venta 1. Detalle en [wsfe.md](wsfe.md).
+
+---
+
+## Referencia: qué datos pide ARCA
+
+> Investigación previa al diseño. Fuente: manual oficial de factura electrónica wsfev1 v4.8 (`docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`).
 
 Para emitir un comprobante ARCA necesita **tres grupos de datos**:
 
@@ -14,213 +251,63 @@ Para emitir un comprobante ARCA necesita **tres grupos de datos**:
 
 Todo lo demás (códigos de comprobante, numeración, totales, cotización, códigos de IVA) **lo calcula la librería**.
 
-## 1. Datos del emisor (configuración)
-
-| Dato | Para qué | Cómo se obtiene |
-|---|---|---|
-| CUIT emisora | `Auth.Cuit` en cada pedido | Del certificado (`g.CUIT`) |
-| **Condición fiscal del emisor** | Define la clase: Responsable Inscripto emite **A o B**; Monotributista emite **C** siempre | La librería la puede deducir con `Customers.ByTaxID(g.CUIT)` |
-| **Punto de venta** | `PtoVta`. Debe estar dado de alta en ARCA como tipo «RECE» (web services) | `FEParamGetPtosVenta` lista los habilitados |
-| Certificado autorizado al servicio `wsfe` | Ticket de WSAA | Portal (WSASS / Administrador de Relaciones) |
-
-## 2. Datos del receptor (ya los da `Customers`)
+### Receptor
 
 | Campo ARCA | De dónde sale | Regla |
 |---|---|---|
 | `DocTipo` | `Customer.TaxID.DocType()` (80 CUIT, 86 CUIL, 87 CDI, 96 DNI, 99 sin identificar) | Factura **A exige CUIT** (error 10013) |
-| `DocNro` | `Customer.TaxID.Number` | No puede ser la CUIT del emisor (10069). Con 99 va 0. |
-| `CondicionIVAReceptorId` | `Customer.Tax.Category.Code()` | **Obligatorio desde el 01/12/2026** (RG 5616, error 10246). Debe ser compatible con la clase (10243): ver tabla en [customers.md](customers.md#category-condición-frente-al-iva) |
-| Clase del comprobante | `Customer.Tax.Category.AllowedClass("A")` | RI/Monotributo → A; Exento/Consumidor Final/No alcanzado → B |
+| `DocNro` | `Customer.TaxID.Number` | No puede ser la CUIT del emisor (10069). Con 99 va 0 |
+| `CondicionIVAReceptorId` | `Customer.Tax.Category.Code()` | **Obligatorio desde el 01/12/2026** (RG 5616, error 10246). Compatible con la clase (10243) |
 
-**Consumidor final sin identificar** (`DocTipo` 99): solo se permite en facturas B por debajo de un monto que fija la RG 4444 (errores 10014/10015). **El manual no dice la cifra**: cambia por resolución y hay que mantenerla actualizada. Por encima, hay que identificar al cliente (DNI o CUIT).
+**Consumidor final sin identificar** (`DocTipo` 99): solo por debajo del monto que fija ARCA (RG 5700/2025: $10.000.000). Por encima hay que identificarlo (DNI o CUIT).
 
-## 3. Datos de la operación (los pone el sistema por cada comprobante)
+### Operación
 
-| Dato | Campo ARCA | Obligatorio | Detalle |
-|---|---|---|---|
-| **Qué comprobante** | `CbteTipo` | S | Factura, nota de crédito o nota de débito. La librería elige el código según la clase (ver tabla abajo). |
-| **Concepto** | `Concepto` | S | 1 Productos, 2 Servicios, 3 Productos y servicios |
-| **Importes por alícuota de IVA** | `Iva[]{Id, BaseImp, Importe}` | S en A y B si hay IVA | Un renglón por alícuota: neto y su IVA. Alícuotas: 3 = 0 %, 4 = 10,5 %, 5 = 21 %, 6 = 27 %, 8 = 5 %, 9 = 2,5 % (confirmar con `FEParamGetTiposIva`). |
-| Neto no gravado | `ImpTotConc` | S (puede ser 0) | Conceptos no alcanzados por IVA |
-| Exento | `ImpOpEx` | S (puede ser 0) | Operaciones exentas |
-| **Otros tributos** | `Tributos[]{Id, Desc, BaseImp, Alic, Importe}` | N | Percepciones, impuestos internos, municipales… Id 99 = otros, con descripción obligatoria |
-| Fecha del comprobante | `CbteFch` | N | Si se omite, ARCA usa la fecha del día. Ventana: ±5 días para productos, ±10 para servicios, sin cambiar de mes hacia adelante; nunca anterior al último comprobante emitido. |
-| **Fechas de servicio** | `FchServDesde`, `FchServHasta`, `FchVtoPago` | S si Concepto 2 o 3 | Van las tres juntas (10049). Vencimiento de pago ≥ fecha del comprobante. |
-| Moneda | `MonId`, `MonCotiz` | S | Pesos: `PES` y cotización 1. Moneda extranjera: cotización del día hábil anterior, con tolerancias (10119/10240). |
-| **Comprobante asociado** | `CbtesAsoc[]{Tipo, PtoVta, Nro}` o `PeriodoAsoc{FchDesde, FchHasta}` | S en notas de crédito y débito (10197) | La nota tiene que apuntar a la factura que ajusta, o a un período. Una factura no lleva período (10198). |
-| Compradores | `Compradores[]` | N | Solo cuando hay más de un comprador (bienes registrables). Mínimo 2, suma 100 %. |
-| Actividades | `Actividades[]` | N | Solo regímenes especiales (cárnicos, harineros, tabaco). |
-| Opcionales | `Opcionales[]` | N | Solo FCE MiPyME (CBU, alias, anulación…). Fuera de FCE no se pueden mandar (10169). |
+| Dato | Campo ARCA | Detalle |
+|---|---|---|
+| Tipo de comprobante | `CbteTipo` | Factura, NC o ND según la clase |
+| Concepto | `Concepto` | 1 Productos, 2 Servicios, 3 ambos |
+| Importes por alícuota | `Iva[]{Id, BaseImp, Importe}` | Un renglón por alícuota, obligatorio en A y B si hay IVA |
+| Neto no gravado, exento | `ImpTotConc`, `ImpOpEx` | Pueden ser 0 |
+| Otros tributos | `Tributos[]{Id, Desc, BaseImp, Alic, Importe}` | Id 99 = otros, con descripción |
+| Fecha | `CbteFch` | Vacía = hoy. ±5 días productos, ±10 servicios, sin cambiar de mes hacia adelante, ≥ último emitido |
+| Fechas de servicio | `FchServDesde`, `FchServHasta`, `FchVtoPago` | Las tres si Concepto 2 o 3 (10049). Vencimiento ≥ fecha |
+| Moneda | `MonId`, `MonCotiz` | `PES` y 1 |
+| Comprobante asociado | `CbtesAsoc[]{Tipo, PtoVta, Nro, Cuit, CbteFch}` | Obligatorio en notas (10197); misma clase (10040) |
 
-### Totales (los calcula la librería)
+### Totales
 
-- **A y B:** `ImpTotal = ImpTotConc + ImpNeto + ImpOpEx + ImpTrib + ImpIVA` (10048). `ImpNeto` = suma de las bases de IVA (10061); `ImpIVA` = suma de los importes de IVA (10023); `ImpTrib` = suma de tributos (10029).
-- **C (monotributo):** `ImpTotConc = ImpOpEx = ImpIVA = 0`; `ImpNeto` es el subtotal; `ImpTotal = ImpNeto + ImpTrib`; **no se envía el array de IVA** (10071).
-- Importes con 2 decimales. Redondeo **half-even**. Tolerancia de ARCA: 0,01 % relativo o 0,01 absoluto por alícuota.
-- Si `ImpIVA` = 0 en A/B, solo se admite la alícuota 3 (0 %).
+- A y B: `ImpTotal = ImpTotConc + ImpNeto + ImpOpEx + ImpTrib + ImpIVA` (10048); `ImpIVA` = Σ importes de IVA (10023, tolerancia 0,01 % o 0,01 por alícuota); `ImpTrib` = Σ tributos (10029).
+- C: `ImpTotConc = ImpOpEx = ImpIVA = 0`, `ImpTotal = ImpNeto + ImpTrib`, sin array de IVA (10071).
+- Importes con 2 decimales, redondeo half-even.
 
-### Numeración (la resuelve la librería)
+### Numeración
 
-- `CbteDesde` debe ser el último autorizado + 1 para ese punto de venta y tipo (10016). Se consulta con `FECompUltimoAutorizado`.
-- En A, C y notas, `CbteDesde = CbteHasta`: un comprobante por pedido (10012).
-- Ante un timeout, consultar `FECompConsultar` antes de reintentar, para no saltar números.
+- `CbteDesde` = último autorizado + 1 (10016), vía `FECompUltimoAutorizado`. `CbteDesde = CbteHasta` (10012).
+- Ante un timeout, consultar `FECompConsultar` antes de reintentar.
 
-## 4. Códigos de comprobante (`CbteTipo`)
+### Qué devuelve ARCA
+
+| Campo | Significado |
+|---|---|
+| `Resultado` | **A** aprobado, **R** rechazado, **P** parcial |
+| `CAE`, `CAEFchVto` | Código de autorización y vencimiento |
+| `Observaciones[]{Code, Msg}` | Avisos (ej. 10217, leyenda al facturar A a un monotributista) o motivos del rechazo |
+| `Errors[]{Code, Msg}` | Errores del pedido: no se emite |
+
+### Códigos de comprobante
 
 | | A | B | C |
 |---|---|---|---|
 | Factura | 1 | 6 | 11 |
 | Nota de débito | 2 | 7 | 12 |
 | Nota de crédito | 3 | 8 | 13 |
-| Recibo | 4 | 9 | 15 |
-| FCE MiPyME factura / ND / NC | 201 / 202 / 203 | 206 / 207 / 208 | 211 / 212 / 213 |
 
-Las notas solo pueden asociar comprobantes de su misma clase (10040): una NC A (3) asocia una factura A (1), etc.
-
-## 5. Qué devuelve ARCA
-
-| Campo | Significado |
-|---|---|
-| `Resultado` | **A** aprobado, **R** rechazado, **P** parcial |
-| **`CAE`** | Código de autorización (14 dígitos). Es lo que hay que guardar e imprimir. |
-| `CAEFchVto` | Vencimiento del CAE |
-| `CbteDesde`/`CbteHasta`, `CbteFch` | Número y fecha asignados |
-| `Observaciones[]{Code, Msg}` | Avisos que no rechazan (ej. 10217: leyenda a imprimir cuando se le factura A a un monotributista) |
-| `Errors[]{Code, Msg}` | Si hay errores, no se emite CAE |
-
-## 6. Métodos del servicio
-
-| Método | Para qué |
-|---|---|
-| `FECAESolicitar` | Emitir y obtener CAE |
-| `FECompUltimoAutorizado` | Próximo número |
-| `FECompConsultar` | Consultar un comprobante emitido (también para recuperar un CAE tras un timeout) |
-| `FEParamGetPtosVenta` | Puntos de venta habilitados |
-| `FEParamGetTiposCbte`, `TiposConcepto`, `TiposDoc`, `TiposIva`, `TiposMonedas`, `TiposTributos`, `TiposOpcional`, `CondicionIvaReceptor`, `Actividades` | Tablas de códigos vigentes |
-| `FEParamGetCotizacion` | Cotización de una moneda |
-| `FEDummy` | Estado del servicio |
-
-Servicio en WSAA: `wsfe`. Homologación: `https://wswhomo.afip.gov.ar/wsfev1/service.asmx`. Producción: `https://servicios1.afip.gov.ar/wsfev1/service.asmx`. Namespace `http://ar.gov.afip.dif.FEV1/`.
-
-## 7. Lo que la librería tiene que resolver sola
-
-Para cumplir el objetivo (el sistema dice *qué*, la librería resuelve el *cómo*), `Invoices` debería:
-
-1. **Deducir la clase** (A, B o C) con la condición del emisor y la del receptor, y validar la compatibilidad antes de llamar a ARCA.
-2. **Elegir el código** de comprobante según clase y tipo (factura / NC / ND).
-3. **Completar el receptor** desde el `Customer`: `DocTipo`, `DocNro`, `CondicionIVAReceptorId`.
-4. **Calcular los totales** a partir de los renglones por alícuota, con el redondeo que pide ARCA, y armar el pedido distinto para C (sin IVA).
-5. **Numerar** consultando el último autorizado, y recuperar el CAE con `FECompConsultar` si hubo timeout.
-6. **Validar antes de enviar** lo que ARCA rechazaría: consumidor final sin identificar sobre el monto, fechas de servicio faltantes, nota sin comprobante asociado, fecha fuera de ventana.
-7. **Devolver** el CAE, su vencimiento, el número asignado y las observaciones (incluida la leyenda del 10217 para imprimir).
-
-## Diseño del uso (acordado el 2026-10-18)
-
-Principio: **el sistema carga ítems como los tiene; la librería resuelve todo lo de ARCA.**
-
-### El emisor manda
-
-La librería arma el emisor sola, con la CUIT del certificado (usa `Customers` sobre la propia CUIT y consulta los puntos de venta a ARCA):
-
-```go
-iss, err := g.Invoices.Issuer(ctx)
-iss.Category       // RegisteredVAT → emite A y B · Monotax → emite C
-iss.Classes        // [A B] o [C]
-iss.PointsOfSale   // puntos de venta habilitados para web services
-```
-
-Lo que el emisor no puede emitir falla **antes** de llamar a ARCA.
-
-### La factura se arma con ítems
-
-```go
-inv := invoices.Invoice{
-	PointOfSale:      1,
-	Customer:         c,                  // el Customer de Customers
-	Concept:          invoices.Products,  // Products | Services | Both
-	PricesIncludeVAT: true,               // default de la factura; cada ítem puede pisarlo
-	Items: []invoices.Item{
-		{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21},
-		{Description: "Cable", Quantity: 3, UnitPrice: 1050, VAT: 10.5, Discount: 10},
-		{Description: "Flete", Quantity: 1, UnitPrice: 500, VAT: 21, PriceIncludesVAT: invoices.No},
-	},
-	Discount: 5,                          // descuento global en %, prorrateado por alícuota
-	Service:  &invoices.ServicePeriod{From: d1, To: d2, DueDate: d3}, // obligatorio si Concept ≠ Products
-	Taxes:    []invoices.Tax{{Kind: invoices.GrossIncomePerception, Base: 1000, Rate: 3}}, // otros tributos, opcional
-	Date:     time.Time{},                // opcional: hoy
-}
-```
-
-| Campo del ítem | Regla |
-|---|---|
-| `Quantity`, `UnitPrice` | ARCA no recibe ítems ni cantidades: la librería multiplica y manda totales por alícuota. |
-| `VAT` | Porcentaje: 0, 2.5, 5, 10.5, 21, 27. Se traduce al código de alícuota de ARCA. |
-| `PriceIncludesVAT` | Por ítem; si no se indica, vale el de la factura. Con IVA incluido se desglosa neto e IVA; sin incluir, se suma el IVA. |
-| `Discount` | Porcentaje sobre el ítem. |
-| `Exempt` / `NotTaxed` | Marcan el ítem como exento o no gravado (van a `ImpOpEx` / `ImpTotConc`). |
-
-**Emisor monotributista (clase C):** los precios son finales. El `VAT` de los ítems se ignora y no se discrimina (ARCA rechaza el array de IVA en C, error 10071). Así el sistema carga los ítems igual para cualquier emisor.
-
-**Emisor responsable inscripto, factura B a consumidor final:** la librería calcula además el **IVA contenido** para que el sistema lo imprima (régimen de transparencia fiscal, Ley 27.743 / RG 5614). Es informativo: no viaja a ARCA.
-
-### Comprobar antes de emitir
-
-```go
-t, err := g.Invoices.Preview(ctx, inv)   // calcula y valida; no llama a ARCA
-t.Class            // A | B | C, deducida del emisor y del cliente
-t.Type             // Invoice | CreditNote | DebitNote → código de comprobante
-t.Subtotal         // neto gravado
-t.VAT              // IVA total, y t.VATByRate por alícuota
-t.NotTaxed, t.Exempt, t.OtherTaxes
-t.Total
-t.VATContained     // solo B a consumidor final, para imprimir
-t.Warnings         // avisos (ej. "consumidor final sin identificar supera el monto de RG 4444")
-
-inv.ExpectedTotal = 28215.00             // opcional: si difiere de t.Total, Issue devuelve error
-res, err := g.Invoices.Issue(ctx, inv)
-res.Ref            // {Class, PointOfSale, Number}: identifica el comprobante
-res.CAE, res.CAEExpires
-res.Totals         // los mismos de Preview
-res.Notes          // leyendas que ARCA pide imprimir (ej. observación 10217 a monotributista)
-```
-
-`Preview` sirve para mostrar el comprobante en pantalla y para validar lo que ARCA rechazaría (consumidor final sin identificar sobre el monto, fechas de servicio faltantes, nota sin comprobante asociado, fecha fuera de ventana, clase no permitida para el cliente). `ExpectedTotal` deja que el sistema compruebe su propio total contra el calculado.
-
-### Notas de crédito y débito
-
-```go
-nc := invoices.Invoice{Kind: invoices.CreditNote, Related: &res.Ref, Customer: c, Items: ...}
-res2, err := g.Invoices.Issue(ctx, nc)
-
-// Anular una factura entera: la librería consulta el original en ARCA y emite la NC espejo.
-res3, err := g.Invoices.Cancel(ctx, res.Ref)
-```
-
-### Consultas
-
-```go
-g.Invoices.Get(ctx, ref)        // comprobante emitido (CAE, totales, fecha), también para recuperar un CAE tras un timeout
-g.Invoices.NextNumber(ctx, pos, class, kind)
-```
-
-### Lo que queda escondido
-
-Códigos de comprobante y de alícuota, `DocTipo`, `CondicionIVAReceptorId`, `ImpTotConc/ImpNeto/ImpOpEx/ImpTrib/ImpIVA`, el pedido distinto para C, `MonId/MonCotiz`, la numeración y el redondeo half-even. El conector (`wsfe`) los expone para quien necesite el servicio crudo.
-
-## Confirmado en homologación (2026-10-18, conector `wsfe`)
-
-- **Alícuotas de IVA:** 3 = 0 %, 4 = 10,5 %, 5 = 21 %, 6 = 27 %, 8 = 5 %, 9 = 2,5 %.
-- **Tributos:** 1 nacionales, 2 provinciales, 3 municipales, 4 internos, 5 IIBB, 6 percepción de IVA, 7 percepción de IIBB, 8 percepciones municipales, 9 otras percepciones, 13 percepción de IVA a no categorizado, 99 otro.
-- **Condición frente al IVA:** el método se llama `FEParamGetCondicionIvaReceptor` y su tabla coincide con la de [customers.md](customers.md#category-condición-frente-al-iva). En el listado de todas las clases ARCA trunca `Cmp_Clase` a 5 caracteres (Consumidor Final sale «C/49»); consultando por clase B aparece.
-- **Puntos de venta:** `FEParamGetPtosVenta` devuelve vacío en homologación (602 «Sin resultados»), pero `FECompUltimoAutorizado` acepta el punto de venta 1 sin error. Queda por ver si `FECAESolicitar` también lo acepta.
-- **Monto para identificar al consumidor final:** hoy lo fija la **RG 5700/2025: $10.000.000**, sin distinción por medio de pago (reemplaza el régimen de la RG 4444/1415). Fuentes: [Blog del Contador](https://blogdelcontador.com.ar/arca-actualiza-montos-para-identificar-consumidores-finales), [CPCE Córdoba](https://web.cpcecba.org.ar/?p=56255), [texto de la RG 5700](https://www.consejosalta.org.ar/wp-content/uploads/ARCA-5700.pdf).
-- `wsfe` está autorizado para el certificado de homologación `genstock2`.
-
-Detalle del conector: [wsfe.md](wsfe.md).
+Fuera de esta librería: recibos (4/9/15), FCE MiPyME (201–213), bienes usados (49), CAEA, moneda extranjera.
 
 ## Normativa
 
 - **RG 5003/2021** (Ley 27.618): los responsables inscriptos emiten **factura A** a los monotributistas, con leyenda sobre el crédito fiscal; cuándo se discrimina el IVA; leyendas de condición del receptor; una factura A con inconsistencias del receptor se autoriza igual con observaciones. Texto íntegro y análisis: [docs-afip-original/normativa/RG-5003-2021.md](../docs-afip-original/normativa/RG-5003-2021.md).
 - **RG 5616/2024**: condición frente al IVA del receptor obligatoria (`CondicionIVAReceptorId`, error 10246 desde el 01/12/2026).
 - **RG 5614/2024** (Ley 27.743): «IVA contenido» en comprobantes B a consumidor final.
-- **RG 5700/2025**: $10.000.000 para identificar al consumidor final.
+- **RG 5700/2025**: $10.000.000 para identificar al consumidor final. Fuentes: [Blog del Contador](https://blogdelcontador.com.ar/arca-actualiza-montos-para-identificar-consumidores-finales), [CPCE Córdoba](https://web.cpcecba.org.ar/?p=56255), [texto de la RG 5700](https://www.consejosalta.org.ar/wp-content/uploads/ARCA-5700.pdf).
