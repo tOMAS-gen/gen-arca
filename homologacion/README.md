@@ -1,0 +1,45 @@
+# homologacion — banco de verificación
+
+Sirve para **verificar que la librería funciona contra homologación de ARCA antes de pasar a producción**. Son programas Go que llaman a las funciones públicas de la librería con datos de prueba oficiales y guardan cada resultado en `history/` (ignorado por git): la entrada, la salida o el error, y el XML crudo.
+
+Es un módulo Go aparte (`go.mod` con `replace` a `../`), así que no forma parte de la librería ni del `go test ./...` de la raíz. Usa las mismas credenciales que el comando `arca` (`../.arca/<ambiente>`) y comparte su caché de tickets WSAA.
+
+```sh
+cd homologacion
+go run ./all                     # todo: dummy, cert, a4, constancia (muestra de CUITs de prueba)
+go run ./dummy                   # estado de los servicios (sin certificado)
+go run ./cert                    # certificado local + ticket WSAA por servicio
+go run ./a4 20002307554          # padrón A4 para esas CUITs
+go run ./constancia -set todas   # constancia: 30 CUITs de prueba + GetPersonaList
+
+go run ./hist                                  # qué hay guardado
+go run ./hist a4.GetPersona/20002307554        # última respuesta + cambios vs la anterior
+go run ./hist -raw a4.GetPersona/20002307554   # XML SOAP enviado y recibido
+go test ./...                                  # tests del propio banco
+```
+
+Cada llamada muestra un estado y una comparación con la corrida anterior:
+- `✓` ok · `✗` error · `-` omitido (sin certificado);
+- `[nuevo]` · `[sin cambios]` · `[CAMBIÓ]`. La comparación no tiene en cuenta `metadata`.
+
+Si hubo errores, el programa termina con código 1.
+
+`-set` elige los datos de prueba oficiales de homologación:
+- `muestra`: 2 de cada tipo (default);
+- `fisicas`, `cuiles`, `juridicas`: los 10 de cada tipo;
+- `todas`: los 30.
+
+`-prod` corre contra producción. En ese caso hay que pasar las CUITs por argumento.
+
+## Historial
+
+```
+history/<testing|production>/<función>/<clave>/<fecha>.json
+```
+
+Cada archivo guarda: entrada, salida o error, duración y el tráfico SOAP. `token` y `sign` quedan ocultos. Los errores también se guardan, así queda registro de caídas y rechazos.
+
+## Agregar un escenario
+
+1. Escribir una función en `internal/scenario` que llame a `k.Run(nombre, clave, entrada, fn)`. `fn` recibe un `*http.Client`; hay que pasarlo en `Config.HTTPClient` para que se grabe el XML.
+2. Crear un `main.go` en una carpeta nueva con `devkit.Main(scenario.MiEscenario)`, y agregar el escenario a `all/`.

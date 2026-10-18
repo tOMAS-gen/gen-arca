@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <ns2:getPersonaResponse xmlns:ns2="http://a4.soap.ws.server.puc.sr/">
+      <personaReturn>
+        <metadata>
+          <fechaHora>2026-10-17T11:12:37.087-03:00</fechaHora>
+          <servidor>setiwebhomoext.afip.gob.ar</servidor>
+        </metadata>
+        <persona>
+          <actividad>
+            <descripcionActividad>SERVICIOS DE CONSULTORES EN INFORMÁTICA</descripcionActividad>
+            <idActividad>620200</idActividad>
+            <nomenclador>883</nomenclador>
+            <orden>1</orden>
+            <periodo>201311</periodo>
+          </actividad>
+          <apellido>PEREZ</apellido>
+          <categoria>
+            <descripcionCategoria>CATEGORIA I</descripcionCategoria>
+            <estado>ACTIVO</estado>
+            <idCategoria>1</idCategoria>
+            <idImpuesto>308</idImpuesto>
+            <periodo>201901</periodo>
+          </categoria>
+          <dependencia>
+            <descripcionDependencia>AGENCIA NRO 10</descripcionDependencia>
+            <idDependencia>10</idDependencia>
+          </dependencia>
+          <domicilio>
+            <codPostal>1425</codPostal>
+            <descripcionProvincia>CIUDAD AUTONOMA BUENOS AIRES</descripcionProvincia>
+            <direccion>CALLE FALSA 123</direccion>
+            <idProvincia>0</idProvincia>
+            <orden>1</orden>
+            <tipoDomicilio>FISCAL</tipoDomicilio>
+          </domicilio>
+          <domicilio>
+            <codPostal>8371</codPostal>
+            <datoAdicional>PISO 2</datoAdicional>
+            <descripcionProvincia>NEUQUEN</descripcionProvincia>
+            <direccion>AV SIEMPRE VIVA 742</direccion>
+            <idProvincia>20</idProvincia>
+            <localidad>JUNIN DE LOS ANDES</localidad>
+            <orden>1</orden>
+            <tipoDatoAdicional>PISO</tipoDatoAdicional>
+            <tipoDomicilio>LEGAL/REAL</tipoDomicilio>
+          </domicilio>
+          <email>
+            <direccion>contacto@example.com</direccion>
+            <estado>CONFIRMADO</estado>
+            <tipoEmail>PERSONAL</tipoEmail>
+          </email>
+          <estadoClave>ACTIVO</estadoClave>
+          <fechaInscripcion>2010-10-30T12:00:00-03:00</fechaInscripcion>
+          <fechaNacimiento>1980-01-01T12:00:00-03:00</fechaNacimiento>
+          <idPersona>20002307554</idPersona>
+          <impuesto>
+            <descripcionImpuesto>GANANCIAS PERSONAS FISICAS</descripcionImpuesto>
+            <diaPeriodo>30</diaPeriodo>
+            <estado>ACTIVO</estado>
+            <ffInscripcion>2002-04-05T12:00:00-03:00</ffInscripcion>
+            <idImpuesto>11</idImpuesto>
+            <periodo>200611</periodo>
+          </impuesto>
+          <impuesto>
+            <descripcionImpuesto>IVA</descripcionImpuesto>
+            <diaPeriodo>1</diaPeriodo>
+            <estado>ACTIVO</estado>
+            <ffInscripcion>2005-03-15T12:00:00-03:00</ffInscripcion>
+            <idImpuesto>30</idImpuesto>
+            <periodo>200503</periodo>
+          </impuesto>
+          <mesCierre>12</mesCierre>
+          <nombre>JUAN</nombre>
+          <numeroDocumento>23075</numeroDocumento>
+          <regimen>
+            <descripcionRegimen>RETENCION GANANCIAS</descripcionRegimen>
+            <estado>ACTIVO</estado>
+            <idImpuesto>217</idImpuesto>
+            <idRegimen>116</idRegimen>
+            <periodo>200708</periodo>
+            <tipoRegimen>RETENCION</tipoRegimen>
+          </regimen>
+          <relacion>
+            <ffRelacion>2015-01-01T00:00:00-03:00</ffRelacion>
+            <idPersona>20002307554</idPersona>
+            <idPersonaAsociada>30500010912</idPersonaAsociada>
+            <subtipoRelacion>SOCIO</subtipoRelacion>
+            <tipoRelacion>INTEGRANTE</tipoRelacion>
+          </relacion>
+          <sexo>MASCULINO</sexo>
+          <telefono>
+            <numero>1145678901</numero>
+            <tipoLinea>FIJO</tipoLinea>
+            <tipoTelefono>PARTICULAR</tipoTelefono>
+          </telefono>
+          <tipoClave>CUIT</tipoClave>
+          <tipoDocumento>DNI</tipoDocumento>
+          <tipoPersona>FISICA</tipoPersona>
+        </persona>
+      </personaReturn>
+    </ns2:getPersonaResponse>
+  </soap:Body>
+</soap:Envelope>

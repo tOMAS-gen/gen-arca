@@ -1,0 +1,11 @@
+// Corre todos los escenarios en orden.
+//
+//	go run ./all [-prod] [-set muestra|fisicas|cuiles|juridicas|todas] [CUIT ...]
+package main
+
+import (
+	"gen-arca-homologacion/internal/devkit"
+	"gen-arca-homologacion/internal/scenario"
+)
+
+func main() { devkit.Main(scenario.Dummy, scenario.Cert, scenario.A4, scenario.Constancia) }

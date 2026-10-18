@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <ns2:getPersona_v2Response xmlns:ns2="http://a5.soap.ws.server.puc.sr/">
+      <personaReturn>
+        <datosGenerales>
+          <apellido>PEREZ</apellido>
+          <caracterizacion>
+            <descripcionCaracterizacion>GANANCIAS SIMPLIFICADA LEY 27.779</descripcionCaracterizacion>
+            <fechaSolicitud>20260211</fechaSolicitud>
+            <idCaracterizacion>639</idCaracterizacion>
+            <periodo>202601</periodo>
+          </caracterizacion>
+          <dependencia>
+            <codPostal>1425</codPostal>
+            <descripcionDependencia>AGENCIA NRO 10</descripcionDependencia>
+            <descripcionProvincia>CIUDAD AUTONOMA BUENOS AIRES</descripcionProvincia>
+            <direccion>AV SIEMPRE VIVA 1000</direccion>
+            <idDependencia>10</idDependencia>
+            <idProvincia>0</idProvincia>
+          </dependencia>
+          <domicilioFiscal>
+            <codPostal>1425</codPostal>
+            <descripcionProvincia>CIUDAD AUTONOMA BUENOS AIRES</descripcionProvincia>
+            <direccion>CALLE FALSA 123</direccion>
+            <idProvincia>0</idProvincia>
+            <tipoDomicilio>FISCAL</tipoDomicilio>
+          </domicilioFiscal>
+          <esSucesion>NO</esSucesion>
+          <estadoClave>ACTIVO</estadoClave>
+          <idPersona>20002307554</idPersona>
+          <mesCierre>12</mesCierre>
+          <nombre>JUAN</nombre>
+          <tipoClave>CUIT</tipoClave>
+          <tipoPersona>FISICA</tipoPersona>
+        </datosGenerales>
+        <datosMonotributo>
+          <actividadMonotributista>
+            <descripcionActividad>SERVICIOS DE CONSULTORES EN INFORMÁTICA</descripcionActividad>
+            <idActividad>620200</idActividad>
+            <nomenclador>883</nomenclador>
+            <orden>1</orden>
+            <periodo>201907</periodo>
+          </actividadMonotributista>
+          <categoriaMonotributo>
+            <descripcionCategoria>D LOCACIONES DE SERVICIO</descripcionCategoria>
+            <idCategoria>13</idCategoria>
+            <idImpuesto>20</idImpuesto>
+            <periodo>202602</periodo>
+          </categoriaMonotributo>
+          <impuesto>
+            <descripcionImpuesto>MONOTRIBUTO</descripcionImpuesto>
+            <estadoImpuesto>AC</estadoImpuesto>
+            <idImpuesto>20</idImpuesto>
+            <motivo>DJ REVALIDACION</motivo>
+            <periodo>201907</periodo>
+          </impuesto>
+        </datosMonotributo>
+        <errorRegimenGeneral>
+          <error>El contribuyente no esta inscripto en Impuesto a las Ganancias</error>
+          <mensaje>No cumple con las condiciones para enviar datos del regimen general</mensaje>
+        </errorRegimenGeneral>
+        <metadata>
+          <fechaHora>2026-10-17T11:12:37.087-03:00</fechaHora>
+          <servidor>setiwebhomoext.afip.gob.ar</servidor>
+        </metadata>
+      </personaReturn>
+    </ns2:getPersona_v2Response>
+  </soap:Body>
+</soap:Envelope>

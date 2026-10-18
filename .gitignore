@@ -3,3 +3,8 @@ __pycache__/
 docs-afip-original/assets/
 docs-afip-original/_verify/html/
 docs-afip-original/pdf-md/*/images/
+.arca/
+homologacion/history/
+*.key
+*.pem
+.DS_Store

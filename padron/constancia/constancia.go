@@ -1,0 +1,145 @@
+// Package constancia implementa la Consulta a Padrón Constancia de Inscripción
+// (ws_sr_constancia_inscripcion, ex ws_sr_padron_a5): datos generales,
+// régimen general, monotributo, caracterizaciones y errores de la constancia.
+package constancia
+
+import (
+	"context"
+	"encoding/xml"
+	"fmt"
+	"net/http"
+	"time"
+
+	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/internal/soap"
+)
+
+// Service es el ID del servicio a pedir en WSAA.
+const Service = "ws_sr_constancia_inscripcion"
+
+// URLs del servicio por ambiente.
+const (
+	URLTesting    = "https://awshomo.afip.gov.ar/sr-padron/webservices/personaServiceA5"
+	URLProduction = "https://aws.afip.gov.ar/sr-padron/webservices/personaServiceA5"
+)
+
+// MaxPersonaList es el máximo de CUITs por llamada a GetPersonaList.
+const MaxPersonaList = 250
+
+const namespace = "http://a5.soap.ws.server.puc.sr/"
+
+// Config configura el cliente.
+type Config struct {
+	Env              arca.Environment
+	CUITRepresentada int64
+	URL              string
+	HTTPClient       *http.Client
+}
+
+// Client consulta la constancia de inscripción.
+type Client struct {
+	auth arca.TicketProvider
+	cuit int64
+	url  string
+	hc   *http.Client
+}
+
+// New crea un cliente; auth suele ser un *wsaa.Client.
+func New(auth arca.TicketProvider, cfg Config) *Client {
+	c := &Client{auth: auth, cuit: cfg.CUITRepresentada, url: cfg.URL, hc: cfg.HTTPClient}
+	if c.url == "" {
+		c.url = URLTesting
+		if cfg.Env == arca.Production {
+			c.url = URLProduction
+		}
+	}
+	if c.hc == nil {
+		c.hc = &http.Client{Timeout: 30 * time.Second}
+	}
+	return c
+}
+
+// DummyResult es el estado de los servidores del servicio ("OK" si funcionan).
+type DummyResult struct {
+	AppServer  string `xml:"appserver" json:"appServer"`
+	AuthServer string `xml:"authserver" json:"authServer"`
+	DBServer   string `xml:"dbserver" json:"dbServer"`
+}
+
+// Dummy verifica el estado del servicio. No requiere autenticación.
+func (c *Client) Dummy(ctx context.Context) (*DummyResult, error) {
+	req := struct {
+		XMLName xml.Name `xml:"a5:dummy"`
+		NS      string   `xml:"xmlns:a5,attr"`
+	}{NS: namespace}
+	var resp struct {
+		Return DummyResult `xml:"return"`
+	}
+	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+		return nil, fmt.Errorf("constancia: dummy: %w", err)
+	}
+	return &resp.Return, nil
+}
+
+// GetPersona (getPersona_v2) devuelve la constancia de una CUIT. Los errores de
+// negocio (ej. no cumple condiciones de monotributo) vienen en ErrorConstancia,
+// ErrorMonotributo y ErrorRegimenGeneral, junto con los datos que sí se pudieron obtener.
+func (c *Client) GetPersona(ctx context.Context, idPersona int64) (*PersonaReturn, error) {
+	if !arca.ValidCUIT(idPersona) {
+		return nil, fmt.Errorf("constancia: CUIT inválida %d", idPersona)
+	}
+	t, err := c.auth.Ticket(ctx, Service)
+	if err != nil {
+		return nil, err
+	}
+	req := getPersonaV2{NS: namespace, Token: t.Token, Sign: t.Sign, CUITRepresentada: c.cuit, IDPersona: idPersona}
+	var resp struct {
+		Return PersonaReturn `xml:"personaReturn"`
+	}
+	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+		return nil, fmt.Errorf("constancia: getPersona_v2 %d: %w", idPersona, err)
+	}
+	return &resp.Return, nil
+}
+
+// GetPersonaList (getPersonaList_v2) devuelve las constancias de hasta 250 CUITs.
+func (c *Client) GetPersonaList(ctx context.Context, ids []int64) (*PersonaListReturn, error) {
+	if len(ids) == 0 || len(ids) > MaxPersonaList {
+		return nil, fmt.Errorf("constancia: se esperan entre 1 y %d CUITs, hay %d", MaxPersonaList, len(ids))
+	}
+	for _, id := range ids {
+		if !arca.ValidCUIT(id) {
+			return nil, fmt.Errorf("constancia: CUIT inválida %d", id)
+		}
+	}
+	t, err := c.auth.Ticket(ctx, Service)
+	if err != nil {
+		return nil, err
+	}
+	req := getPersonaListV2{NS: namespace, Token: t.Token, Sign: t.Sign, CUITRepresentada: c.cuit, IDPersona: ids}
+	var resp struct {
+		Return PersonaListReturn `xml:"personaListReturn"`
+	}
+	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+		return nil, fmt.Errorf("constancia: getPersonaList_v2: %w", err)
+	}
+	return &resp.Return, nil
+}
+
+type getPersonaV2 struct {
+	XMLName          xml.Name `xml:"a5:getPersona_v2"`
+	NS               string   `xml:"xmlns:a5,attr"`
+	Token            string   `xml:"token"`
+	Sign             string   `xml:"sign"`
+	CUITRepresentada int64    `xml:"cuitRepresentada"`
+	IDPersona        int64    `xml:"idPersona"`
+}
+
+type getPersonaListV2 struct {
+	XMLName          xml.Name `xml:"a5:getPersonaList_v2"`
+	NS               string   `xml:"xmlns:a5,attr"`
+	Token            string   `xml:"token"`
+	Sign             string   `xml:"sign"`
+	CUITRepresentada int64    `xml:"cuitRepresentada"`
+	IDPersona        []int64  `xml:"idPersona"`
+}

@@ -1,0 +1,108 @@
+// Package a4 implementa la Consulta a Padrón Alcance 4 (ws_sr_padron_a4):
+// datos completos de un contribuyente (domicilios, impuestos, categorías,
+// regímenes, relaciones, teléfonos, emails, datos personales).
+package a4
+
+import (
+	"context"
+	"encoding/xml"
+	"fmt"
+	"net/http"
+	"time"
+
+	arca "github.com/tOMAS-gen/gen-arca"
+	"github.com/tOMAS-gen/gen-arca/internal/soap"
+)
+
+// Service es el ID del servicio a pedir en WSAA.
+const Service = "ws_sr_padron_a4"
+
+// URLs del servicio por ambiente.
+const (
+	URLTesting    = "https://awshomo.afip.gov.ar/sr-padron/webservices/personaServiceA4"
+	URLProduction = "https://aws.afip.gov.ar/sr-padron/webservices/personaServiceA4"
+)
+
+const namespace = "http://a4.soap.ws.server.puc.sr/"
+
+// Config configura el cliente.
+type Config struct {
+	Env arca.Environment
+	// CUITRepresentada es la CUIT del certificado (o la representada) que hace la consulta.
+	CUITRepresentada int64
+	URL              string
+	HTTPClient       *http.Client
+}
+
+// Client consulta el padrón A4.
+type Client struct {
+	auth arca.TicketProvider
+	cuit int64
+	url  string
+	hc   *http.Client
+}
+
+// New crea un cliente; auth suele ser un *wsaa.Client.
+func New(auth arca.TicketProvider, cfg Config) *Client {
+	c := &Client{auth: auth, cuit: cfg.CUITRepresentada, url: cfg.URL, hc: cfg.HTTPClient}
+	if c.url == "" {
+		c.url = URLTesting
+		if cfg.Env == arca.Production {
+			c.url = URLProduction
+		}
+	}
+	if c.hc == nil {
+		c.hc = &http.Client{Timeout: 30 * time.Second}
+	}
+	return c
+}
+
+// DummyResult es el estado de los servidores del servicio ("OK" si funcionan).
+type DummyResult struct {
+	AppServer  string `xml:"appserver" json:"appServer"`
+	AuthServer string `xml:"authserver" json:"authServer"`
+	DBServer   string `xml:"dbserver" json:"dbServer"`
+}
+
+// Dummy verifica el estado del servicio. No requiere autenticación.
+func (c *Client) Dummy(ctx context.Context) (*DummyResult, error) {
+	req := struct {
+		XMLName xml.Name `xml:"a4:dummy"`
+		NS      string   `xml:"xmlns:a4,attr"`
+	}{NS: namespace}
+	var resp struct {
+		Return DummyResult `xml:"return"`
+	}
+	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+		return nil, fmt.Errorf("a4: dummy: %w", err)
+	}
+	return &resp.Return, nil
+}
+
+// GetPersona devuelve los datos del contribuyente con CUIT/CUIL idPersona.
+func (c *Client) GetPersona(ctx context.Context, idPersona int64) (*PersonaReturn, error) {
+	if !arca.ValidCUIT(idPersona) {
+		return nil, fmt.Errorf("a4: CUIT inválida %d", idPersona)
+	}
+	t, err := c.auth.Ticket(ctx, Service)
+	if err != nil {
+		return nil, err
+	}
+	req := getPersona{NS: namespace, Token: t.Token, Sign: t.Sign, CUITRepresentada: c.cuit, IDPersona: idPersona}
+	var resp struct {
+		Return PersonaReturn `xml:"personaReturn"`
+	}
+	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+		return nil, fmt.Errorf("a4: getPersona %d: %w", idPersona, err)
+	}
+	return &resp.Return, nil
+}
+
+type getPersona struct {
+	XMLName          xml.Name `xml:"a4:getPersona"`
+	NS               string   `xml:"xmlns:a4,attr"`
+	Token            string   `xml:"token"`
+	Sign             string   `xml:"sign"`
+	CUITRepresentada int64    `xml:"cuitRepresentada"`
+	IDPersona        int64    `xml:"idPersona"`
+}
