@@ -217,3 +217,10 @@ Códigos de comprobante y de alícuota, `DocTipo`, `CondicionIVAReceptorId`, `Im
 - `wsfe` está autorizado para el certificado de homologación `genstock2`.
 
 Detalle del conector: [wsfe.md](wsfe.md).
+
+## Normativa
+
+- **RG 5003/2021** (Ley 27.618): los responsables inscriptos emiten **factura A** a los monotributistas, con leyenda sobre el crédito fiscal; cuándo se discrimina el IVA; leyendas de condición del receptor; una factura A con inconsistencias del receptor se autoriza igual con observaciones. Texto íntegro y análisis: [docs-afip-original/normativa/RG-5003-2021.md](../docs-afip-original/normativa/RG-5003-2021.md).
+- **RG 5616/2024**: condición frente al IVA del receptor obligatoria (`CondicionIVAReceptorId`, error 10246 desde el 01/12/2026).
+- **RG 5614/2024** (Ley 27.743): «IVA contenido» en comprobantes B a consumidor final.
+- **RG 5700/2025**: $10.000.000 para identificar al consumidor final.
