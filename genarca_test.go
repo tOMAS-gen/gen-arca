@@ -81,3 +81,39 @@ func TestNewSinCredenciales(t *testing.T) {
 		t.Error("esperaba error con carpeta vacía")
 	}
 }
+
+func TestNewEnMemoria(t *testing.T) {
+	d := credentials(t, "Computadores Test")
+	creds, err := d.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// DER, como lo baja el portal de producción: también se acepta.
+	b, _ := pem.Decode(creds.CertPEM)
+	g, err := genarca.New(genarca.Config{Certificate: b.Bytes, PrivateKey: creds.KeyPEM})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.CUIT != 20436823658 || g.Cert.CommonName != "genstock2" || g.Env != arca.Testing {
+		t.Errorf("client: %+v", g)
+	}
+	if _, err := genarca.New(genarca.Config{Certificate: creds.CertPEM, PrivateKey: creds.KeyPEM, Production: true}); err == nil || !strings.Contains(err.Error(), "es de testing") {
+		t.Errorf("esperaba error de ambiente: %v", err)
+	}
+}
+
+func TestNewEnMemoriaInvalido(t *testing.T) {
+	d := credentials(t, "Computadores Test")
+	creds, _ := d.Load()
+	other, _ := credentials(t, "Computadores Test").Load()
+	for name, cfg := range map[string]genarca.Config{
+		"falta clave":   {Certificate: creds.CertPEM},
+		"falta cert":    {PrivateKey: creds.KeyPEM},
+		"otra clave":    {Certificate: creds.CertPEM, PrivateKey: other.KeyPEM},
+		"las dos cosas": {Credentials: string(d), Certificate: creds.CertPEM, PrivateKey: creds.KeyPEM},
+	} {
+		if _, err := genarca.New(cfg); err == nil {
+			t.Errorf("%s: esperaba error", name)
+		}
+	}
+}

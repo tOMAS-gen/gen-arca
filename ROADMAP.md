@@ -10,6 +10,7 @@
 - [x] Módulo 2 `Invoices`: datos y reglas que pide ARCA investigados → [docs/invoices.md](docs/invoices.md)
 - [x] Módulo 2 `Invoices`: diseño de la API acordado → [docs/invoices.md](docs/invoices.md#diseño-del-uso-acordado-el-2026-10-18)
 - [x] Módulo 2 `Invoices`: conector `wsfe` + adaptador `invoices` + comando `arca invoice`. **Implementado y verificado en homologación** (A, B, C, notas, `Cancel`).
+- [x] Módulo `certificates`: CUIT + alias → clave privada + pedido (CSR) para el portal, sin disco; `Complete`, `Renew` y `genarca.Config{Certificate, PrivateKey}`. **Implementado y verificado en homologación** (`homologacion/certificates`). El portal sigue manual.
 - [ ] Servicio HTTP para otros lenguajes: ¿sí o no?, ¿cuándo?
 - [ ] Producción: sin fecha. Todo se desarrolla y valida primero en homologación.
 

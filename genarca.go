@@ -25,6 +25,12 @@ type Config struct {
 	// Credentials es la carpeta con el certificado del ambiente (ver cert.Dir),
 	// ej. ".arca/testing" o ".arca/production".
 	Credentials string
+	// Certificate (PEM o DER) y PrivateKey (PEM) reemplazan a Credentials cuando el sistema guarda
+	// las credenciales por su cuenta (ver el paquete certificates).
+	Certificate, PrivateKey []byte
+	// TicketStore guarda los tickets de WSAA cuando se usan Certificate y PrivateKey;
+	// por defecto en memoria. Con Credentials se usan los de la carpeta.
+	TicketStore wsaa.Store
 	// Production opera contra el ambiente productivo; por defecto homologación.
 	Production bool
 	// OnCertExpiring recibe el aviso cuando el certificado está por vencer
@@ -58,24 +64,20 @@ type Client struct {
 // New carga las credenciales y arma los módulos. Falla si falta el certificado,
 // si no corresponde a la clave, o si es del otro ambiente.
 func New(cfg Config) (*Client, error) {
-	if cfg.Credentials == "" {
-		return nil, fmt.Errorf("genarca: falta Credentials (carpeta del certificado)")
-	}
 	env := arca.Testing
 	if cfg.Production {
 		env = arca.Production
 	}
-	d := cert.Dir(cfg.Credentials)
-	creds, err := d.Load()
+	creds, store, err := credentials(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("genarca: %w", err)
 	}
 	if certEnv, ok := creds.Info.Environment(); ok && certEnv != env {
-		return nil, fmt.Errorf("genarca: el certificado de %s es de %s y se pidió %s", cfg.Credentials, certEnv, env)
+		return nil, fmt.Errorf("genarca: el certificado de %s es de %s y se pidió %s", source(cfg), certEnv, env)
 	}
 	auth, err := wsaa.New(wsaa.Config{
 		Env: env, CertPEM: creds.CertPEM, KeyPEM: creds.KeyPEM,
-		Store: d.TicketStore(), HTTPClient: cfg.HTTPClient, OnCertExpiring: cfg.OnCertExpiring,
+		Store: store, HTTPClient: cfg.HTTPClient, OnCertExpiring: cfg.OnCertExpiring,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("genarca: %w", err)
@@ -91,4 +93,35 @@ func New(cfg Config) (*Client, error) {
 		CUIT: creds.Info.CUIT,
 		Cert: creds.Info,
 	}, nil
+}
+
+// credentials carga el certificado y la clave de la carpeta o de los PEM de cfg.
+func credentials(cfg Config) (*cert.Credentials, wsaa.Store, error) {
+	inMemory := len(cfg.Certificate) > 0 || len(cfg.PrivateKey) > 0
+	switch {
+	case cfg.Credentials != "" && inMemory:
+		return nil, nil, fmt.Errorf("usar Credentials o Certificate/PrivateKey, no las dos")
+	case cfg.Credentials != "":
+		d := cert.Dir(cfg.Credentials)
+		creds, err := d.Load()
+		return creds, d.TicketStore(), err
+	case len(cfg.Certificate) == 0 || len(cfg.PrivateKey) == 0:
+		return nil, nil, fmt.Errorf("falta Credentials (carpeta del certificado) o Certificate y PrivateKey")
+	}
+	info, err := cert.Verify(cfg.Certificate, cfg.PrivateKey)
+	if err != nil {
+		return nil, nil, err
+	}
+	certPEM, err := cert.ToPEM(cfg.Certificate)
+	if err != nil {
+		return nil, nil, err
+	}
+	return &cert.Credentials{CertPEM: certPEM, KeyPEM: cfg.PrivateKey, Info: info}, cfg.TicketStore, nil
+}
+
+func source(cfg Config) string {
+	if cfg.Credentials != "" {
+		return cfg.Credentials
+	}
+	return "Certificate"
 }

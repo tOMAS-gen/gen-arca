@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	devkit.Main(scenario.Dummy, scenario.Cert, scenario.A4, scenario.Constancia, scenario.A13, scenario.Customers, scenario.Wsfe, scenario.Invoices)
+	devkit.Main(scenario.Dummy, scenario.Cert, scenario.Certificates, scenario.A4, scenario.Constancia, scenario.A13, scenario.Customers, scenario.Wsfe, scenario.Invoices)
 }

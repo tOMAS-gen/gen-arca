@@ -149,6 +149,7 @@ go get github.com/tOMAS-gen/gen-arca
 | `customers` | **Clientes**: DNI/CUIT/CUIL → datos + condición frente al IVA | [docs/customers.md](docs/customers.md) |
 | `invoices` | **Facturación**: ítems → factura A/B/C o nota con CAE | [docs/invoices.md](docs/invoices.md) |
 | `arca` | Tipos comunes: ambiente, CUIT, ticket, fechas | [docs/arca.md](docs/arca.md) |
+| `certificates` | **Certificado sin carpeta**: CUIT + alias → clave privada + pedido para el portal; valida el certificado emitido | [docs/certificates.md](docs/certificates.md) |
 | `cert` | Certificado: clave, pedido (CSR), importación, **fecha de validez** | [docs/cert.md](docs/cert.md) |
 | `wsaa` | Ticket de acceso con caché y **aviso de vencimiento** | [docs/wsaa.md](docs/wsaa.md) |
 | `padron/a4` | Padrón Alcance 4 (`ws_sr_padron_a4`): datos completos | [docs/padron-a4.md](docs/padron-a4.md) |
@@ -172,6 +173,16 @@ arca cert status                                        # vencimiento
 
 Con un certificado que ya existe (sacado con openssl): `arca cert import -key clave.key cert.crt`.
 Producción: lo mismo con `arca -prod ...`. Todo queda en `.arca/testing` y `.arca/production`, ignorados por git.
+
+Si el sistema guarda las credenciales por su cuenta (base de datos, gestor de secretos), el paquete `certificates` hace lo mismo sin tocar el disco:
+
+```go
+req, _ := certificates.Request(20436823658, "genstock2") // req.PrivateKey (secreta) + req.CSR (va al portal)
+c, _ := certificates.Complete(req.PrivateKey, certPEM, arca.Testing)
+g, _ := genarca.New(genarca.Config{Certificate: c.Certificate, PrivateKey: req.PrivateKey})
+```
+
+Detalle: [docs/certificates.md](docs/certificates.md).
 
 ## 2. Uso en código
 

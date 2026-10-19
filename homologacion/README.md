@@ -6,9 +6,10 @@ Es un módulo Go aparte (`go.mod` con `replace` a `../`), así que no forma part
 
 ```sh
 cd homologacion
-go run ./all                     # todo: dummy, cert, a4, constancia, a13, customers, wsfe (muestra de CUITs)
+go run ./all                     # todo: dummy, cert, certificates, a4, constancia, a13, customers, wsfe (muestra de CUITs)
 go run ./dummy                   # estado de los servicios (sin certificado)
 go run ./cert                    # certificado local + ticket WSAA por servicio
+go run ./certificates            # módulo certificates: pedido, renovación, validación y genarca.New en memoria (no usa el portal)
 go run ./a4 20002460123          # padrón A4 para esas CUITs
 go run ./constancia -set todas   # constancia: 30 CUITs de prueba + GetPersonaList
 go run ./customers -set todas    # módulo Customers: condición frente al IVA de cada CUIT (y por DNI)
