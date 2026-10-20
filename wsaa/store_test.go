@@ -31,7 +31,7 @@ func TestFileStoreLeeLegado(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "ta-wsfe.json"), b, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	s := wsaa.FileStore{Dir: dir}
+	s := wsaa.FileStore{Dir: dir, ReadLegacy: true}
 	k := wsaa.Key{CUIT: 20000000516, Env: arca.Testing, Service: "wsfe"}
 	got, err := s.Load(context.Background(), k)
 	if err != nil || got == nil || got.Token != "legado" || got.CUIT != k.CUIT || got.Env != k.Env {
@@ -87,5 +87,21 @@ func TestFileStoreLockViejo(t *testing.T) {
 	unlock()
 	if _, err := os.Stat(lock); !os.IsNotExist(err) {
 		t.Errorf("unlock debería borrar el archivo: %v", err)
+	}
+}
+
+func TestFileStoreLegadoSoloConReadLegacy(t *testing.T) {
+	// El archivo viejo no dice de qué certificado es: en una carpeta compartida por varias
+	// CUIT no se puede leer (daría el ticket de otro). Solo cert.Dir (un certificado por
+	// carpeta) activa ReadLegacy.
+	dir := t.TempDir()
+	b, _ := json.Marshal(arca.Ticket{Service: "wsfe", Token: "de-otro", ExpirationTime: time.Now().Add(time.Hour)})
+	os.WriteFile(filepath.Join(dir, "ta-wsfe.json"), b, 0o600)
+	k := wsaa.Key{CUIT: 27000000016, Env: arca.Testing, Service: "wsfe"}
+	if got, err := (wsaa.FileStore{Dir: dir}).Load(context.Background(), k); got != nil || err != nil {
+		t.Fatalf("sin ReadLegacy no debe leer el archivo viejo: %+v %v", got, err)
+	}
+	if got, _ := (wsaa.FileStore{Dir: dir, ReadLegacy: true}).Load(context.Background(), k); got == nil || got.Token != "de-otro" {
+		t.Fatalf("con ReadLegacy: %+v", got)
 	}
 }

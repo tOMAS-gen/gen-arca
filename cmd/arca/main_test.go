@@ -197,3 +197,20 @@ func TestPrintJSONPropagaError(t *testing.T) {
 type failWriter struct{}
 
 func (failWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+
+func TestInvoiceRetry(t *testing.T) {
+	// El original entró tarde: retry con el mismo número no emite otra vez.
+	u := invoices.UnconfirmedError{Ref: invoices.Ref{Class: invoices.ClassC, PointOfSale: 1, Number: 8}, Customer: customers.TaxID{Type: customers.None}, Total: 121, Checked: true}
+	b, _ := json.Marshal(u)
+	a, out, fw := testApp(t, arca.Testing, "")
+	err := a.run([]string{"invoice", "-issuer", "C", "retry", writeFile(t, "u.json", string(b)), writeFile(t, "f.json", facturaC)})
+	if fw.issued != 1 {
+		t.Fatalf("retry debe enviar una vez con el mismo número: %d envíos, %v", fw.issued, err)
+	}
+	if !strings.Contains(out.String(), `"number": 8`) && err == nil {
+		t.Errorf("salida: %s", out.String())
+	}
+	if _, err := readUnconfirmed(writeFile(t, "x.json", `{"ref":{"class":"C","pointOfSale":1}}`)); err == nil {
+		t.Error("JSON sin número debía fallar")
+	}
+}

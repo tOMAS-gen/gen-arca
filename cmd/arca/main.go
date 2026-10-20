@@ -57,6 +57,7 @@ comandos:
   invoice [-issuer C|RI] get -pos N -class A|B|C [-kind invoice|credit|debit] NUMERO
   invoice [-issuer C|RI] [-yes] cancel -pos N -class A|B|C [-kind invoice|debit] NUMERO
   invoice [-issuer C|RI] resolve ARCHIVO.json     averigua qué pasó con una emisión sin confirmar (el JSON que imprimió issue)
+  invoice [-issuer C|RI] [-yes] retry ARCHIVO.json COMPROBANTE.json   reemite una emisión sin confirmar con el MISMO número (no duplica)
                                                   -issuer: condición del emisor (obligatoria en homologación)
   padron [-servicio a4|constancia] [-rep CUIT] CUIT[,CUIT...]
   dummy [-servicio a4|constancia|wsfe]            estado del servicio (sin certificado)

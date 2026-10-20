@@ -126,11 +126,12 @@ nc, err := g.Invoices.Cancel(ctx, res.Ref)  // nota de crédito espejo
 | `Preview(ctx, inv)` | Calcula y valida sin emitir: lo que ARCA rechazaría sale como `*ValidationError` |
 | `Issue(ctx, inv)` | Numera, emite y devuelve CAE, vencimiento y observaciones. Rechazo → `*RejectedError`; respuesta perdida → recupera el CAE o `*UnconfirmedError` |
 | `Resolve(ctx, unc)` | Averigua qué pasó con una emisión sin confirmar (también desde otro proceso) |
+| `Retry(ctx, unc, inv)` | Reemite una emisión sin confirmar con el mismo número: no duplica |
 | `Cancel(ctx, ref)` | Nota de crédito espejo del comprobante |
 | `Get(ctx, ref)` | Comprobante emitido |
 | `NextNumber(ctx, pos, class, kind)` | Próximo número |
 
-ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula con aritmética exacta, redondea como pide ARCA (half-even), elige el código de comprobante, numera y emite. Monotributista: precios finales, el IVA de los ítems se ignora. Responsable inscripto a consumidor final: `VATContained` para imprimir el IVA contenido. Emitir no es idempotente, así que la librería no reintenta a ciegas: serializa la numeración, reenvía una vez ante 10016 o 502, recupera el CAE consultando el comprobante si se perdió la respuesta, y si no puede saber qué pasó devuelve `*UnconfirmedError` para resolverlo con `Resolve`. Detalle: [docs/invoices.md](docs/invoices.md#reintentos-y-recuperación).
+ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula con aritmética exacta, redondea como pide ARCA (half-even), elige el código de comprobante, numera y emite. Monotributista: precios finales, el IVA de los ítems se ignora. Responsable inscripto a consumidor final: `VATContained` para imprimir el IVA contenido. Emitir no es idempotente, así que la librería no reintenta a ciegas: serializa la numeración, reenvía una vez ante 10016 o 502, recupera el CAE consultando el comprobante si se perdió la respuesta, y si no puede saber qué pasó devuelve `*UnconfirmedError`: se averigua con `Resolve` y se reemite **solo con `Retry`** (mismo número). Volver a llamar a `Issue` en ese caso puede duplicar. Detalle: [docs/invoices.md](docs/invoices.md#reintentos-y-recuperación).
 
 En homologación hay que fijar la condición del emisor (`genarca.Config{IssuerCategory: customers.Monotax}`): el padrón de prueba no tiene la CUIT real.
 
@@ -208,7 +209,8 @@ res, err := g.Invoices.Issue(ctx, invoices.Invoice{
 })
 var unc *invoices.UnconfirmedError
 if errors.As(err, &unc) {
-	// se envió y no llegó la respuesta: guardar unc y más tarde g.Invoices.Resolve(ctx, unc)
+	// se envió y no llegó la respuesta: guardar unc; Resolve para saber qué pasó,
+	// Retry(ctx, unc, inv) para reemitir con el mismo número. No volver a llamar a Issue.
 }
 fmt.Println(res.Ref, res.CAE, res.Totals.Total) // Factura C 0001-00000003 86421005416589 24200
 ```

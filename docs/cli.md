@@ -70,7 +70,8 @@ Facturación con el módulo `Invoices` ([invoices.md](invoices.md)). `-issuer` f
 | `[-yes] issue ARCHIVO.json` | **Emite** y devuelve el CAE, vencimiento, número y observaciones. En producción muestra clase y total y pide escribir `si`; `-yes` lo saltea (scripts) |
 | `get -pos N -class A\|B\|C [-kind …] NUMERO` | Comprobante emitido (CAE, totales, receptor) |
 | `[-yes] cancel -pos N -class A\|B\|C [-kind invoice\|debit] NUMERO` | Nota de crédito espejo del comprobante. En producción pide confirmación salvo `-yes` |
-| `resolve ARCHIVO.json` | Averigua qué pasó con una emisión que `issue` no pudo confirmar: el archivo es el JSON que imprimió (`ref`, `customer`, `total`, `concept`). Devuelve el comprobante si ARCA lo autorizó, el rechazo si lo rechazó, o «no encontrado» si se puede volver a emitir |
+| `[-yes] retry ARCHIVO.json COMPROBANTE.json` | Reemite una emisión sin confirmar con el **mismo número**: si el original entró tarde lo devuelve, si no emite. Es la única forma segura de reemitir |
+| `resolve ARCHIVO.json` | Averigua qué pasó con una emisión que `issue` no pudo confirmar: el archivo es el JSON que imprimió (`ref`, `customer`, `total`, `concept`). Devuelve el comprobante si ARCA lo autorizó, el rechazo si lo rechazó, o «no encontrado» (para reemitir, usar `retry`) |
 
 El archivo es un `invoices.Invoice` en JSON (`-` lee la entrada estándar). El cliente es un `customers.Customer`: se puede pegar lo que imprime `arca customer`, o armar un consumidor final:
 
@@ -99,12 +100,13 @@ arca invoice -issuer C get -pos 1 -class C 1
 arca invoice -issuer C cancel -pos 1 -class C 1    # → nota de crédito C
 ```
 
-Si el comprobante no pasa las validaciones, imprime los motivos y sale con código 1 sin llamar a ARCA. Si ARCA lo rechaza, imprime el JSON con los errores y observaciones y sale con código 1. Si se envió y no llegó la respuesta (ver [invoices.md](invoices.md#reintentos-y-recuperación)), imprime el JSON de la emisión sin confirmar y sale con código 1: guardarlo y correr `arca invoice resolve ARCHIVO.json`.
+Si el comprobante no pasa las validaciones, imprime los motivos y sale con código 1 sin llamar a ARCA. Si ARCA lo rechaza, imprime el JSON con los errores y observaciones y sale con código 1. Si se envió y no llegó la respuesta (ver [invoices.md](invoices.md#reintentos-y-recuperación)), imprime el JSON de la emisión sin confirmar y sale con código 1: guardarlo, averiguar con `arca invoice resolve ARCHIVO.json` y reemitir solo con `arca invoice retry ARCHIVO.json COMPROBANTE.json`. Volver a usar `issue` puede duplicar.
 
 ```sh
 arca -prod invoice issue factura.json          # muestra «Vas a emitir Factura B por un total de …» y pide «si»
 arca -prod invoice -yes issue factura.json     # sin preguntar (scripts)
-arca -prod invoice resolve sin-confirmar.json  # tras un timeout
+arca -prod invoice resolve sin-confirmar.json               # tras un timeout: qué pasó
+arca -prod invoice retry sin-confirmar.json factura.json    # reemitir sin duplicar
 ```
 
 ## `arca padron [-servicio a4|constancia] [-rep CUIT] CUIT[,CUIT...]`

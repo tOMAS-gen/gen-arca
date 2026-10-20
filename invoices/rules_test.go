@@ -255,3 +255,21 @@ func TestValidatePuntoDeVenta(t *testing.T) {
 		t.Errorf("sin pos: %v", p)
 	}
 }
+
+func TestDayMedianocheEnSuZona(t *testing.T) {
+	// Una fecha sin hora (medianoche en su zona: time.Parse(time.DateOnly), JSON
+	// "2026-10-01T00:00:00Z") es ese día calendario, no el anterior en Argentina.
+	for _, tc := range []struct {
+		in   time.Time
+		want string
+	}{
+		{time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC), "2026-10-01"},
+		{time.Date(2026, 10, 31, 0, 0, 0, 0, time.UTC), "2026-10-31"},
+		{time.Date(2026, 10, 19, 1, 0, 0, 0, time.UTC), "2026-10-18"}, // con hora: el día argentino
+		{time.Date(2026, 10, 1, 0, 0, 0, 0, arca.ART), "2026-10-01"},
+	} {
+		if got := day(tc.in).Format(time.DateOnly); got != tc.want || day(tc.in).Location() != arca.ART {
+			t.Errorf("day(%s) = %s, quiero %s", tc.in, got, tc.want)
+		}
+	}
+}

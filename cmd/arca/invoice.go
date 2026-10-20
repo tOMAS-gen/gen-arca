@@ -94,6 +94,22 @@ func (a *app) invoice(args []string) error {
 			return err
 		}
 		return a.printIssued(svc.Resolve(ctx, u))
+	case "retry":
+		if len(rest) != 2 {
+			return errors.New("invoice retry: indicar el JSON de la emisión sin confirmar y el del comprobante")
+		}
+		u, err := readUnconfirmed(rest[0])
+		if err != nil {
+			return err
+		}
+		inv, err := readInvoice(rest[1])
+		if err != nil {
+			return err
+		}
+		if err := a.confirm(*yes, "reemitir "+u.Ref.String()+" con el mismo número"); err != nil {
+			return err
+		}
+		return a.printIssued(svc.Retry(ctx, u, *inv))
 	case "preview", "issue":
 		if len(rest) != 1 {
 			return fmt.Errorf("invoice %s: indicar el archivo JSON con el comprobante", sub)
@@ -173,7 +189,14 @@ func (a *app) invoiceError(err error) error {
 		if err := a.printJSON(unc); err != nil {
 			return fmt.Errorf("escribiendo la salida: %w", err)
 		}
-		return fmt.Errorf("no se pudo confirmar la emisión de %s (causa: %v). Guardar el JSON anterior y averiguar qué pasó con: %s invoice resolve ARCHIVO.json", unc.Ref, unc.Err, a.cmdPrefix())
+		return fmt.Errorf("no se pudo confirmar la emisión de %s (causa: %v). Guardar el JSON anterior; averiguar qué pasó con %s invoice resolve ARCHIVO.json y, para reemitir sin duplicar, %s invoice retry ARCHIVO.json COMPROBANTE.json (mismo número). No volver a usar issue", unc.Ref, unc.Err, a.cmdPrefix(), a.cmdPrefix())
+	}
+	var nt *invoices.NumberTakenError
+	if errors.As(err, &nt) {
+		if err := a.printJSON(nt.Found); err != nil {
+			return fmt.Errorf("escribiendo la salida: %w", err)
+		}
+		return err
 	}
 	return err
 }

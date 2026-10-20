@@ -33,7 +33,9 @@ func (d Dir) CSRPath() string  { return d.path("csr.pem") }
 func (d Dir) CertPath() string { return d.path("cert.pem") }
 
 // TicketStore devuelve el Store de tickets WSAA de este ambiente.
-func (d Dir) TicketStore() wsaa.FileStore { return wsaa.FileStore{Dir: d.path("ta")} }
+func (d Dir) TicketStore() wsaa.FileStore {
+	return wsaa.FileStore{Dir: d.path("ta"), ReadLegacy: true} // un certificado por carpeta
+}
 
 // Init prepara un pedido de certificado: genera key.pem si no existe (nunca la pisa)
 // y escribe csr.pem. Devuelve el CSR para pegar en el portal y si la clave es nueva.

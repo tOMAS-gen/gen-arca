@@ -30,6 +30,9 @@ func TestEnumsJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"kind":"recibo"}`), &out); err == nil || !strings.Contains(err.Error(), "recibo") {
 		t.Errorf("valor desconocido: %v", err)
 	}
+	if err := json.Unmarshal([]byte(`{"concept":7}`), &out); err == nil {
+		t.Error("número fuera de rango debía fallar")
+	}
 	if Kind(9).String() != "Kind(9)" || Concept(9).String() != "Concept(9)" || VATInclusion(9).String() != "VATInclusion(9)" || DebitNote.Label() != "Nota de Débito" {
 		t.Error("String/Label")
 	}
@@ -55,7 +58,7 @@ func TestErrores(t *testing.T) {
 	if !errors.Is(unc, cause) || !strings.Contains(unc.Error(), "Factura C 0001-00000008") || !strings.Contains(unc.Error(), "red") {
 		t.Errorf("UnconfirmedError: %q", unc.Error())
 	}
-	if (&UnconfirmedError{Ref: Ref{Class: ClassC, PointOfSale: 1, Number: 8}}).Error() == unc.Error() {
+	if (&UnconfirmedError{Ref: Ref{Class: ClassC, PointOfSale: 1, Number: 8}, Err: cause}).Error() == unc.Error() {
 		t.Error("el mensaje debe distinguir si se verificó o no")
 	}
 	if (Ref{Class: ClassA, Kind: DebitNote, PointOfSale: 3, Number: 7}).String() != "Nota de Débito A 0003-00000007" {

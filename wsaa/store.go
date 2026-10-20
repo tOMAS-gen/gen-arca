@@ -70,9 +70,14 @@ func (s *MemoryStore) Save(_ context.Context, k Key, t *arca.Ticket) error {
 // permisos 0600): el token es una credencial. Implementa Locker con un archivo .lock, así
 // varios procesos (el comando arca y un servidor) pueden compartir la carpeta.
 //
-// Lee también el formato anterior (ta-<servicio>.json) si no existe el nuevo, para que
-// una actualización no pida un ticket que WSAA rechazaría con alreadyAuthenticated.
-type FileStore struct{ Dir string }
+// Con ReadLegacy lee también el formato anterior (ta-<servicio>.json) si no existe el
+// nuevo, para que una actualización no pida un ticket que WSAA rechazaría con
+// alreadyAuthenticated. Ese archivo no dice de qué certificado es: activarlo solo si la
+// carpeta es de un único certificado (lo hace cert.Dir.TicketStore).
+type FileStore struct {
+	Dir        string
+	ReadLegacy bool
+}
 
 // staleLock es cuánto puede durar un lock antes de considerarlo de un proceso muerto
 // (un LoginCms tarda segundos).
@@ -88,7 +93,7 @@ func (s FileStore) legacyPath(k Key) string {
 
 func (s FileStore) Load(_ context.Context, k Key) (*arca.Ticket, error) {
 	t, err := s.read(s.path(k))
-	if err != nil || t != nil {
+	if err != nil || t != nil || !s.ReadLegacy {
 		return t, err
 	}
 	if t, err = s.read(s.legacyPath(k)); err != nil || t == nil {

@@ -253,7 +253,36 @@ func (s *Service) Issue(ctx context.Context, inv Invoice) (*Issued, error) {
 		}
 		p.det.CbtesAsoc[0].CbteFch = wsfe.Date(rel.Date)
 	}
-	return s.send(ctx, p, inv.Customer.TaxID)
+	return s.send(ctx, p, inv.Customer.TaxID, 0)
+}
+
+// Retry vuelve a emitir una emisión sin confirmar con el MISMO número: si el pedido
+// original entró en ARCA (aunque sea tarde), ARCA rechaza el reenvío y se devuelve el
+// original (Recovered); si no entró, se emite con ese número. Así reemitir no duplica.
+// inv tiene que ser el mismo comprobante (mismo punto de venta y tipo). Devuelve
+// *NumberTakenError si el número lo ocupa otro comprobante.
+func (s *Service) Retry(ctx context.Context, u *UnconfirmedError, inv Invoice) (*Issued, error) {
+	if err := u.validate(); err != nil {
+		return nil, err
+	}
+	if inv.Date.IsZero() && !u.Ref.Date.IsZero() {
+		inv.Date = u.Ref.Date
+	}
+	p, err := s.prepare(ctx, &inv)
+	if err != nil {
+		return nil, err
+	}
+	if p.pos != u.Ref.PointOfSale || p.code != typeCode(u.Ref.Class, u.Ref.Kind) {
+		return nil, &ValidationError{Problems: []string{fmt.Sprintf("el comprobante no corresponde a %s (punto de venta o tipo distintos)", u.Ref)}}
+	}
+	if r := inv.Related; r != nil && r.Date.IsZero() {
+		rel, err := s.Get(ctx, *r)
+		if err != nil {
+			return nil, fmt.Errorf("invoices: comprobante asociado %s: %w", r, err)
+		}
+		p.det.CbtesAsoc[0].CbteFch = wsfe.Date(rel.Date)
+	}
+	return s.send(ctx, p, inv.Customer.TaxID, u.Ref.Number)
 }
 
 // seqLock es el lock de numeración de un punto de venta y tipo: dos emisiones del mismo
@@ -270,25 +299,82 @@ func (s *Service) seqLock(pos, code int) *sync.Mutex {
 	return l
 }
 
-// send numera, emite y traduce la respuesta. Qué hace con cada problema:
-//   - 10016 (otro proceso emitió entre medio) o número ocupado: vuelve a numerar y reenvía una vez;
-//   - 502 (ARCA ocupado, nada se emitió): espera 2 s y reenvía una vez;
+// send numera, emite y traduce la respuesta. Con fixed ≠ 0 usa ese número y nunca
+// renumera (Retry). Qué hace con cada problema:
+//   - 10016 (otro proceso emitió entre medio) o número ocupado: vuelve a numerar y reenvía
+//     una vez (con fixed, averigua si el número es el nuestro);
+//   - 502 (ARCA ocupado): espera 2 s, mira si el pedido entró igual y, si no, reenvía una vez;
 //   - 500/501, red o timeout (no se sabe si ARCA lo recibió): busca el comprobante en ARCA
 //     (recover) y, si no está, devuelve *UnconfirmedError sin saltar el número;
 //   - 600/601 o un Fault: el error tal cual;
 //   - cualquier otro Errors u Observaciones: *RejectedError.
-func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) (*Issued, error) {
+//
+// Regla: nunca se renumera ni se reenvía sin antes mirar si un envío dudoso anterior
+// (502) quedó registrado.
+func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID, fixed int64) (*Issued, error) {
 	l := s.seqLock(p.pos, p.code)
 	l.Lock()
 	defer l.Unlock()
 	var renumbered, waited bool
-	for {
-		n, err := s.NextNumber(ctx, p.pos, p.class, p.kind)
-		if err != nil {
-			return nil, err
+	var pending []matchSpec // envíos con 502: pudieron entrar
+	// settled mira los envíos dudosos: si alguno quedó registrado, ese es el resultado.
+	settled := func() (*Issued, error, bool) {
+		for _, m := range pending {
+			got, oc, _ := s.recoverWith(ctx, m, []time.Duration{0})
+			ref := Ref{Class: p.class, Kind: p.kind, PointOfSale: p.pos, Number: m.number, Date: p.date}
+			switch oc {
+			case recovered:
+				out := s.issued(got, ref)
+				out.Recovered, out.Totals.Warnings = true, p.totals.Warnings
+				return out, nil, true
+			case recoveredRejected:
+				return nil, &RejectedError{Ref: ref, Observations: got.Observaciones}, true
+			}
 		}
-		if err := s.checkDateAfterLast(ctx, p, n, false); err != nil {
-			return nil, err
+		return nil, nil, false
+	}
+	// numberNotNext resuelve un 10016 o un número ocupado. continue=true: renumerar y reenviar.
+	numberNotNext := func(n int64, ref Ref, rejected error) (*Issued, error, bool) {
+		if out, err, ok := settled(); ok {
+			return out, err, false
+		}
+		if fixed != 0 {
+			got, oc, rerr := s.recoverWith(ctx, p.match(n), []time.Duration{0})
+			switch oc {
+			case recovered:
+				out := s.issued(got, ref)
+				out.Recovered, out.Totals.Warnings = true, p.totals.Warnings
+				return out, nil, false
+			case recoveredRejected:
+				return nil, &RejectedError{Ref: ref, Observations: got.Observaciones}, false
+			case numberTaken:
+				return nil, &NumberTakenError{Ref: ref, Found: s.issued(got, ref)}, false
+			case unknown:
+				return nil, fmt.Errorf("invoices: no se pudo consultar %s: %w", ref, rerr), false
+			}
+			return nil, rejected, false
+		}
+		if !renumbered {
+			renumbered = true // otro proceso emitió entre nuestro NextNumber y el envío
+			return nil, nil, true
+		}
+		// Sigue 10016 con el número correcto: es la fecha. ARCA exige que no sea anterior
+		// a la del último comprobante (que puede estar en el futuro).
+		if err := s.checkDateAfterLast(ctx, p, n, true); err != nil {
+			return nil, err, false
+		}
+		return nil, rejected, false
+	}
+	n := fixed
+	for {
+		if fixed == 0 {
+			var err error
+			if n, err = s.NextNumber(ctx, p.pos, p.class, p.kind); err != nil {
+				return nil, err
+			}
+			if err := s.checkDateAfterLast(ctx, p, n, false); err != nil {
+				return nil, err
+			}
 		}
 		p.det.CbteDesde, p.det.CbteHasta = n, n
 		ref := Ref{Class: p.class, Kind: p.kind, PointOfSale: p.pos, Number: n, Date: p.date}
@@ -306,29 +392,30 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) 
 				return nil, fmt.Errorf("invoices: credenciales rechazadas al emitir %s: %w", ref, err)
 			case errors.As(err, &we) && we.Has(wsfe.CodeNumberNotNext):
 				// ARCA manda el 10016 de número salteado en Errors (visto en homologación).
-				if !renumbered {
-					renumbered = true
+				out, rerr, again := numberNotNext(n, ref, &RejectedError{Ref: ref, Errors: we.Errors, Events: we.Events})
+				if again {
 					continue
 				}
-				if err := s.checkDateAfterLast(ctx, p, n, true); err != nil {
+				return out, rerr
+			case errors.As(err, &we) && we.Has(wsfe.CodeActiveTransaction):
+				if waited {
+					return nil, fmt.Errorf("invoices: ARCA ocupado (transacción activa) al emitir %s, reintentar más tarde: %w", ref, err)
+				}
+				waited = true
+				pending = append(pending, p.match(n))
+				if err := s.sleep(ctx, busyWait); err != nil {
 					return nil, err
 				}
-				return nil, &RejectedError{Ref: ref, Errors: we.Errors, Events: we.Events}
-			case errors.As(err, &we) && we.Has(wsfe.CodeActiveTransaction):
-				if !waited {
-					waited = true
-					if err := s.sleep(ctx, busyWait); err != nil {
-						return nil, err
-					}
-					continue
+				if out, rerr, ok := settled(); ok {
+					return out, rerr
 				}
-				return nil, fmt.Errorf("invoices: ARCA ocupado (transacción activa) al emitir %s, reintentar más tarde: %w", ref, err)
+				continue
 			case errors.As(err, &we) && !we.Transient():
 				return nil, &RejectedError{Ref: ref, Errors: we.Errors, Events: we.Events}
 			}
 			// Red, timeout, respuesta ilegible o error interno de ARCA: no se sabe si lo recibió.
-			got, outcome, rerr := s.recover(ctx, true, p.match(n))
-			switch outcome {
+			got, oc, rerr := s.recover(ctx, true, p.match(n))
+			switch oc {
 			case recovered:
 				out := s.issued(got, ref)
 				out.Recovered = true
@@ -337,9 +424,12 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) 
 			case recoveredRejected:
 				return nil, &RejectedError{Ref: ref, Observations: got.Observaciones}
 			case numberTaken:
-				if !renumbered {
-					renumbered = true
+				out, nerr, again := numberNotNext(n, ref, &NumberTakenError{Ref: ref, Found: s.issued(got, ref)})
+				if again {
 					continue
+				}
+				if out != nil || nerr != nil {
+					return out, nerr
 				}
 			}
 			return nil, &UnconfirmedError{Ref: ref, Customer: taxID, Total: p.totals.Total, Concept: p.concept, Checked: rerr == nil, Err: errors.Join(err, rerr)}
@@ -349,18 +439,15 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) 
 		}
 		d := resp.FeDetResp[0]
 		if !resp.Approved() || d.Resultado != "A" || d.CAE == "" {
+			rej := &RejectedError{Ref: ref, Observations: d.Observaciones, Events: resp.Events}
 			if hasCode(d.Observaciones, wsfe.CodeNumberNotNext) {
-				if !renumbered {
-					renumbered = true // otro proceso emitió entre nuestro NextNumber y el envío
+				out, rerr, again := numberNotNext(n, ref, rej)
+				if again {
 					continue
 				}
-				// Sigue 10016 con el número correcto: es la fecha. ARCA exige que no sea
-				// anterior a la del último comprobante (que puede estar en el futuro).
-				if err := s.checkDateAfterLast(ctx, p, n, true); err != nil {
-					return nil, err
-				}
+				return out, rerr
 			}
-			return nil, &RejectedError{Ref: ref, Observations: d.Observaciones, Events: resp.Events}
+			return nil, rej
 		}
 		if fch, err := wsfe.ParseDate(d.CbteFch); err == nil && !fch.IsZero() {
 			ref.Date = fch
@@ -413,14 +500,19 @@ type matchSpec struct {
 	docNro    int64
 	total     float64
 	concepto  int
+	cbteFch   string // yyyymmdd; vacío = no se compara
 }
 
 func (p *prepared) match(n int64) matchSpec {
-	return matchSpec{code: p.code, pos: p.pos, number: n, docTipo: p.det.DocTipo, docNro: p.det.DocNro, total: float64(p.det.ImpTotal), concepto: p.det.Concepto}
+	return matchSpec{code: p.code, pos: p.pos, number: n, docTipo: p.det.DocTipo, docNro: p.det.DocNro, total: float64(p.det.ImpTotal), concepto: p.det.Concepto, cbteFch: p.det.CbteFch}
 }
 
+// matches compara receptor, concepto, total y fecha: con varias instancias, dos ventas
+// a consumidor final sin identificar por el mismo importe solo se distinguen por la fecha
+// (y el número, que es la consulta).
 func (m matchSpec) matches(c *wsfe.Comprobante) bool {
-	return c.DocTipo == m.docTipo && c.DocNro == m.docNro && c.Concepto == m.concepto && math.Abs(float64(c.ImpTotal)-m.total) < 0.005
+	return c.DocTipo == m.docTipo && c.DocNro == m.docNro && c.Concepto == m.concepto && math.Abs(float64(c.ImpTotal)-m.total) < 0.005 &&
+		(m.cbteFch == "" || c.CbteFch == m.cbteFch)
 }
 
 type outcome int
@@ -440,8 +532,13 @@ func (s *Service) recover(ctx context.Context, detach bool, m matchSpec) (*wsfe.
 	if detach {
 		ctx = context.WithoutCancel(ctx)
 	}
+	return s.recoverWith(ctx, m, recoveryWaits)
+}
+
+// recoverWith consulta el número de m con esas esperas entre intentos.
+func (s *Service) recoverWith(ctx context.Context, m matchSpec, waits []time.Duration) (*wsfe.Comprobante, outcome, error) {
 	var last error
-	for _, wait := range recoveryWaits {
+	for _, wait := range waits {
 		if wait > 0 {
 			if err := s.sleep(ctx, wait); err != nil {
 				return nil, unknown, err
@@ -473,15 +570,16 @@ func (s *Service) recover(ctx context.Context, detach bool, m matchSpec) (*wsfe.
 }
 
 // Resolve averigua qué pasó con una emisión sin confirmar: Issued (con Recovered) si
-// ARCA la autorizó, *RejectedError si la rechazó, ErrNotFound si no la tiene (se puede
-// volver a emitir), ErrNumberTaken si ese número es de otro comprobante (también se
-// puede volver a emitir), u otro error si no se pudo consultar.
+// ARCA la autorizó, *RejectedError si la rechazó, ErrNotFound si no la tiene (todavía),
+// *NumberTakenError (errors.Is ErrNumberTaken) con el comprobante encontrado si ese
+// número tiene otros datos, u otro error si no se pudo consultar. Para volver a emitir
+// sin riesgo de duplicar, usar Retry (mismo número).
 func (s *Service) Resolve(ctx context.Context, u *UnconfirmedError) (*Issued, error) {
-	code := typeCode(u.Ref.Class, u.Ref.Kind)
-	if code == 0 {
-		return nil, fmt.Errorf("invoices: clase %q o tipo %v inválidos", u.Ref.Class, u.Ref.Kind)
+	if err := u.validate(); err != nil {
+		return nil, err
 	}
-	m := matchSpec{code: code, pos: u.Ref.PointOfSale, number: u.Ref.Number, docTipo: u.Customer.DocType(), docNro: u.Customer.Number, total: u.Total, concepto: int(u.Concept) + 1}
+	code := typeCode(u.Ref.Class, u.Ref.Kind)
+	m := matchSpec{code: code, pos: u.Ref.PointOfSale, number: u.Ref.Number, docTipo: u.Customer.DocType(), docNro: u.Customer.Number, total: u.Total, concepto: int(u.Concept) + 1, cbteFch: dateOf(u.Ref.Date)}
 	if m.docTipo == 99 {
 		m.docNro = 0
 	}
@@ -494,7 +592,7 @@ func (s *Service) Resolve(ctx context.Context, u *UnconfirmedError) (*Issued, er
 	case recoveredRejected:
 		return nil, &RejectedError{Ref: u.Ref, Observations: got.Observaciones}
 	case numberTaken:
-		return nil, ErrNumberTaken
+		return nil, &NumberTakenError{Ref: u.Ref, Found: s.issued(got, u.Ref)}
 	case notFound:
 		return nil, ErrNotFound
 	}
@@ -616,7 +714,7 @@ func (s *Service) Cancel(ctx context.Context, ref Ref) (*Issued, error) {
 	totals := original.Totals
 	totals.Type = code
 	p := &prepared{class: ref.Class, kind: CreditNote, concept: concept, code: code, pos: original.Ref.PointOfSale, date: today, totals: totals, det: det}
-	return s.send(ctx, p, original.Customer)
+	return s.send(ctx, p, original.Customer, 0)
 }
 
 // receiverCondition decide la condición frente al IVA del receptor de un comprobante

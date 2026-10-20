@@ -110,6 +110,9 @@ func (v *VATInclusion) UnmarshalJSON(b []byte) error {
 func unmarshalEnum[T ~int](b []byte, names map[T]string, into *int) error {
 	var n int
 	if json.Unmarshal(b, &n) == nil {
+		if _, ok := names[T(n)]; !ok {
+			return fmt.Errorf("invoices: valor fuera de rango %d", n)
+		}
 		*into = n
 		return nil
 	}

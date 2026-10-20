@@ -93,6 +93,27 @@ func Recovery(k *devkit.Kit) {
 			}
 			return invoiceResult{Issued: res}, nil
 		})
+		// Reemitir con Retry (mismo número) algo que ya entró: ARCA rechaza el reenvío y la
+		// librería devuelve el original. No se emite un segundo comprobante.
+		k.Run("invoices.Retry", key+"-recuperacion", u, func(ctx context.Context, hc *http.Client) (any, error) {
+			svc := newInvoices(k, auth, rep, cat, hc)
+			before, err := svc.NextNumber(ctx, k.Pos, recovered.Ref.Class, invoices.Regular)
+			if err != nil {
+				return nil, err
+			}
+			res, err := svc.Retry(ctx, u, *inv)
+			if err != nil {
+				return nil, err
+			}
+			after, err := svc.NextNumber(ctx, k.Pos, recovered.Ref.Class, invoices.Regular)
+			if err != nil {
+				return nil, err
+			}
+			if res.CAE != recovered.CAE || !res.Recovered || after != before {
+				return invoiceResult{Issued: res}, fmt.Errorf("Retry emitió de nuevo o devolvió otro: CAE %s/%s, próximo número %d→%d", res.CAE, recovered.CAE, before, after)
+			}
+			return invoiceResult{Issued: res}, nil
+		})
 	}
 	k.Expect("invoices.Issue", key+"-sin-enviar", inv, "*invoices.UnconfirmedError con Checked (ARCA consultada, no lo tiene)",
 		func(_ any, err error) error {

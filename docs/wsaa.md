@@ -24,6 +24,7 @@ WSAA **rechaza** pedir un ticket nuevo mientras haya uno vigente (`coe.alreadyAu
 | `URL` | según `Env` | Reemplaza el endpoint |
 | `HTTPClient` | timeout 30 s | Cliente HTTP propio |
 | `Store` | en memoria | Dónde se guardan los tickets |
+| `OnStoreError` | `nil` | Aviso si no se pudo guardar un ticket. El ticket se usa igual (queda en memoria del cliente) |
 | `RenewMargin` | 10 min | Pide ticket nuevo cuando falta menos que esto para que venza |
 | `AlreadyAuthenticatedRetry` | 5 min | Tras un `coe.alreadyAuthenticated`, cuánto esperar antes de volver a pedir ese servicio a WSAA |
 | `AllowUnknownIssuer` | `false` | Acepta certificados que no emitió ARCA (autofirmados, para tests) |
@@ -56,7 +57,7 @@ Devuelve un ticket vigente para `service`:
 2. Si el certificado vence pronto, llama a `OnCertExpiring` (fuera de todo lock: el callback puede pedir tickets).
 3. Si hay un ticket vigente en el `Store`, lo devuelve.
 4. Si no, toma el lock de ese servicio (otros servicios no esperan), vuelve a mirar el `Store`, y si el `Store` es `Locker` toma también su lock (otros procesos esperan y después encuentran el ticket).
-5. Pide el ticket a WSAA y lo guarda con su `Key`.
+5. Pide el ticket a WSAA y lo guarda con su `Key`. El login y el guardado tienen plazo propio (1 min) y no dependen del `context` del que llama: si corta mientras WSAA responde, el ticket no se pierde y lo recibe la llamada siguiente. Si el `Store` falla al guardar, el ticket queda en memoria del cliente y se avisa con `OnStoreError`.
 
 Si WSAA responde `coe.alreadyAuthenticated` (alguien ya tiene el ticket y no está en el `Store`), vuelve a mirar el `Store` por si otra instancia lo guardó mientras tanto; si no, devuelve el `*Error` con `RetryAt` y **no vuelve a llamar a WSAA por ese servicio** hasta esa hora (`AlreadyAuthenticatedRetry`): un bucle de reintentos no martilla a ARCA.
 
@@ -148,7 +149,7 @@ La clave lleva CUIT y ambiente: un mismo `Store` sirve para varios certificados 
 | Implementación | Uso |
 |---|---|
 | `NewMemoryStore()` | Default. Se pierde al reiniciar: **no usar en producción** (`genarca.New` lo rechaza salvo que se pase explícito). |
-| `FileStore{Dir: "..."}` | Un JSON por clave (`ta-<cuit>-<ambiente>-<servicio>.json`, permisos 0600), escrito de forma atómica. Implementa `Locker` con un archivo `.lock` (`O_EXCL`; uno de más de 2 minutos se considera de un proceso muerto): varios procesos pueden compartir la carpeta, por ejemplo el comando `arca` y un servidor. Lee también el nombre anterior (`ta-<servicio>.json`) si no existe el nuevo, así una actualización no pide un ticket que WSAA rechazaría. Un archivo corrupto se aparta como `.corrupt`. |
+| `FileStore{Dir: "..."}` | Un JSON por clave (`ta-<cuit>-<ambiente>-<servicio>.json`, permisos 0600), escrito de forma atómica. Implementa `Locker` con un archivo `.lock` (`O_EXCL`; uno de más de 2 minutos se considera de un proceso muerto): varios procesos pueden compartir la carpeta, por ejemplo el comando `arca` y un servidor. Con `ReadLegacy: true` lee también el nombre anterior (`ta-<servicio>.json`) si no existe el nuevo, así una actualización no pide un ticket que WSAA rechazaría; ese archivo no dice de qué certificado es, así que solo se activa en carpetas de un único certificado (lo hace `cert.Dir.TicketStore`). Un archivo corrupto se aparta como `.corrupt`. |
 
 ### Store propio (base de datos)
 

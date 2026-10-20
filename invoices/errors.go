@@ -56,16 +56,36 @@ func (e *RejectedError) Has(code int) bool {
 }
 
 // ErrNumberTaken: el número del comprobante sin confirmar lo ocupa otro comprobante
-// (distinto receptor, total o concepto): el pedido no entró y se puede volver a emitir.
+// (distinto receptor, total, concepto o fecha). Se recibe como *NumberTakenError.
 var ErrNumberTaken = errors.New("invoices: el número lo ocupa otro comprobante")
+
+// NumberTakenError: el número lo ocupa un comprobante con otros datos. Found es lo que
+// ARCA tiene en ese número, para que una persona confirme que no es el nuestro (un dato
+// mal guardado del lado del sistema también da esta diferencia) antes de reemitir.
+type NumberTakenError struct {
+	Ref   Ref
+	Found *Issued
+}
+
+func (e *NumberTakenError) Error() string {
+	if e.Found == nil {
+		return fmt.Sprintf("invoices: %s lo ocupa otro comprobante", e.Ref)
+	}
+	return fmt.Sprintf("invoices: %s lo ocupa otro comprobante (receptor %s, total %.2f, CAE %s): confirmar que no es el emitido antes de reemitir",
+		e.Ref, e.Found.Customer, e.Found.Totals.Total, e.Found.CAE)
+}
+
+// Is hace que errors.Is(err, ErrNumberTaken) sea verdadero.
+func (e *NumberTakenError) Is(target error) bool { return target == ErrNumberTaken }
 
 // UnconfirmedError: se envió el pedido a ARCA pero no llegó la respuesta (red, timeout,
 // error interno de ARCA) y no se pudo saber qué pasó con él. Guarda lo necesario para
 // averiguarlo después con Resolve, incluso desde otro proceso (es serializable).
 //
-// Checked true: se consultó ARCA (varias veces) y no tiene el comprobante: casi seguro no
-// se procesó y se puede volver a emitir; antes conviene un último Resolve. Checked
-// false: tampoco se pudo consultar; no reintentar Issue hasta resolverlo.
+// Checked true: se consultó ARCA (varias veces) y no tiene el comprobante todavía.
+// Checked false: tampoco se pudo consultar. En los dos casos, NO volver a llamar a Issue
+// (podría duplicar si el pedido entra tarde): averiguar con Resolve, y para reemitir usar
+// Retry, que usa el mismo número.
 type UnconfirmedError struct {
 	Ref      Ref             `json:"ref"`
 	Customer customers.TaxID `json:"customer"`
@@ -77,9 +97,34 @@ type UnconfirmedError struct {
 
 func (e *UnconfirmedError) Error() string {
 	if e.Checked {
-		return fmt.Sprintf("invoices: no se pudo confirmar la emisión de %s y ARCA no la tiene: se puede volver a emitir (causa: %v)", e.Ref, e.Err)
+		return fmt.Sprintf("invoices: no se pudo confirmar la emisión de %s y ARCA no la tiene todavía: averiguar con Resolve, y reemitir solo con Retry (mismo número) (causa: %v)", e.Ref, e.Err)
 	}
-	return fmt.Sprintf("invoices: no se pudo confirmar la emisión de %s ni consultarla: resolver con Resolve antes de reintentar (causa: %v)", e.Ref, e.Err)
+	return fmt.Sprintf("invoices: no se pudo confirmar la emisión de %s ni consultarla: averiguar con Resolve, y reemitir solo con Retry (mismo número) (causa: %v)", e.Ref, e.Err)
+}
+
+// validate rechaza un UnconfirmedError incompleto (por ejemplo un JSON guardado a mano):
+// con datos de menos, una factura que sí se emitió parecería de otro.
+func (e *UnconfirmedError) validate() error {
+	var problems []string
+	if typeCode(e.Ref.Class, e.Ref.Kind) == 0 {
+		problems = append(problems, fmt.Sprintf("clase %q o tipo %d inválidos", e.Ref.Class, e.Ref.Kind))
+	}
+	if e.Ref.PointOfSale <= 0 || e.Ref.Number <= 0 {
+		problems = append(problems, "faltan punto de venta o número")
+	}
+	if e.Total <= 0 {
+		problems = append(problems, "falta el total")
+	}
+	if e.Customer.Type == "" {
+		problems = append(problems, "falta el receptor (customer)")
+	}
+	if _, ok := conceptNames[e.Concept]; !ok {
+		problems = append(problems, fmt.Sprintf("concepto inválido %d", e.Concept))
+	}
+	if len(problems) > 0 {
+		return &ValidationError{Problems: append([]string{"emisión sin confirmar incompleta"}, problems...)}
+	}
+	return nil
 }
 
 func (e *UnconfirmedError) Unwrap() error { return e.Err }

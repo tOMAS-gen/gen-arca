@@ -53,6 +53,10 @@ type Config struct {
 	// AlreadyAuthenticatedRetry: después de un coe.alreadyAuthenticated no se vuelve a
 	// pedir ese servicio a WSAA hasta que pase este tiempo (Error.RetryAt). Default 5 min.
 	AlreadyAuthenticatedRetry time.Duration
+	// OnStoreError recibe el error si no se pudo guardar un ticket en el Store. El ticket
+	// igual se usa (queda en memoria del Client): perderlo dejaría el servicio sin acceso
+	// hasta 12 h. Opcional.
+	OnStoreError func(Key, error)
 	// AllowUnknownIssuer acepta certificados que no emitió una AC de ARCA (autofirmados,
 	// para tests). Por defecto New exige que el emisor corresponda a Env.
 	AllowUnknownIssuer bool
@@ -98,7 +102,10 @@ type Client struct {
 	warn       time.Duration
 	onExpiring func(CertExpiry)
 
-	mu         sync.Mutex // protege lastNotice, locks y blocked; nunca se mantiene durante la red
+	onStoreErr func(Key, error)
+
+	mu         sync.Mutex           // protege lastNotice, locks, blocked y mem; nunca se mantiene durante la red
+	mem        map[Key]*arca.Ticket // tickets que no se pudieron guardar en el Store
 	lastNotice time.Time
 	locks      map[string]*sync.Mutex // un lock por servicio
 	blocked    map[string]time.Time   // servicio → hasta cuándo no reintentar (alreadyAuthenticated)
@@ -135,6 +142,8 @@ func New(cfg Config) (*Client, error) {
 
 		warn:       cfg.CertWarning,
 		onExpiring: cfg.OnCertExpiring,
+		onStoreErr: cfg.OnStoreError,
+		mem:        map[Key]*arca.Ticket{},
 		locks:      map[string]*sync.Mutex{},
 		blocked:    map[string]time.Time{},
 	}
@@ -206,27 +215,52 @@ func (c *Client) Ticket(ctx context.Context, service string) (*arca.Ticket, erro
 			return t, err
 		}
 	}
-	t, err := c.Login(ctx, service)
+	// El login y el guardado no dependen del ctx del que llama: si corta mientras WSAA
+	// responde, el ticket ya existe en WSAA y perderlo dejaría el servicio sin acceso
+	// hasta 12 h (coe.alreadyAuthenticated). Tienen su propio plazo.
+	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), loginTimeout)
+	defer cancel()
+	t, err := c.Login(lctx, service)
 	if err != nil {
-		if IsAlreadyAuthenticated(err) {
+		var we *Error
+		if errors.As(err, &we) && IsAlreadyAuthenticated(err) {
 			// Otra instancia (sin Locker) pudo guardarlo mientras íbamos a WSAA.
 			if t, lerr := c.load(ctx, k); lerr == nil && t != nil {
 				return t, nil
 			}
 			until := c.now().Add(c.retry)
 			c.block(service, until)
-			err.(*Error).RetryAt = until
+			we.RetryAt = until
 		}
 		return nil, err
 	}
-	if err := c.store.Save(ctx, k, t); err != nil {
-		return nil, fmt.Errorf("wsaa: guardando ticket: %w", err)
+	if err := c.store.Save(lctx, k, t); err != nil {
+		// No se pudo persistir: se usa igual y queda en memoria del Client.
+		c.mu.Lock()
+		c.mem[k] = t
+		c.mu.Unlock()
+		if c.onStoreErr != nil {
+			c.onStoreErr(k, err)
+		}
+	}
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
 	}
 	return t, nil
 }
 
-// load lee el ticket del Store y lo devuelve solo si sigue vigente.
+// loginTimeout es el plazo propio del login y el guardado del ticket.
+const loginTimeout = time.Minute
+
+// load lee el ticket (primero el que quedó en memoria por no poder guardarse, después
+// el Store) y lo devuelve solo si sigue vigente.
 func (c *Client) load(ctx context.Context, k Key) (*arca.Ticket, error) {
+	c.mu.Lock()
+	m := c.mem[k]
+	c.mu.Unlock()
+	if m.Valid(c.now(), c.margin) {
+		return m, nil
+	}
 	t, err := c.store.Load(ctx, k)
 	if err != nil {
 		return nil, fmt.Errorf("wsaa: leyendo store: %w", err)

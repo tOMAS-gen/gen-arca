@@ -108,9 +108,13 @@ func idTypeOf(docTipo int) customers.IDType {
 
 var monotaxCategories = map[customers.Category]bool{customers.Monotax: true, customers.SocialMonotax: true, customers.PromotedIndependentWorker: true}
 
-// day trunca a la fecha calendario en hora argentina.
+// day es la fecha calendario en hora argentina. Una fecha sin hora (medianoche exacta en
+// su propia zona, como la de time.Parse(time.DateOnly) o un JSON "…T00:00:00Z") es ese
+// día tal cual; con hora, se toma el día que es en Argentina.
 func day(t time.Time) time.Time {
-	t = t.In(arca.ART)
+	if h, m, sec := t.Clock(); h != 0 || m != 0 || sec != 0 || t.Nanosecond() != 0 {
+		t = t.In(arca.ART)
+	}
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, arca.ART)
 }
 

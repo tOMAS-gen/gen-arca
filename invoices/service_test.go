@@ -39,6 +39,7 @@ type fakeARCA struct {
 	slow      map[string]time.Duration
 	fault     bool              // FECAESolicitar responde un SOAP Fault
 	onConsult func()            // gancho antes de responder FECompConsultar
+	onIssue   func(n int)       // gancho al recibir el FECAESolicitar número n (1, 2…)
 	calls     map[string]int    // llamadas por operación
 	requests  map[string]string // último request por operación
 }
@@ -87,6 +88,9 @@ func (f *fakeARCA) serve(w http.ResponseWriter, r *http.Request) {
 		f.mu.Unlock()
 		fmt.Fprintf(w, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><FECompUltimoAutorizadoResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECompUltimoAutorizadoResult><PtoVta>1</PtoVta><CbteTipo>11</CbteTipo><CbteNro>%d</CbteNro></FECompUltimoAutorizadoResult></FECompUltimoAutorizadoResponse></soap:Body></soap:Envelope>`, last)
 	case "FECAESolicitar":
+		if f.onIssue != nil {
+			f.onIssue(n)
+		}
 		if f.fault {
 			w.WriteHeader(500)
 			io.WriteString(w, envelopeFault)
@@ -320,6 +324,7 @@ func TestIssueRecuperaTrasCaida(t *testing.T) {
 	// ARCA no responde al emitir, pero el comprobante quedó registrado: se recupera.
 	f := &fakeARCA{last: 0, broken: map[string]bool{"FECAESolicitar": true}, consulta: "FECompConsultar.xml"}
 	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	s.now = func() time.Time { return time.Date(2010, 9, 3, 15, 0, 0, 0, arca.ART) } // la fecha del comprobante del fixture
 	ri := customers.Customer{TaxID: customers.TaxID{Type: customers.CUIT, Number: 20111111112}, Tax: customers.TaxProfile{Category: customers.RegisteredVAT}}
 	inv := Invoice{PointOfSale: 12, Customer: ri, Items: []Item{{Quantity: 1, UnitPrice: 100, VAT: 21}, {Quantity: 1, UnitPrice: 50, VAT: 10.5}}, Taxes: []Tax{{Kind: OtherTax, Description: "x", Base: 150, Rate: 5.2}}}
 	res, err := s.Issue(context.Background(), inv)
@@ -330,13 +335,12 @@ func TestIssueRecuperaTrasCaida(t *testing.T) {
 		t.Errorf("recuperado: %+v", res)
 	}
 	// Si lo consultado no coincide (otro receptor), el número lo ocupa otro comprobante:
-	// el nuestro no entró. Se re-numera y se reenvía una vez; si sigue caído, error sin
-	// confirmar (no un rechazo).
+	// el nuestro no entró. Se re-numera y se reenvía una vez; si el número nuevo también
+	// es de otro, se sabe que no se emitió: NumberTakenError (no un rechazo).
 	inv.Customer.TaxID.Number = 20002460123
 	_, err = s.Issue(context.Background(), inv)
-	var unc *UnconfirmedError
-	if !errors.As(err, &unc) {
-		t.Errorf("sin coincidencia: %v", err)
+	if !errors.Is(err, ErrNumberTaken) || f.calls["FECAESolicitar"] != 3 {
+		t.Errorf("sin coincidencia: %v (emisiones %d)", err, f.calls["FECAESolicitar"])
 	}
 	var rej *RejectedError
 	if errors.As(err, &rej) {
@@ -530,7 +534,8 @@ func TestIssue502ReintentaUnaVez(t *testing.T) {
 	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
 	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
 	res, err := s.Issue(context.Background(), inv)
-	if err != nil || f.calls["FECAESolicitar"] != 2 || res.Ref.Number != 4 || f.calls["FECompConsultar"] != 0 {
+	// Antes de reenviar mira una vez si el pedido del 502 entró igual (no entró: 602).
+	if err != nil || f.calls["FECAESolicitar"] != 2 || res.Ref.Number != 4 || f.calls["FECompConsultar"] != 1 {
 		t.Fatalf("502 una vez: %v (emitir %d, consultar %d)", err, f.calls["FECAESolicitar"], f.calls["FECompConsultar"])
 	}
 	f2 := &fakeARCA{last: 3, script: []string{"FECAESolicitar_502.xml", "FECAESolicitar_502.xml"}}
@@ -853,5 +858,112 @@ func TestIssueReintenta10016EnErrors(t *testing.T) {
 	var rej *RejectedError
 	if !errors.As(err, &rej) || !rej.Has(10016) || f3.calls["FECAESolicitar"] != 2 {
 		t.Errorf("10016 persistente: %v (emisiones %d)", err, f3.calls["FECAESolicitar"])
+	}
+}
+
+// riFixture es la factura que coincide con wsfe/testdata/FECompConsultar.xml (A, pv 12,
+// nro 1, CUIT 20111111112, total 184.05, 2010-09-03).
+func riFixture() Invoice {
+	ri := customers.Customer{TaxID: customers.TaxID{Type: customers.CUIT, Number: 20111111112}, Tax: customers.TaxProfile{Category: customers.RegisteredVAT}}
+	return Invoice{PointOfSale: 12, Customer: ri, Items: []Item{{Quantity: 1, UnitPrice: 100, VAT: 21}, {Quantity: 1, UnitPrice: 50, VAT: 10.5}}, Taxes: []Tax{{Kind: OtherTax, Description: "x", Base: 150, Rate: 5.2}}}
+}
+
+func at2010(s *Service) {
+	s.now = func() time.Time { return time.Date(2010, 9, 3, 15, 0, 0, 0, arca.ART) }
+}
+
+func TestIssue502YaProcesadoNoDuplica(t *testing.T) {
+	// ARCA respondió 502 pero el pedido entró: antes de reenviar hay que mirar el número.
+	f := &fakeARCA{last: 0, script: []string{"FECAESolicitar_502.xml", ""}, consulta: "FECompConsultar.xml"}
+	f.onIssue = func(n int) {
+		if n == 1 {
+			f.mu.Lock()
+			f.last = 1
+			f.mu.Unlock()
+		}
+	}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	at2010(s)
+	res, err := s.Issue(context.Background(), riFixture())
+	if err != nil || !res.Recovered || res.Ref.Number != 1 || f.calls["FECAESolicitar"] != 1 {
+		t.Fatalf("502 ya procesado: %+v %v (emisiones %d)", res, err, f.calls["FECAESolicitar"])
+	}
+}
+
+func TestRecuperacionExigeLaFecha(t *testing.T) {
+	// Mismo receptor y total pero otra fecha: es otro comprobante, no el nuestro.
+	f := &fakeARCA{last: 0, failFirst: map[string]int{"FECAESolicitar": 1}, consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	res, err := s.Issue(context.Background(), riFixture())
+	if err == nil && res.Recovered {
+		t.Fatalf("recuperó el CAE de otro comprobante (otra fecha): %+v", res)
+	}
+}
+
+func TestRetryMismoNumero(t *testing.T) {
+	u := &UnconfirmedError{Ref: Ref{Class: ClassA, PointOfSale: 12, Number: 1, Date: time.Date(2010, 9, 3, 0, 0, 0, 0, arca.ART)}, Customer: customers.TaxID{Type: customers.CUIT, Number: 20111111112}, Total: 184.05, Concept: Products, Checked: true}
+	t.Run("el original entró tarde: se recupera, no se duplica", func(t *testing.T) {
+		f := &fakeARCA{last: 1, cae: "FECAESolicitar_10016.xml", consulta: "FECompConsultar.xml"}
+		s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+		at2010(s)
+		res, err := s.Retry(context.Background(), u, riFixture())
+		if err != nil || !res.Recovered || res.CAE != "41124578989845" {
+			t.Fatalf("%+v %v", res, err)
+		}
+		wantIn(t, f.requests["FECAESolicitar"], "<CbteDesde>1</CbteDesde>")
+	})
+	t.Run("no había entrado: se emite con ese número", func(t *testing.T) {
+		f := &fakeARCA{last: 0, consulta: "602"}
+		s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+		at2010(s)
+		res, err := s.Retry(context.Background(), u, riFixture())
+		if err != nil || res.Recovered || res.Ref.Number != 1 || f.calls["FECompUltimoAutorizado"] != 0 {
+			t.Fatalf("%+v %v (numeró %d veces)", res, err, f.calls["FECompUltimoAutorizado"])
+		}
+	})
+	t.Run("otro comprobante ocupa el número", func(t *testing.T) {
+		f := &fakeARCA{last: 1, cae: "FECAESolicitar_10016.xml", consulta: "FECompConsultar.xml"}
+		s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+		at2010(s)
+		other := riFixture()
+		other.Items = other.Items[:1]
+		_, err := s.Retry(context.Background(), u, other)
+		var nt *NumberTakenError
+		if !errors.As(err, &nt) || !errors.Is(err, ErrNumberTaken) || nt.Found == nil || nt.Found.CAE != "41124578989845" {
+			t.Fatalf("esperaba *NumberTakenError con lo encontrado: %v", err)
+		}
+	})
+}
+
+func TestResolveValidaYMuestraLoEncontrado(t *testing.T) {
+	f := &fakeARCA{consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	ok := UnconfirmedError{Ref: Ref{Class: ClassA, PointOfSale: 12, Number: 1}, Customer: customers.TaxID{Type: customers.CUIT, Number: 20111111112}, Total: 184.05, Concept: Products}
+	for name, mod := range map[string]func(u *UnconfirmedError){
+		"sin total":       func(u *UnconfirmedError) { u.Total = 0 },
+		"sin receptor":    func(u *UnconfirmedError) { u.Customer = customers.TaxID{} },
+		"concepto fuera":  func(u *UnconfirmedError) { u.Concept = 7 },
+		"tipo fuera":      func(u *UnconfirmedError) { u.Ref.Kind = 9 },
+		"número faltante": func(u *UnconfirmedError) { u.Ref.Number = 0 },
+	} {
+		u := ok
+		mod(&u)
+		if _, err := s.Resolve(context.Background(), &u); err == nil || errors.Is(err, ErrNumberTaken) || errors.Is(err, ErrNotFound) || f.calls["FECompConsultar"] != 0 {
+			t.Errorf("%s: debía rechazar el dato sin consultar: %v", name, err)
+		}
+	}
+	other := ok
+	other.Total = 99
+	_, err := s.Resolve(context.Background(), &other)
+	var nt *NumberTakenError
+	if !errors.As(err, &nt) || nt.Found == nil || nt.Found.Totals.Total != 184.05 {
+		t.Errorf("número de otro: %v", err)
+	}
+}
+
+func TestUnconfirmedNoAconsejaReemitir(t *testing.T) {
+	msg := (&UnconfirmedError{Ref: Ref{Class: ClassC, PointOfSale: 1, Number: 8}, Checked: true, Err: errors.New("red")}).Error()
+	if strings.Contains(msg, "se puede volver a emitir") || !strings.Contains(msg, "Resolve") || !strings.Contains(msg, "Retry") {
+		t.Errorf("mensaje: %s", msg)
 	}
 }

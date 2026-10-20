@@ -509,3 +509,47 @@ func TestTicketGuardaCUITYAmbiente(t *testing.T) {
 		t.Errorf("no quedó guardado bajo la clave compuesta: %+v", got)
 	}
 }
+
+func TestLoginSobreviveCtxCancelado(t *testing.T) {
+	// El que pide el ticket corta (deadline de un request web) mientras WSAA responde: el
+	// TA ya existe en WSAA, así que no se puede perder. La llamada siguiente lo tiene.
+	var hits atomic.Int32
+	release := make(chan struct{})
+	srv := slowWSAA(t, &hits, release)
+	certPEM, keyPEM := testCredentials(t)
+	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Now: func() time.Time { return now }})
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { _, err := c.Ticket(ctx, "wsfe"); done <- err }()
+	time.Sleep(50 * time.Millisecond)
+	cancel()
+	close(release)
+	<-done
+	tk, err := c.Ticket(context.Background(), "wsfe")
+	if err != nil || tk.Token != "TOKEN123" || hits.Load() != 1 {
+		t.Fatalf("el ticket se perdió: %+v %v (logins %d)", tk, err, hits.Load())
+	}
+}
+
+type failingStore struct{ Store }
+
+func (failingStore) Save(context.Context, Key, *arca.Ticket) error { return errors.New("disco lleno") }
+
+func TestSaveFallaNoPierdeElTicket(t *testing.T) {
+	var hits atomic.Int32
+	srv := slowWSAA(t, &hits, nil)
+	certPEM, keyPEM := testCredentials(t)
+	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
+	var saveErr error
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Store: failingStore{NewMemoryStore()},
+		Now: func() time.Time { return now }, OnStoreError: func(_ Key, err error) { saveErr = err }})
+	for i := 0; i < 2; i++ {
+		if tk, err := c.Ticket(context.Background(), "wsfe"); err != nil || tk.Token != "TOKEN123" {
+			t.Fatalf("intento %d: %+v %v", i, tk, err)
+		}
+	}
+	if hits.Load() != 1 || saveErr == nil {
+		t.Errorf("logins %d (quiero 1), aviso de store %v", hits.Load(), saveErr)
+	}
+}
