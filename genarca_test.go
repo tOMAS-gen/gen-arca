@@ -241,3 +241,32 @@ func TestNewUmbral(t *testing.T) {
 		t.Fatalf("esperaba validación por el umbral de 1000: %v", err)
 	}
 }
+
+type recordingStore struct {
+	*wsaa.MemoryStore
+	saved []wsaa.Key
+}
+
+func (r *recordingStore) Save(ctx context.Context, k wsaa.Key, t *arca.Ticket) error {
+	r.saved = append(r.saved, k)
+	return r.MemoryStore.Save(ctx, k, t)
+}
+
+func TestNewCredentialsRespetaTicketStore(t *testing.T) {
+	// Con carpeta de credenciales y un TicketStore propio (ej. compartido en una base),
+	// manda el propio: no se ignora en silencio.
+	d := credentials(t, "Computadores Test")
+	hc, _ := arcaFalsa(t)
+	store := &recordingStore{MemoryStore: wsaa.NewMemoryStore()}
+	g, err := genarca.New(genarca.Config{Credentials: string(d), HTTPClient: hc, TicketStore: store})
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.Customers.ByTaxID(context.Background(), 20188192514)
+	if len(store.saved) == 0 {
+		t.Fatal("el TicketStore pasado no se usó")
+	}
+	if files, _ := filepath.Glob(filepath.Join(string(d), "ta", "*.json")); len(files) != 0 {
+		t.Errorf("no debía escribir en la carpeta: %v", files)
+	}
+}

@@ -105,3 +105,77 @@ func TestFileStoreLegadoSoloConReadLegacy(t *testing.T) {
 		t.Fatalf("con ReadLegacy: %+v", got)
 	}
 }
+
+func lockKey() (wsaa.Key, string) {
+	return wsaa.Key{CUIT: 20000000516, Env: arca.Testing, Service: "wsfe"}, "ta-20000000516-testing-wsfe.lock"
+}
+
+func TestFileStoreLockViejoUnSoloGanador(t *testing.T) {
+	// Dos procesos ven el mismo lock viejo: solo uno puede quedarse con él.
+	dir := t.TempDir()
+	k, name := lockKey()
+	lock := filepath.Join(dir, name)
+	os.WriteFile(lock, []byte("proceso-muerto"), 0o600)
+	old := time.Now().Add(-3 * time.Minute)
+	os.Chtimes(lock, old, old)
+	got := make(chan func(), 2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+			defer cancel()
+			if unlock, err := (wsaa.FileStore{Dir: dir}).Lock(ctx, k); err == nil {
+				got <- unlock
+			} else {
+				got <- nil
+			}
+		}()
+	}
+	wins := 0
+	var unlocks []func()
+	for i := 0; i < 2; i++ {
+		if u := <-got; u != nil {
+			wins++
+			unlocks = append(unlocks, u)
+		}
+	}
+	for _, u := range unlocks {
+		u()
+	}
+	if wins != 1 {
+		t.Fatalf("lo tomaron %d procesos, quiero 1", wins)
+	}
+}
+
+func TestFileStoreUnlockNoBorraAjeno(t *testing.T) {
+	dir := t.TempDir()
+	k, name := lockKey()
+	unlock, err := wsaa.FileStore{Dir: dir}.Lock(context.Background(), k)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Mientras tanto otro proceso lo dio por viejo y lo tomó.
+	os.WriteFile(filepath.Join(dir, name), []byte("de-otro"), 0o600)
+	unlock()
+	if b, err := os.ReadFile(filepath.Join(dir, name)); err != nil || string(b) != "de-otro" {
+		t.Fatalf("unlock borró o tocó un lock ajeno: %q %v", b, err)
+	}
+}
+
+func TestFileStoreLockSeRenueva(t *testing.T) {
+	// Un login lento no hace que el lock parezca viejo: se renueva mientras se tiene.
+	defer wsaa.SetStaleLock(200 * time.Millisecond)()
+	dir := t.TempDir()
+	k, _ := lockKey()
+	unlock, err := wsaa.FileStore{Dir: dir}.Lock(context.Background(), k)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer unlock()
+	time.Sleep(500 * time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	if u, err := (wsaa.FileStore{Dir: dir}).Lock(ctx, k); err == nil {
+		u()
+		t.Fatal("el lock en uso se tomó como viejo")
+	}
+}

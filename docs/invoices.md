@@ -255,8 +255,11 @@ Emitir no es idempotente: si se reenvía un pedido que ARCA ya procesó, sale un
 | **500/501**, red, timeout, respuesta ilegible (no se sabe si ARCA lo recibió) | Consulta el comprobante hasta 3 veces (0 s, +2 s, +5 s), con plazo propio, aunque el `context` del que llamó haya vencido. Si está autorizado con los mismos datos (receptor, concepto, total y fecha) → `Issued{Recovered: true}`. Si está rechazado → `*RejectedError`. Si el número lo ocupa otro comprobante → el nuestro no entró: vuelve a numerar y reenvía una vez (si pasa de nuevo, `*NumberTakenError`) | Nada |
 | Lo anterior y ARCA **no lo tiene** | `*UnconfirmedError{Checked: true}` | Guardarlo. Reemitir **solo con `Retry`** (mismo número): no duplica aunque el original entre tarde. **No** volver a llamar a `Issue` |
 | Lo anterior y **tampoco se pudo consultar** | `*UnconfirmedError{Checked: false}` | Guardarlo y `Resolve` cuando ARCA responda; reemitir solo con `Retry` |
-| **600/601** (ticket o CUIT representada), `*arca.Fault` | El error tal cual | Revisar credenciales o delegación |
+| **Fault `soap:Server`** (puede llegar después de procesar) | Igual que 500: consulta el comprobante | Nada |
+| **600/601** (ticket o CUIT representada), Fault `soap:Client`, ticket de WSAA que no se pudo obtener (`errors.Is(err, wsfe.ErrAuth)`) | El error tal cual: no se emitió nada | Revisar credenciales o delegación |
 | Cualquier otro `Errors` u `Observaciones` | `*RejectedError` | Corregir y reemitir |
+
+**Plazos.** La espera por el lock de numeración respeta el `context`: con un plazo corto, `Issue` devuelve `context.DeadlineExceeded` sin enviar nada. La recuperación, en cambio, tiene plazo propio (ya se envió).
 
 **Varias instancias.** La numeración se serializa dentro del proceso. Entre instancias no hay lock (ARCA no lo ofrece): si dos emiten a la vez por el mismo punto de venta y tipo, una recibe 10016 y la librería la reenvía sola. Si eso es frecuente, conviene un punto de venta por instancia.
 

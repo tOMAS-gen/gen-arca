@@ -67,7 +67,7 @@ type Service struct {
 	issuerAt time.Time
 
 	seqMu sync.Mutex
-	seq   map[[2]int]*sync.Mutex // (punto de venta, tipo) → lock de numeración
+	seq   map[[2]int]chan struct{} // (punto de venta, tipo) → semáforo de numeración
 }
 
 // New crea el servicio; auth suele ser un *wsaa.Client.
@@ -76,7 +76,7 @@ func New(auth arca.TicketProvider, cfg Config) *Service {
 		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, URL: cfg.URL, HTTPClient: cfg.HTTPClient}),
 		customers: cfg.Customers, cuit: cfg.CUIT, issuerCat: cfg.IssuerCategory,
 		threshold: cfg.FinalConsumerIDThreshold, now: time.Now, sleep: sleepCtx,
-		seq: map[[2]int]*sync.Mutex{},
+		seq: map[[2]int]chan struct{}{},
 	}
 	if s.threshold == 0 {
 		s.threshold = DefaultFinalConsumerIDThreshold
@@ -285,18 +285,24 @@ func (s *Service) Retry(ctx context.Context, u *UnconfirmedError, inv Invoice) (
 	return s.send(ctx, p, inv.Customer.TaxID, u.Ref.Number)
 }
 
-// seqLock es el lock de numeración de un punto de venta y tipo: dos emisiones del mismo
-// par piden el número y envían de a una, así no chocan (10016).
-func (s *Service) seqLock(pos, code int) *sync.Mutex {
+// seqLock toma el lock de numeración de un punto de venta y tipo: dos emisiones del
+// mismo par piden el número y envían de a una, así no chocan (10016). Espera como mucho
+// lo que permite ctx. Devuelve la función que lo libera.
+func (s *Service) seqLock(ctx context.Context, pos, code int) (func(), error) {
 	s.seqMu.Lock()
-	defer s.seqMu.Unlock()
 	k := [2]int{pos, code}
-	l, ok := s.seq[k]
+	sem, ok := s.seq[k]
 	if !ok {
-		l = &sync.Mutex{}
-		s.seq[k] = l
+		sem = make(chan struct{}, 1)
+		s.seq[k] = sem
 	}
-	return l
+	s.seqMu.Unlock()
+	select {
+	case sem <- struct{}{}:
+		return func() { <-sem }, nil
+	case <-ctx.Done():
+		return nil, fmt.Errorf("invoices: esperando para numerar en el punto de venta %d: %w", pos, ctx.Err())
+	}
 }
 
 // send numera, emite y traduce la respuesta. Con fixed ≠ 0 usa ese número y nunca
@@ -306,15 +312,18 @@ func (s *Service) seqLock(pos, code int) *sync.Mutex {
 //   - 502 (ARCA ocupado): espera 2 s, mira si el pedido entró igual y, si no, reenvía una vez;
 //   - 500/501, red o timeout (no se sabe si ARCA lo recibió): busca el comprobante en ARCA
 //     (recover) y, si no está, devuelve *UnconfirmedError sin saltar el número;
-//   - 600/601 o un Fault: el error tal cual;
+//   - un Fault de servidor (puede llegar después de procesar): como 500, a la recuperación;
+//   - 600/601, un Fault de cliente o un ticket que no se pudo obtener: el error tal cual;
 //   - cualquier otro Errors u Observaciones: *RejectedError.
 //
 // Regla: nunca se renumera ni se reenvía sin antes mirar si un envío dudoso anterior
 // (502) quedó registrado.
 func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID, fixed int64) (*Issued, error) {
-	l := s.seqLock(p.pos, p.code)
-	l.Lock()
-	defer l.Unlock()
+	unlock, err := s.seqLock(ctx, p.pos, p.code)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
 	var renumbered, waited bool
 	var pending []matchSpec // envíos con 502: pudieron entrar
 	// settled mira los envíos dudosos: si alguno quedó registrado, ese es el resultado.
@@ -386,8 +395,10 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID, 
 			var we *wsfe.Error
 			var f *arca.Fault
 			switch {
-			case errors.As(err, &f):
-				return nil, err
+			case errors.Is(err, wsfe.ErrAuth):
+				return nil, err // el ticket falló antes de enviar: no se mandó nada
+			case errors.As(err, &f) && isClientFault(f):
+				return nil, err // pedido mal formado: ARCA no lo procesó
 			case errors.As(err, &we) && we.AuthFailure():
 				return nil, fmt.Errorf("invoices: credenciales rechazadas al emitir %s: %w", ref, err)
 			case errors.As(err, &we) && we.Has(wsfe.CodeNumberNotNext):
@@ -459,6 +470,13 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID, 
 		}
 		return out, nil
 	}
+}
+
+// isClientFault: faultcode «Client» (SOAP 1.1) o «Sender» (1.2): el pedido estaba mal y
+// no se procesó. Los de servidor pueden llegar después de procesar.
+func isClientFault(f *arca.Fault) bool {
+	c := strings.ToLower(f.Code)
+	return strings.HasSuffix(c, "client") || strings.HasSuffix(c, "sender")
 }
 
 func hasCode(msgs []wsfe.Message, code int) bool {

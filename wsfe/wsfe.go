@@ -106,6 +106,10 @@ func (e *Error) Has(code int) bool {
 	return false
 }
 
+// ErrAuth envuelve el error de la autenticación (WSAA) al armar un pedido: no se envió
+// nada a wsfe. errors.Is(err, wsfe.ErrAuth).
+var ErrAuth = errors.New("wsfe: sin credenciales de WSAA")
+
 // ErrNoData: la respuesta no trae errores pero tampoco datos.
 var ErrNoData = errors.New("wsfe: la respuesta no trae datos")
 
@@ -117,7 +121,7 @@ func (c *Client) credentials(ctx context.Context) (Auth, error) {
 	}
 	t, err := c.auth.Ticket(ctx, Service)
 	if err != nil {
-		return Auth{}, err
+		return Auth{}, fmt.Errorf("%w: %w", ErrAuth, err)
 	}
 	return Auth{Token: t.Token, Sign: t.Sign, Cuit: c.cuit}, nil
 }

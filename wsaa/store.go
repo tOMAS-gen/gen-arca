@@ -2,6 +2,8 @@ package wsaa
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -81,7 +83,7 @@ type FileStore struct {
 
 // staleLock es cuánto puede durar un lock antes de considerarlo de un proceso muerto
 // (un LoginCms tarda segundos).
-const staleLock = 2 * time.Minute
+var staleLock = 2 * time.Minute
 
 func (s FileStore) path(k Key) string {
 	return filepath.Join(s.Dir, fmt.Sprintf("ta-%d-%s-%s.json", k.CUIT, k.Env, filepath.Base(k.Service)))
@@ -144,24 +146,31 @@ func (s FileStore) Save(_ context.Context, k Key, t *arca.Ticket) error {
 	return os.Rename(tmp.Name(), s.path(k))
 }
 
-// Lock toma el lock de k creando ta-<cuit>-<ambiente>-<servicio>.lock en exclusiva (O_EXCL, portable). Un lock con
-// más de staleLock de antigüedad se considera de un proceso muerto y se descarta.
+// Lock toma el lock de k: ta-<cuit>-<ambiente>-<servicio>.lock con un token propio,
+// creado de forma atómica (se escribe aparte y se enlaza con os.Link, que falla si ya
+// existe). Mientras se tiene, se renueva su fecha cada staleLock/4, así un login lento no
+// parece abandonado. Un lock con más de staleLock sin renovar es de un proceso muerto:
+// se aparta con un Rename (solo un proceso gana) y, si resultó ser uno vivo, se devuelve.
+// La función que devuelve libera el lock solo si sigue siendo el propio.
 func (s FileStore) Lock(ctx context.Context, k Key) (func(), error) {
 	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
 		return nil, err
 	}
 	path := strings.TrimSuffix(s.path(k), ".json") + ".lock"
+	token, err := randomToken()
+	if err != nil {
+		return nil, err
+	}
 	for {
-		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-		if err == nil {
-			f.Close()
-			return func() { os.Remove(path) }, nil
-		}
-		if !errors.Is(err, fs.ErrExist) {
+		ok, err := createLock(path, token)
+		if err != nil {
 			return nil, err
 		}
+		if ok {
+			return holdLock(path, token), nil
+		}
 		if st, serr := os.Stat(path); serr == nil && time.Since(st.ModTime()) > staleLock {
-			os.Remove(path)
+			breakStaleLock(path, token)
 			continue
 		}
 		select {
@@ -169,5 +178,76 @@ func (s FileStore) Lock(ctx context.Context, k Key) (func(), error) {
 			return nil, fmt.Errorf("wsaa: esperando el lock de %s: %w", k, ctx.Err())
 		case <-time.After(50 * time.Millisecond):
 		}
+	}
+}
+
+func randomToken() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
+// createLock crea path con el token de forma atómica. false si ya existe.
+func createLock(path, token string) (bool, error) {
+	tmp := path + "." + token + ".tmp"
+	if err := os.WriteFile(tmp, []byte(token), 0o600); err != nil {
+		return false, err
+	}
+	defer os.Remove(tmp)
+	if err := os.Link(tmp, path); err != nil {
+		if errors.Is(err, fs.ErrExist) {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, nil
+}
+
+// breakStaleLock aparta un lock viejo. Si entre el Stat y el Rename otro proceso ya lo
+// había reemplazado por uno vivo, lo vuelve a poner (si el lugar sigue libre).
+func breakStaleLock(path, token string) {
+	stale, _ := os.ReadFile(path)
+	aside := path + "." + token + ".stale"
+	if os.Rename(path, aside) != nil {
+		return // otro proceso lo apartó primero
+	}
+	if got, _ := os.ReadFile(aside); string(got) != string(stale) {
+		_ = os.Link(aside, path) // era uno vivo: devolverlo
+	}
+	os.Remove(aside)
+}
+
+// holdLock renueva la fecha del lock mientras sea propio y devuelve cómo liberarlo.
+func holdLock(path, token string) func() {
+	mine := func() bool { b, err := os.ReadFile(path); return err == nil && string(b) == token }
+	stop := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		t := time.NewTicker(staleLock / 4)
+		defer t.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-t.C:
+				if mine() {
+					now := time.Now()
+					_ = os.Chtimes(path, now, now)
+				}
+			}
+		}
+	}()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			close(stop)
+			<-done
+			if mine() {
+				os.Remove(path)
+			}
+		})
 	}
 }

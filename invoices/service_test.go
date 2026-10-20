@@ -37,7 +37,8 @@ type fakeARCA struct {
 	broken    map[string]bool // operaciones que responden basura (simula caída)
 	failFirst map[string]int  // cuántas primeras llamadas de cada operación responden basura
 	slow      map[string]time.Duration
-	fault     bool              // FECAESolicitar responde un SOAP Fault
+	fault     bool // FECAESolicitar responde un SOAP Fault (faultCode, default soap:Server)
+	faultCode string
 	onConsult func()            // gancho antes de responder FECompConsultar
 	onIssue   func(n int)       // gancho al recibir el FECAESolicitar número n (1, 2…)
 	calls     map[string]int    // llamadas por operación
@@ -92,8 +93,12 @@ func (f *fakeARCA) serve(w http.ResponseWriter, r *http.Request) {
 			f.onIssue(n)
 		}
 		if f.fault {
+			code := f.faultCode
+			if code == "" {
+				code = "soap:Server"
+			}
 			w.WriteHeader(500)
-			io.WriteString(w, envelopeFault)
+			io.WriteString(w, strings.Replace(envelopeFault, "soap:Server", code, 1))
 			return
 		}
 		fx := f.cae
@@ -656,13 +661,25 @@ func TestResolve(t *testing.T) {
 	}
 }
 
-func TestIssueFaultNoRecupera(t *testing.T) {
-	f := &fakeARCA{last: 7, fault: true, consulta: "FECompConsultar.xml"}
+func TestIssueFaultClienteNoRecupera(t *testing.T) {
+	// Un Fault de cliente (pedido mal formado) es definitivo: ARCA no lo procesó.
+	f := &fakeARCA{last: 7, fault: true, faultCode: "soap:Client", consulta: "FECompConsultar.xml"}
 	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
 	_, err := s.Issue(context.Background(), Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}})
 	var fault *arca.Fault
 	if !errors.As(err, &fault) || f.calls["FECompConsultar"] != 0 {
 		t.Fatalf("esperaba *arca.Fault sin consultar: %v (consultas %d)", err, f.calls["FECompConsultar"])
+	}
+}
+
+func TestIssueFaultServidorRecupera(t *testing.T) {
+	// Un Fault soap:Server de ASMX puede llegar después de procesar: se consulta.
+	f := &fakeARCA{last: 0, fault: true, consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	at2010(s)
+	res, err := s.Issue(context.Background(), riFixture())
+	if err != nil || !res.Recovered || res.CAE != "41124578989845" {
+		t.Fatalf("Fault de servidor con el comprobante registrado: %+v %v", res, err)
 	}
 }
 
@@ -965,5 +982,55 @@ func TestUnconfirmedNoAconsejaReemitir(t *testing.T) {
 	msg := (&UnconfirmedError{Ref: Ref{Class: ClassC, PointOfSale: 1, Number: 8}, Checked: true, Err: errors.New("red")}).Error()
 	if strings.Contains(msg, "se puede volver a emitir") || !strings.Contains(msg, "Resolve") || !strings.Contains(msg, "Retry") {
 		t.Errorf("mensaje: %s", msg)
+	}
+}
+
+func TestNumeracionRespetaCtx(t *testing.T) {
+	// Mientras otra emisión del mismo punto de venta y tipo está en curso, una llamada con
+	// plazo corto no espera más que su plazo.
+	f := &fakeARCA{last: 0, slow: map[string]time.Duration{"FECAESolicitar": 400 * time.Millisecond}}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	s.Issuer(context.Background()) // emisor en caché
+	go s.Issue(context.Background(), inv)
+	time.Sleep(100 * time.Millisecond) // la primera ya tomó el lock
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	_, err := s.Issue(ctx, inv)
+	if !errors.Is(err, context.DeadlineExceeded) || time.Since(start) > 250*time.Millisecond {
+		t.Fatalf("esperaba DeadlineExceeded enseguida: %v (tardó %s)", err, time.Since(start))
+	}
+}
+
+// flakyAuth falla a partir de la llamada número failFrom.
+type flakyAuth struct {
+	mu       sync.Mutex
+	n        int
+	failFrom int
+}
+
+func (a *flakyAuth) Ticket(_ context.Context, s string) (*arca.Ticket, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.n++
+	if a.n >= a.failFrom {
+		return nil, errors.New("wsaa: coe.notAuthorized")
+	}
+	return &arca.Ticket{Service: s, Token: "T", Sign: "S"}, nil
+}
+
+func TestIssueErrorDeCredencialesNoEsSinConfirmar(t *testing.T) {
+	// El ticket falla justo antes de enviar: no se envió nada, no es "sin confirmar".
+	f := &fakeARCA{last: 0, calls: map[string]int{}, requests: map[string]string{}}
+	srv := httptest.NewServer(http.HandlerFunc(f.serve))
+	t.Cleanup(srv.Close)
+	s := New(&flakyAuth{failFrom: 3}, Config{CUIT: 20436823658, URL: srv.URL, IssuerCategory: customers.Monotax}) // 1 ptos venta, 2 último, 3 emitir
+	s.now = func() time.Time { return time.Date(2026, 10, 18, 15, 0, 0, 0, arca.ART) }
+	s.sleep = func(context.Context, time.Duration) error { return nil }
+	_, err := s.Issue(context.Background(), Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}})
+	var unc *UnconfirmedError
+	if errors.As(err, &unc) || !errors.Is(err, wsfe.ErrAuth) || f.calls["FECAESolicitar"] != 0 {
+		t.Fatalf("esperaba wsfe.ErrAuth sin enviar: %v (envíos %d)", err, f.calls["FECAESolicitar"])
 	}
 }

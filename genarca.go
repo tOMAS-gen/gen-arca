@@ -32,7 +32,7 @@ type Config struct {
 	// En homologación por defecto es en memoria; en producción es obligatorio pasar uno
 	// persistente (wsaa.FileStore o uno propio, ver docs/wsaa.md): un ticket perdido en
 	// un reinicio deja el servicio sin acceso hasta 12 h (coe.alreadyAuthenticated).
-	// Con Credentials se usan los de la carpeta.
+	// Con Credentials, si no se pasa uno, se usan los de la carpeta.
 	TicketStore wsaa.Store
 	// Production opera contra el ambiente productivo; por defecto homologación.
 	Production bool
@@ -126,6 +126,9 @@ func credentials(cfg Config) (*cert.Credentials, wsaa.Store, error) {
 	case cfg.Credentials != "":
 		d := cert.Dir(cfg.Credentials)
 		creds, err := d.Load()
+		if cfg.TicketStore != nil {
+			return creds, cfg.TicketStore, err // uno propio (ej. compartido) manda
+		}
 		return creds, d.TicketStore(), err
 	case len(cfg.Certificate) == 0 || len(cfg.PrivateKey) == 0:
 		return nil, nil, fmt.Errorf("falta Credentials (carpeta del certificado) o Certificate y PrivateKey")
