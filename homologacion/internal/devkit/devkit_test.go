@@ -2,7 +2,9 @@ package devkit
 
 import (
 	"context"
+
 	"errors"
+	"github.com/tOMAS-gen/gen-arca/arca"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -48,13 +50,14 @@ func TestRunHistorialYCambios(t *testing.T) {
 }
 
 func TestRecorderOcultaCredenciales(t *testing.T) {
+	// wsfe usa <Token>/<Sign>; WSAA devuelve el ticket escapado dentro de loginCmsReturn.
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, "<ok/>")
+		io.WriteString(w, "<loginCmsReturn>&lt;token&gt;TOK-RESP&lt;/token&gt;&lt;sign&gt;SIG-RESP&lt;/sign&gt;</loginCmsReturn><Sign>FIRMA-RESP</Sign><ok/>")
 	}))
 	defer srv.Close()
 	k := &Kit{Root: t.TempDir()}
 	k.Run("x", "y", nil, func(ctx context.Context, hc *http.Client) (any, error) {
-		_, err := hc.Post(srv.URL, "text/xml", strings.NewReader("<token>SECRETO</token><sign>FIRMA</sign><idPersona>1</idPersona>"))
+		_, err := hc.Post(srv.URL, "text/xml", strings.NewReader("<token>SECRETO</token><Sign>FIRMA</Sign><SIGN>F2</SIGN><Token>\nT2\n</Token><idPersona>1</idPersona>"))
 		return nil, err
 	})
 	files, _ := Entries(k.HistoryDir("x", "y"))
@@ -62,8 +65,72 @@ func TestRecorderOcultaCredenciales(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(e.HTTP) != 1 || strings.Contains(e.HTTP[0].Request, "SECRETO") || strings.Contains(e.HTTP[0].Request, "FIRMA") ||
-		!strings.Contains(e.HTTP[0].Request, "<idPersona>1</idPersona>") || e.HTTP[0].Response != "<ok/>" {
-		t.Errorf("exchange: %+v", e.HTTP)
+	if len(e.HTTP) != 1 {
+		t.Fatalf("exchange: %+v", e.HTTP)
+	}
+	for _, secret := range []string{"SECRETO", "FIRMA", "F2", "T2", "TOK-RESP", "SIG-RESP", "FIRMA-RESP"} {
+		if strings.Contains(e.HTTP[0].Request, secret) || strings.Contains(e.HTTP[0].Response, secret) {
+			t.Errorf("%q quedó a la vista: %+v", secret, e.HTTP[0])
+		}
+	}
+	if !strings.Contains(e.HTTP[0].Request, "<idPersona>1</idPersona>") || !strings.Contains(e.HTTP[0].Response, "<ok/>") ||
+		!strings.Contains(e.HTTP[0].Request, "<Sign>OCULTO</Sign>") || !strings.Contains(e.HTTP[0].Response, "&lt;token&gt;OCULTO&lt;/token&gt;") {
+		t.Errorf("se perdió contenido o el formato: %+v", e.HTTP[0])
+	}
+}
+
+func TestExpect(t *testing.T) {
+	k := &Kit{Root: t.TempDir()}
+	boom := errors.New("rechazo 10016")
+	is10016 := func(_ any, err error) error {
+		if err == nil || !strings.Contains(err.Error(), "10016") {
+			return errors.New("esperaba 10016")
+		}
+		return nil
+	}
+	fails := func(context.Context, *http.Client) (any, error) { return nil, boom }
+	ok := func(context.Context, *http.Client) (any, error) { return "emitido", nil }
+
+	if r := k.Expect("x", "esperado", nil, "rechazo 10016", is10016, fails); r.Status != OK || r.Err != nil {
+		t.Errorf("error esperado debe ser ✓: %+v", r)
+	}
+	if r := k.Expect("x", "sin-error", nil, "rechazo 10016", is10016, ok); r.Status != Failed || r.Err == nil {
+		t.Errorf("sin error debe ser ✗: %+v", r)
+	}
+	other := func(context.Context, *http.Client) (any, error) { return nil, errors.New("otro") }
+	if r := k.Expect("x", "otro", nil, "rechazo 10016", is10016, other); r.Status != Failed {
+		t.Errorf("otro error debe ser ✗: %+v", r)
+	}
+	// Se guarda qué se esperaba, el error real y, si no se cumplió, por qué.
+	files, _ := Entries(k.HistoryDir("x", "esperado"))
+	e, _ := Load(files[0])
+	if e.Want != "rechazo 10016" || e.Error != "rechazo 10016" || e.Unmet != "" {
+		t.Errorf("entrada esperada: %+v", e)
+	}
+	files, _ = Entries(k.HistoryDir("x", "sin-error"))
+	e, _ = Load(files[0])
+	if e.Want != "rechazo 10016" || e.Unmet == "" || e.Output != "emitido" {
+		t.Errorf("entrada sin error: %+v", e)
+	}
+	if k.Done() != 1 {
+		t.Error("Done debería devolver 1 con expectativas no cumplidas")
+	}
+}
+
+func TestRequireEmit(t *testing.T) {
+	k := &Kit{Root: t.TempDir(), Env: arca.Production}
+	if k.RequireEmit("invoices.*") {
+		t.Error("en producción sin -yes-emit no se emite")
+	}
+	if len(k.results) != 1 || k.results[0].Status != Skipped {
+		t.Errorf("debe registrar la omisión: %+v", k.results)
+	}
+	k.YesEmit = true
+	if !k.RequireEmit("invoices.*") {
+		t.Error("con -yes-emit se emite")
+	}
+	k2 := &Kit{Root: t.TempDir(), Env: arca.Testing}
+	if !k2.RequireEmit("invoices.*") || len(k2.results) != 0 {
+		t.Error("en homologación siempre se emite, sin registrar nada")
 	}
 }

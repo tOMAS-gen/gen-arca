@@ -19,18 +19,22 @@ import (
 
 // Entry es un archivo del historial.
 type Entry struct {
-	Time       time.Time  `json:"time"`
-	Env        string     `json:"env"`
-	Name       string     `json:"name"`
-	Key        string     `json:"key"`
-	Input      any        `json:"input,omitempty"`
-	Output     any        `json:"output,omitempty"`
-	Error      string     `json:"error,omitempty"`
+	Time   time.Time `json:"time"`
+	Env    string    `json:"env"`
+	Name   string    `json:"name"`
+	Key    string    `json:"key"`
+	Input  any       `json:"input,omitempty"`
+	Output any       `json:"output,omitempty"`
+	Error  string    `json:"error,omitempty"`
+	// Want describe el resultado esperado en un caso negativo (Kit.Expect); Unmet, por qué
+	// no se cumplió.
+	Want       string     `json:"want,omitempty"`
+	Unmet      string     `json:"unmet,omitempty"`
 	DurationMS int64      `json:"durationMs"`
 	HTTP       []Exchange `json:"http,omitempty"`
 }
 
-// Exchange es un request/response SOAP grabado (token y sign ocultos).
+// Exchange es un request/response SOAP grabado (token y sign ocultos en los dos sentidos).
 type Exchange struct {
 	URL      string `json:"url"`
 	Status   int    `json:"status"`
@@ -202,9 +206,12 @@ type recorder struct {
 
 func newRecorder() *recorder { return &recorder{base: http.DefaultTransport} }
 
-var secretRe = regexp.MustCompile(`(?s)<(token|sign)>.*?</(token|sign)>`)
+// secretRe reconoce <token>/<sign> en cualquier capitalización (el padrón usa minúsculas,
+// wsfe <Token>/<Sign>) y también escapados (&lt;token&gt;), como vienen dentro del
+// loginCmsReturn de WSAA.
+var secretRe = regexp.MustCompile(`(?is)(<|&lt;)(token|sign)(>|&gt;).*?(<|&lt;)/(token|sign)(>|&gt;)`)
 
-func redact(s string) string { return secretRe.ReplaceAllString(s, "<$1>OCULTO</$2>") }
+func redact(s string) string { return secretRe.ReplaceAllString(s, "${1}${2}${3}OCULTO${4}/${5}${6}") }
 
 func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	var reqBody []byte
@@ -218,7 +225,7 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
 		resp.Body = io.NopCloser(bytes.NewReader(body))
-		ex.Status, ex.Response = resp.StatusCode, string(body)
+		ex.Status, ex.Response = resp.StatusCode, redact(string(body))
 	}
 	r.mu.Lock()
 	r.exchanges = append(r.exchanges, ex)

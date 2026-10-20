@@ -29,18 +29,9 @@ func issuerCategory(k *devkit.Kit) (customers.Category, error) {
 	return 0, fmt.Errorf("-issuer desconocido %q (C | RI)", k.Issuer)
 }
 
-// invoiceResult es lo que se guarda de un comprobante: el emitido, o el rechazo o la
-// validación con sus motivos (no cuentan como error del banco: son respuestas esperables).
+// invoiceResult es lo que se guarda de un comprobante emitido.
 type invoiceResult struct {
-	Issued     *invoices.Issued `json:"issued,omitempty"`
-	Rejected   *rejected        `json:"rejected,omitempty"`
-	Validation []string         `json:"validation,omitempty"`
-}
-
-type rejected struct {
-	Ref          invoices.Ref `json:"ref"`
-	Errors       any          `json:"errors,omitempty"`
-	Observations any          `json:"observations,omitempty"`
+	Issued *invoices.Issued `json:"issued,omitempty"`
 }
 
 // issuedDate es la fecha del comprobante emitido, o hoy en hora argentina.
@@ -51,15 +42,10 @@ func issuedDate(i *invoices.Issued) time.Time {
 	return time.Now().In(arca.ART)
 }
 
+// invoiceRun envuelve lo emitido. Un rechazo o una validación son errores del caso
+// (el banco los marca ✗): los casos que esperan un rechazo usan k.Expect.
 func invoiceRun(res *invoices.Issued, err error) (any, error) {
-	var rej *invoices.RejectedError
-	var val *invoices.ValidationError
-	switch {
-	case errors.As(err, &rej):
-		return invoiceResult{Rejected: &rejected{Ref: rej.Ref, Errors: rej.Errors, Observations: rej.Observations}}, nil
-	case errors.As(err, &val):
-		return invoiceResult{Validation: val.Problems}, nil
-	case err != nil:
+	if err != nil {
 		return nil, err
 	}
 	return invoiceResult{Issued: res}, nil
@@ -69,6 +55,9 @@ func invoiceRun(res *invoices.Issued, err error) (any, error) {
 // emisor, próximo número, vista previa, emisión, consulta y anulación. Con -issuer RI
 // emite además factura A a la CUIT de prueba y B a consumidor final.
 func Invoices(k *devkit.Kit) {
+	if !k.RequireEmit("invoices.*") {
+		return
+	}
 	cat, err := issuerCategory(k)
 	if err != nil {
 		k.Skip("invoices.*", "", err)

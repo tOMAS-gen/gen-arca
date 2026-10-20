@@ -29,6 +29,9 @@ type Kit struct {
 	Pos    int      // punto de venta para facturación (-pos)
 	Issuer string   // condición del emisor para facturar: C (monotributista) o RI (-issuer)
 	Args   []string // CUITs pasadas por argumento
+	// YesEmit autoriza a emitir comprobantes en producción (-yes-emit). En homologación
+	// no hace falta.
+	YesEmit bool
 
 	auth    *wsaa.Client
 	cuit    int64
@@ -43,9 +46,10 @@ func Setup() *Kit {
 	set := flag.String("set", "muestra", "CUITs de prueba: muestra | fisicas | cuiles | juridicas | todas")
 	pos := flag.Int("pos", 1, "punto de venta para facturación")
 	issuer := flag.String("issuer", "C", "condición del emisor para facturar: C (monotributista, factura C) | RI (responsable inscripto, A y B)")
+	yesEmit := flag.Bool("yes-emit", false, "en producción: sí, emitir comprobantes reales")
 	flag.Parse()
 	_, file, _, _ := runtime.Caller(0) // homologacion/internal/devkit/devkit.go
-	k := &Kit{Env: arca.Testing, Root: filepath.Join(filepath.Dir(file), "..", ".."), Set: *set, Pos: *pos, Issuer: *issuer, Args: flag.Args()}
+	k := &Kit{Env: arca.Testing, Root: filepath.Join(filepath.Dir(file), "..", ".."), Set: *set, Pos: *pos, Issuer: *issuer, Args: flag.Args(), YesEmit: *yesEmit}
 	if *prod {
 		k.Env = arca.Production
 	}
@@ -114,23 +118,53 @@ type Result struct {
 // Run ejecuta fn con un http.Client que graba el tráfico SOAP, guarda el resultado
 // en history y lo compara con la corrida anterior de la misma función y clave.
 func (k *Kit) Run(name, key string, input any, fn func(ctx context.Context, hc *http.Client) (any, error)) *Result {
+	return k.exec(name, key, input, fn, nil)
+}
+
+// Check decide si un caso negativo se cumplió: recibe lo que devolvió la función y
+// devuelve nil si era lo esperado, o el motivo por el que no.
+type Check func(out any, err error) error
+
+// Expect ejecuta fn como Run, pero el caso es ✓ solo si want lo acepta: sirve para
+// rechazos y validaciones esperadas (un error de ARCA que debe ocurrir). wantDesc
+// describe lo esperado y queda en el historial junto con el motivo si no se cumplió.
+func (k *Kit) Expect(name, key string, input any, wantDesc string, want Check, fn func(ctx context.Context, hc *http.Client) (any, error)) *Result {
+	return k.exec(name, key, input, fn, &expectation{desc: wantDesc, check: want})
+}
+
+type expectation struct {
+	desc  string
+	check Check
+}
+
+func (k *Kit) exec(name, key string, input any, fn func(ctx context.Context, hc *http.Client) (any, error), exp *expectation) *Result {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	rec := newRecorder()
 	start := time.Now()
 	out, err := fn(ctx, &http.Client{Timeout: 30 * time.Second, Transport: rec})
 	r := &Result{Name: name, Key: key, Status: OK, Duration: time.Since(start), Err: err}
-	if err != nil {
-		r.Status = Failed
-	}
 	e := &Entry{
 		Time: start, Env: k.EnvName(), Name: name, Key: key, Input: input,
 		DurationMS: r.Duration.Milliseconds(), HTTP: rec.exchanges,
 	}
 	if err != nil {
 		e.Error = err.Error()
-	} else {
+	}
+	if out != nil {
 		e.Output = out
+	}
+	switch {
+	case exp == nil && err != nil:
+		r.Status = Failed
+	case exp != nil:
+		e.Want = exp.desc
+		if unmet := exp.check(out, err); unmet != nil {
+			r.Status, r.Err = Failed, fmt.Errorf("esperaba %s: %w", exp.desc, unmet)
+			e.Unmet = unmet.Error()
+		} else {
+			r.Err = nil
+		}
 	}
 	var serr error
 	if r.Change, r.File, serr = k.save(e); serr != nil {
@@ -138,6 +172,16 @@ func (k *Kit) Run(name, key string, input any, fn func(ctx context.Context, hc *
 	}
 	k.report(r)
 	return r
+}
+
+// RequireEmit dice si se pueden emitir comprobantes: siempre en homologación; en
+// producción solo con -yes-emit. Si no, registra la omisión y devuelve false.
+func (k *Kit) RequireEmit(name string) bool {
+	if k.Env != arca.Production || k.YesEmit {
+		return true
+	}
+	k.Skip(name, "", errors.New("en producción se emiten comprobantes reales: correr con -yes-emit si es lo que se quiere"))
+	return false
 }
 
 // Skip registra una llamada que no se pudo correr (ej. sin certificado).

@@ -1,6 +1,7 @@
-// Corre todos los escenarios en orden.
+// Corre todos los escenarios de consulta en orden. No emite comprobantes: para eso
+// está ./invoices.
 //
-//	go run ./all [-prod] [-set muestra|fisicas|cuiles|juridicas|todas] [-pos 1] [-issuer C|RI] [CUIT ...]
+//	go run ./all [-prod] [-set muestra|fisicas|cuiles|juridicas|todas] [-pos 1] [CUIT ...]
 package main
 
 import (
@@ -9,5 +10,5 @@ import (
 )
 
 func main() {
-	devkit.Main(scenario.Dummy, scenario.Cert, scenario.Certificates, scenario.A4, scenario.Constancia, scenario.A13, scenario.Customers, scenario.Wsfe, scenario.Invoices)
+	devkit.Main(scenario.Dummy, scenario.Cert, scenario.Certificates, scenario.A4, scenario.Constancia, scenario.A13, scenario.Customers, scenario.Wsfe)
 }
