@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -13,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/customers"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 )
@@ -21,6 +23,7 @@ import (
 func (a *app) invoice(args []string) error {
 	fs := flag.NewFlagSet("invoice", flag.ExitOnError)
 	issuer := fs.String("issuer", "", "condición del emisor: C (monotributista) | RI (responsable inscripto) | exento | nombre de customers.Category; vacío: consulta el padrón")
+	yes := fs.Bool("yes", false, "en producción: emitir o anular sin pedir confirmación")
 	fs.Parse(args)
 	if fs.NArg() == 0 {
 		return errors.New(usage)
@@ -33,7 +36,11 @@ func (a *app) invoice(args []string) error {
 	if err != nil {
 		return err
 	}
-	svc := invoices.New(auth, invoices.Config{
+	newSvc := a.newInvoices
+	if newSvc == nil {
+		newSvc = invoices.New
+	}
+	svc := newSvc(auth, invoices.Config{
 		Env: a.env, CUIT: info.CUIT, IssuerCategory: cat,
 		Customers: customers.New(auth, customers.Config{Env: a.env, CUIT: info.CUIT}),
 	})
@@ -74,7 +81,19 @@ func (a *app) invoice(args []string) error {
 		if err != nil {
 			return err
 		}
+		if err := a.confirm(*yes, "anular "+ref.String()+" con una nota de crédito"); err != nil {
+			return err
+		}
 		return a.printIssued(svc.Cancel(ctx, ref))
+	case "resolve":
+		if len(rest) != 1 {
+			return errors.New("invoice resolve: indicar el archivo JSON con la emisión sin confirmar (lo que imprimió issue)")
+		}
+		u, err := readUnconfirmed(rest[0])
+		if err != nil {
+			return err
+		}
+		return a.printIssued(svc.Resolve(ctx, u))
 	case "preview", "issue":
 		if len(rest) != 1 {
 			return fmt.Errorf("invoice %s: indicar el archivo JSON con el comprobante", sub)
@@ -83,16 +102,49 @@ func (a *app) invoice(args []string) error {
 		if err != nil {
 			return err
 		}
+		t, err := svc.Preview(ctx, *inv)
+		if err != nil {
+			return a.invoiceError(err)
+		}
 		if sub == "preview" {
-			t, err := svc.Preview(ctx, *inv)
-			if err != nil {
-				return a.invoiceError(err)
-			}
 			return a.printJSON(t)
+		}
+		if err := a.confirm(*yes, fmt.Sprintf("emitir %s %s por un total de %.2f", inv.Kind.Label(), t.Class, t.Total)); err != nil {
+			return err
 		}
 		return a.printIssued(svc.Issue(ctx, *inv))
 	}
 	return fmt.Errorf("invoice: subcomando desconocido %q\n%s", sub, usage)
+}
+
+// confirm pide confirmación antes de emitir o anular en producción, salvo -yes.
+func (a *app) confirm(yes bool, what string) error {
+	if a.env != arca.Production || yes {
+		return nil
+	}
+	fmt.Fprintf(a.out, "Vas a %s en PRODUCCIÓN. Escribí 'si' para confirmar: ", what)
+	line, _ := bufio.NewReader(a.in).ReadString('\n')
+	if strings.ToLower(strings.TrimSpace(line)) != "si" {
+		return errors.New("cancelado: no se emitió nada")
+	}
+	return nil
+}
+
+// readUnconfirmed carga el JSON de un *invoices.UnconfirmedError (lo que imprime issue
+// cuando no pudo confirmar la emisión).
+func readUnconfirmed(path string) (*invoices.UnconfirmedError, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var u invoices.UnconfirmedError
+	if err := json.Unmarshal(data, &u); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if u.Ref.Number == 0 {
+		return nil, fmt.Errorf("%s: no parece una emisión sin confirmar (falta ref.number)", path)
+	}
+	return &u, nil
 }
 
 // printIssued imprime el comprobante emitido, o el motivo del rechazo con código de salida 1.
@@ -103,16 +155,25 @@ func (a *app) printIssued(res *invoices.Issued, err error) error {
 	return a.printJSON(res)
 }
 
-// invoiceError muestra las validaciones y los rechazos de ARCA de forma legible.
+// invoiceError muestra las validaciones, los rechazos de ARCA y las emisiones sin
+// confirmar de forma legible.
 func (a *app) invoiceError(err error) error {
 	var val *invoices.ValidationError
 	var rej *invoices.RejectedError
+	var unc *invoices.UnconfirmedError
 	switch {
 	case errors.As(err, &val):
 		return fmt.Errorf("el comprobante no se puede emitir:\n  - %s", strings.Join(val.Problems, "\n  - "))
 	case errors.As(err, &rej):
-		a.printJSON(map[string]any{"ref": rej.Ref, "errors": rej.Errors, "observations": rej.Observations})
+		if err := a.printJSON(map[string]any{"ref": rej.Ref, "errors": rej.Errors, "observations": rej.Observations}); err != nil {
+			return fmt.Errorf("escribiendo la salida: %w", err)
+		}
 		return fmt.Errorf("ARCA rechazó %s", rej.Ref)
+	case errors.As(err, &unc):
+		if err := a.printJSON(unc); err != nil {
+			return fmt.Errorf("escribiendo la salida: %w", err)
+		}
+		return fmt.Errorf("no se pudo confirmar la emisión de %s (causa: %v). Guardar el JSON anterior y averiguar qué pasó con: %s invoice resolve ARCHIVO.json", unc.Ref, unc.Err, a.cmdPrefix())
 	}
 	return err
 }

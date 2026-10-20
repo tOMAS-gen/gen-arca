@@ -26,10 +26,10 @@ gen-arca resuelve eso en dos capas:
 - Usuarios: sistemas en **Go** que importan la librería.
 - El padrón se usa como apoyo para obtener los datos del cliente al facturar.
 
-**Estado:**
-- Conector: certificado, autenticación y padrón (A4, Constancia, A13) funcionando en homologación.
-- Adaptador: `Customers` (identificar al cliente con su condición frente al IVA) **implementado** y verificado contra las 30 CUIT de prueba.
-- Facturación (`Invoices`): implementado y verificado en homologación (facturas A, B y C, notas de crédito y débito).
+**Estado (2026-10-20):**
+- Conector: certificado, autenticación (tickets por certificado, ambiente y servicio; store compartible), padrón (A4, Constancia, A13) y factura electrónica (todos los métodos de CAE y parámetros de wsfev1) verificados en homologación. Errores tipados y reintentos en las consultas.
+- Adaptador: `Customers` (identificar al cliente con su condición frente al IVA) verificado contra las 30 CUIT de prueba. `Invoices`: facturas A, B y C, notas de crédito y débito (parciales, por período), anulación, emisión sin duplicados y recuperación tras perder la respuesta; verificado con la matriz de `homologacion/invoices` (C y RI, 2026-10-20).
+- Listo para producción en código: falta el checklist de [Homologación → producción](#4-homologación--producción) (certificado de producción autorizado, store persistente) y la primera factura real.
 
 ## Módulos
 
@@ -124,12 +124,13 @@ nc, err := g.Invoices.Cancel(ctx, res.Ref)  // nota de crédito espejo
 |---|---|
 | `Issuer(ctx)` | Condición del emisor, clases que puede emitir, puntos de venta |
 | `Preview(ctx, inv)` | Calcula y valida sin emitir: lo que ARCA rechazaría sale como `*ValidationError` |
-| `Issue(ctx, inv)` | Numera, emite y devuelve CAE, vencimiento y observaciones. Rechazo → `*RejectedError` |
+| `Issue(ctx, inv)` | Numera, emite y devuelve CAE, vencimiento y observaciones. Rechazo → `*RejectedError`; respuesta perdida → recupera el CAE o `*UnconfirmedError` |
+| `Resolve(ctx, unc)` | Averigua qué pasó con una emisión sin confirmar (también desde otro proceso) |
 | `Cancel(ctx, ref)` | Nota de crédito espejo del comprobante |
-| `Get(ctx, ref)` | Comprobante emitido (también para recuperar un CAE tras un timeout) |
+| `Get(ctx, ref)` | Comprobante emitido |
 | `NextNumber(ctx, pos, class, kind)` | Próximo número |
 
-ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula con aritmética exacta, redondea como pide ARCA (half-even), elige el código de comprobante, numera y emite. Monotributista: precios finales, el IVA de los ítems se ignora. Responsable inscripto a consumidor final: `VATContained` para imprimir el IVA contenido. Detalle: [docs/invoices.md](docs/invoices.md).
+ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula con aritmética exacta, redondea como pide ARCA (half-even), elige el código de comprobante, numera y emite. Monotributista: precios finales, el IVA de los ítems se ignora. Responsable inscripto a consumidor final: `VATContained` para imprimir el IVA contenido. Emitir no es idempotente, así que la librería no reintenta a ciegas: serializa la numeración, reenvía una vez ante 10016 o 502, recupera el CAE consultando el comprobante si se perdió la respuesta, y si no puede saber qué pasó devuelve `*UnconfirmedError` para resolverlo con `Resolve`. Detalle: [docs/invoices.md](docs/invoices.md#reintentos-y-recuperación).
 
 En homologación hay que fijar la condición del emisor (`genarca.Config{IssuerCategory: customers.Monotax}`): el padrón de prueba no tiene la CUIT real.
 
@@ -151,11 +152,11 @@ go get github.com/tOMAS-gen/gen-arca
 | `arca` | Tipos comunes: ambiente, CUIT, ticket, fechas | [docs/arca.md](docs/arca.md) |
 | `certificates` | **Certificado sin carpeta**: CUIT + alias → clave privada + pedido para el portal; valida el certificado emitido | [docs/certificates.md](docs/certificates.md) |
 | `cert` | Certificado: clave, pedido (CSR), importación, **fecha de validez** | [docs/cert.md](docs/cert.md) |
-| `wsaa` | Ticket de acceso con caché y **aviso de vencimiento** | [docs/wsaa.md](docs/wsaa.md) |
+| `wsaa` | Ticket de acceso con caché por certificado/ambiente/servicio, **store compartible** (`wsaa/storetest` para el propio) y **aviso de vencimiento** | [docs/wsaa.md](docs/wsaa.md) |
 | `padron/a4` | Padrón Alcance 4 (`ws_sr_padron_a4`): datos completos | [docs/padron-a4.md](docs/padron-a4.md) |
 | `padron/constancia` | Constancia de Inscripción (`ws_sr_constancia_inscripcion`), hasta 250 CUITs | [docs/padron-constancia.md](docs/padron-constancia.md) |
 | `padron/a13` | Padrón Alcance 13 (`ws_sr_padron_a13`): CUIT a partir del DNI | [docs/padron-a13.md](docs/padron-a13.md) |
-| `wsfe` | Factura Electrónica (`wsfe`): CAE, último número, consulta de comprobantes, tablas de códigos | [docs/wsfe.md](docs/wsfe.md) |
+| `wsfe` | Factura Electrónica (`wsfev1`): CAE, último número, consulta de comprobantes, todas las tablas de parámetros, errores tipados | [docs/wsfe.md](docs/wsfe.md) |
 | `cmd/arca` | Comando de terminal | [docs/cli.md](docs/cli.md) |
 
 ## 1. Certificado
@@ -205,8 +206,14 @@ res, err := g.Invoices.Issue(ctx, invoices.Invoice{
 	PointOfSale: 1, Customer: *c, PricesIncludeVAT: true,
 	Items: []invoices.Item{{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21}},
 })
+var unc *invoices.UnconfirmedError
+if errors.As(err, &unc) {
+	// se envió y no llegó la respuesta: guardar unc y más tarde g.Invoices.Resolve(ctx, unc)
+}
 fmt.Println(res.Ref, res.CAE, res.Totals.Total) // Factura C 0001-00000003 86421005416589 24200
 ```
+
+Varias CUIT en un proceso (un certificado por CUIT, o una CUIT representada por delegación): [docs/genarca.md](docs/genarca.md#varias-cuit).
 
 Desde la terminal, lo mismo con `arca customer 20-00246012-3` y `arca invoice -issuer C issue factura.json` ([docs/cli.md](docs/cli.md)).
 
@@ -230,16 +237,27 @@ Para renovar: `arca cert init` (reutiliza la clave), el portal y `arca cert impo
 
 ## 4. Homologación → producción
 
-1. Desarrollar y probar en **homologación**: `Credentials: ".arca/testing"`.
-2. Verificar con el banco [`homologacion/`](homologacion/README.md): `cd homologacion && go run ./all`.
+1. Desarrollar y probar en **homologación**: `Credentials: ".arca/testing"`, con `IssuerCategory` fijada.
+2. Verificar con el banco [`homologacion/`](homologacion/README.md): `cd homologacion && go run ./all` (consultas) y `go run ./invoices -issuer C|RI` (emite comprobantes de prueba).
 3. Producción: sacar el certificado de producción y usar `Credentials: ".arca/production", Production: true`. El código no cambia.
+
+**Antes de la primera factura real:**
+- Certificado de producción **autorizado** en el Administrador de Relaciones para `wsfe`, `ws_sr_constancia_inscripcion`, `ws_sr_padron_a4` y `ws_sr_padron_a13`: `arca -prod cert check`.
+- `TicketStore` **persistente** (y compartido si hay varias instancias): con `Credentials` ya lo es; con credenciales en memoria, `genarca.New` lo exige.
+- Sin `IssuerCategory`: la condición del emisor sale del padrón con la CUIT real. Confirmar con `arca -prod invoice issuer`.
+- `OnCertExpiring` conectado a un aviso (log, mail, métrica) y `Auth.CertExpiry()` en el health check.
+- Una instancia por punto de venta, o manejar `*RejectedError` 10016 y `*UnconfirmedError` con `Resolve`.
+- No adelantar fechas: ARCA no acepta después fechas anteriores en ese punto de venta y tipo.
+- Consultas en producción sin emitir: `cd homologacion && go run ./all -prod <CUIT>`; `go run ./invoices -prod` no emite salvo `-yes-emit`.
+- Primera factura real controlada: `arca -prod invoice issue factura.json` (pide confirmación) y su anulación con `arca -prod invoice cancel …`.
 
 ## Tests
 
 ```sh
-go test ./...                       # unitarios (sin red)
-go test -tags integration .         # contra homologación (usa .arca/testing)
-cd homologacion && go run ./all     # banco de verificación con historial
+go test -race ./...                 # unitarios (sin red)
+go test -tags integration .         # contra homologación (usa .arca/testing), solo consultas
+cd homologacion && go run ./all     # banco de verificación con historial, solo consultas
+cd homologacion && go run ./invoices -issuer C   # emite la matriz de comprobantes de prueba (y -issuer RI)
 ```
 
 ## Camino

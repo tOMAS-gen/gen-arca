@@ -67,9 +67,10 @@ Facturación con el módulo `Invoices` ([invoices.md](invoices.md)). `-issuer` f
 | `issuer` | Emisor: condición, clases que puede emitir, puntos de venta (JSON) |
 | `next -pos N -class A\|B\|C [-kind invoice\|credit\|debit]` | Próximo número a emitir |
 | `preview ARCHIVO.json` | Calcula y valida el comprobante sin emitir: clase, subtotal, IVA por alícuota, total, avisos |
-| `issue ARCHIVO.json` | **Emite** y devuelve el CAE, vencimiento, número y observaciones |
+| `[-yes] issue ARCHIVO.json` | **Emite** y devuelve el CAE, vencimiento, número y observaciones. En producción muestra clase y total y pide escribir `si`; `-yes` lo saltea (scripts) |
 | `get -pos N -class A\|B\|C [-kind …] NUMERO` | Comprobante emitido (CAE, totales, receptor) |
-| `cancel -pos N -class A\|B\|C [-kind invoice\|debit] NUMERO` | Nota de crédito espejo del comprobante |
+| `[-yes] cancel -pos N -class A\|B\|C [-kind invoice\|debit] NUMERO` | Nota de crédito espejo del comprobante. En producción pide confirmación salvo `-yes` |
+| `resolve ARCHIVO.json` | Averigua qué pasó con una emisión que `issue` no pudo confirmar: el archivo es el JSON que imprimió (`ref`, `customer`, `total`, `concept`). Devuelve el comprobante si ARCA lo autorizó, el rechazo si lo rechazó, o «no encontrado» si se puede volver a emitir |
 
 El archivo es un `invoices.Invoice` en JSON (`-` lee la entrada estándar). El cliente es un `customers.Customer`: se puede pegar lo que imprime `arca customer`, o armar un consumidor final:
 
@@ -87,7 +88,7 @@ El archivo es un `invoices.Invoice` en JSON (`-` lee la entrada estándar). El c
 }
 ```
 
-Campos opcionales: `kind` (`invoice`, `creditNote`, `debitNote`), `concept` (`products`, `services`, `both`), `service` (`from`, `to`, `dueDate`), `taxes`, `date`, `related` (`class`, `kind`, `pointOfSale`, `number`). Los campos desconocidos son error.
+Campos opcionales: `kind` (`invoice`, `creditNote`, `debitNote`), `concept` (`products`, `services`, `both`), `service` (`from`, `to`, `dueDate`), `taxes`, `date`, `related` (`class`, `kind`, `pointOfSale`, `number`), `relatedPeriod` (`from`, `to`). Los campos desconocidos son error.
 
 ```sh
 arca invoice -issuer C issuer
@@ -98,7 +99,13 @@ arca invoice -issuer C get -pos 1 -class C 1
 arca invoice -issuer C cancel -pos 1 -class C 1    # → nota de crédito C
 ```
 
-Si el comprobante no pasa las validaciones, imprime los motivos y sale con código 1 sin llamar a ARCA. Si ARCA lo rechaza, imprime el JSON con los errores y observaciones y sale con código 1.
+Si el comprobante no pasa las validaciones, imprime los motivos y sale con código 1 sin llamar a ARCA. Si ARCA lo rechaza, imprime el JSON con los errores y observaciones y sale con código 1. Si se envió y no llegó la respuesta (ver [invoices.md](invoices.md#reintentos-y-recuperación)), imprime el JSON de la emisión sin confirmar y sale con código 1: guardarlo y correr `arca invoice resolve ARCHIVO.json`.
+
+```sh
+arca -prod invoice issue factura.json          # muestra «Vas a emitir Factura B por un total de …» y pide «si»
+arca -prod invoice -yes issue factura.json     # sin preguntar (scripts)
+arca -prod invoice resolve sin-confirmar.json  # tras un timeout
+```
 
 ## `arca padron [-servicio a4|constancia] [-rep CUIT] CUIT[,CUIT...]`
 

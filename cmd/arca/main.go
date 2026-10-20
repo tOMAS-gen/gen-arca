@@ -29,6 +29,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
@@ -52,9 +53,10 @@ comandos:
   invoice [-issuer C|RI] issuer                   emisor: condición, clases que emite, puntos de venta
   invoice [-issuer C|RI] next -pos N -class A|B|C [-kind invoice|credit|debit]
   invoice [-issuer C|RI] preview ARCHIVO.json     calcula y valida sin emitir
-  invoice [-issuer C|RI] issue ARCHIVO.json       emite y devuelve el CAE
+  invoice [-issuer C|RI] [-yes] issue ARCHIVO.json   emite y devuelve el CAE (en producción pide confirmación salvo -yes)
   invoice [-issuer C|RI] get -pos N -class A|B|C [-kind invoice|credit|debit] NUMERO
-  invoice [-issuer C|RI] cancel -pos N -class A|B|C [-kind invoice|debit] NUMERO
+  invoice [-issuer C|RI] [-yes] cancel -pos N -class A|B|C [-kind invoice|debit] NUMERO
+  invoice [-issuer C|RI] resolve ARCHIVO.json     averigua qué pasó con una emisión sin confirmar (el JSON que imprimió issue)
                                                   -issuer: condición del emisor (obligatoria en homologación)
   padron [-servicio a4|constancia] [-rep CUIT] CUIT[,CUIT...]
   dummy [-servicio a4|constancia|wsfe]            estado del servicio (sin certificado)
@@ -65,6 +67,10 @@ type app struct {
 	dir cert.Dir
 	out io.Writer
 	in  io.Reader
+
+	// authFn y newInvoices se inyectan en tests para no tocar la red.
+	authFn      func() (arca.TicketProvider, *cert.Info, error)
+	newInvoices func(auth arca.TicketProvider, cfg invoices.Config) *invoices.Service
 }
 
 func main() {
@@ -272,7 +278,10 @@ func (a *app) certStatus() error {
 	return nil
 }
 
-func (a *app) auth() (*wsaa.Client, *cert.Info, error) {
+func (a *app) auth() (arca.TicketProvider, *cert.Info, error) {
+	if a.authFn != nil {
+		return a.authFn()
+	}
 	creds, err := a.dir.Load()
 	if err != nil {
 		return nil, nil, err
@@ -383,7 +392,9 @@ func (a *app) customer(args []string) error {
 	var multi *customers.MultipleError
 	switch {
 	case errors.As(err, &und):
-		a.printJSON(und.Customer)
+		if err := a.printJSON(und.Customer); err != nil {
+			return err
+		}
 		return fmt.Errorf("condición frente al IVA sin determinar:\n  - %s", strings.Join(und.Reasons, "\n  - "))
 	case errors.As(err, &multi):
 		return a.printJSON(multi.Customers)

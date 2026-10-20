@@ -254,23 +254,29 @@ func Customers(k *devkit.Kit) {
 		k.Skip("customers.ByDNI", strconv.Itoa(dniPrueba), err)
 		return
 	}
-	// Find detecta qué dato es: CUIT con guiones, CUIL, y DNI (que en el ejemplo del
-	// manual tiene dos claves: MultipleError).
+	// Find detecta qué dato es: CUIT con guiones, CUIL, y DNI. El manual de A13 muestra el
+	// DNI de prueba con dos claves (MultipleError); en homologación resuelve a una sola.
+	// Se aceptan las dos cosas.
 	for _, id := range []string{"20-00246012-3", "20187908303"} {
 		k.Run("customers.Find", id, map[string]string{"id": id}, func(ctx context.Context, hc *http.Client) (any, error) {
 			return customerRun(newSvc(hc).Find(ctx, id))
 		})
 	}
-	k.Expect("customers.Find", strconv.Itoa(dniPrueba), map[string]int{"dni": dniPrueba}, "*customers.MultipleError (el DNI tiene más de una clave)",
-		func(_ any, err error) error {
+	k.Expect("customers.Find", strconv.Itoa(dniPrueba), map[string]int{"dni": dniPrueba}, "un cliente, o *customers.MultipleError si el DNI tiene varias claves",
+		func(out any, err error) error {
 			var me *customers.MultipleError
-			if errors.As(err, &me) && len(me.Customers) > 1 {
+			if err == nil || errors.As(err, &me) {
 				return nil
 			}
-			return fmt.Errorf("esperaba MultipleError: %v", err)
+			return err
 		},
 		func(ctx context.Context, hc *http.Client) (any, error) {
-			return customerRun(newSvc(hc).Find(ctx, strconv.Itoa(dniPrueba)))
+			c, err := newSvc(hc).Find(ctx, strconv.Itoa(dniPrueba))
+			var me *customers.MultipleError
+			if errors.As(err, &me) {
+				return map[string]any{"multiple": me.Customers, "undetermined": me.Undetermined}, err
+			}
+			return customerRun(c, err)
 		})
 	k.Run("customers.ByDNI", strconv.Itoa(dniPrueba), map[string]int{"dni": dniPrueba}, func(ctx context.Context, hc *http.Client) (any, error) {
 		list, err := newSvc(hc).ByDNI(ctx, dniPrueba)

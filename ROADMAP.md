@@ -12,6 +12,7 @@
 - [x] Módulo 2 `Invoices`: conector `wsfe` + adaptador `invoices` + comando `arca invoice`. **Implementado y verificado en homologación** (A, B, C, notas, `Cancel`).
 - [x] Módulo `certificates`: CUIT + alias → clave privada + pedido (CSR) para el portal, sin disco; `Complete`, `Renew` y `genarca.Config{Certificate, PrivateKey}`. **Implementado y verificado en homologación** (`homologacion/certificates`). El portal sigue manual.
 - [ ] Servicio HTTP para otros lenguajes: ¿sí o no?, ¿cuándo?
+- [x] Auditoría y «listo para producción» (2026-10-20): errores públicos, WSAA con store compartible, wsfe completo para CAE, emisión sin duplicados con recuperación, matriz de homologación. Ver Etapa 3b.
 - [ ] Producción: sin fecha. Todo se desarrolla y valida primero en homologación.
 
 ## Regla de cada etapa (definición de terminado)
@@ -40,10 +41,10 @@ No se pasa a la etapa siguiente con la anterior a medias.
 
 Antes de sumar servicios, dejar la base usable desde otros proyectos.
 
-- [ ] Remoto en GitHub (`github.com/tOMAS-gen/gen-arca`) y primera versión `v0.1.0`
-- [ ] Error SOAP público (`arca.Fault`): hoy está en `internal/soap` y los sistemas no pueden distinguirlo con `errors.As`
-- [ ] Varios certificados/CUIT en un mismo proceso (un `wsaa.Client` por certificado), documentado
-- [ ] `Store` de tickets compartible (interfaz ya existe) — ejemplo para base de datos, necesario si hay varias instancias del servicio HTTP
+- [ ] Remoto en GitHub (`github.com/tOMAS-gen/gen-arca`) y primera versión `v0.1.0` (el código ya está listo; lo hace el dueño del repo)
+- [x] Error SOAP público (`arca.Fault`) y de transporte (`arca.TransportError`), con reintentos en las consultas
+- [x] Varios certificados/CUIT en un mismo proceso: `wsaa.Key` por certificado/ambiente/servicio, `genarca.Config.CUIT` (representada); documentado en `docs/genarca.md`
+- [x] `Store` de tickets compartible: clave compuesta, `Locker` opcional, `wsaa/storetest` (contrato), ejemplo `database/sql` en `docs/wsaa.md`
 
 ## Etapa 2 — Completar padrón
 
@@ -66,9 +67,22 @@ La más grande. Se divide en pasos que se pueden commitear por separado.
 - [x] 3.5 Observaciones y errores de ARCA tipados (`*wsfe.Error`, `*invoices.RejectedError`, `Issued.Notes`)
 - [x] 3.6 Validaciones locales antes de enviar (`*invoices.ValidationError`: totales, alícuotas, fechas, receptor, notas)
 - [x] 3.7 Adaptador `invoices`: cálculo exacto con redondeo half-even, clase por emisor y cliente, `Issuer`, `Preview`, `Issue`, `Cancel`, `Get`, `NextNumber` — verificado en homologación (`homologacion/invoices`)
-- [x] 3.8 Comando `arca invoice …` (issuer, next, preview, issue, get, cancel)
+- [x] 3.8 Comando `arca invoice …` (issuer, next, preview, issue, get, cancel, resolve)
+- [x] 3.9 Tablas restantes de parámetros: `FECompTotXRequest`, `FEParamGetTiposOpcional`, `FEParamGetTiposPaises`, `FEParamGetActividades` — verificado en homologación. CAEA queda fuera (contingencia).
 
 `wsfe` autorizado en WSASS para `genstock2` (2026-10-18). Manual: `docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`. Docs: [docs/wsfe.md](docs/wsfe.md)
+
+## Etapa 3b — Listo para producción ✅ (2026-10-20)
+
+Auditoría del conector y del adaptador, y lo que faltaba para operar en producción:
+
+- [x] `wsaa`: tickets por certificado, ambiente y servicio; lock por servicio; `OnCertExpiring` fuera del lock; `coe.alreadyAuthenticated` sin martillar (`RetryAt`); TRA en hora argentina; `New` valida el ambiente del certificado
+- [x] `genarca.New` exige `TicketStore` persistente en producción con credenciales en memoria
+- [x] `invoices`: numeración serializada, reenvío único ante 10016 (en `Errors` y en observaciones) y 502, recuperación con plazo propio tras perder la respuesta, `*UnconfirmedError` + `Resolve`, fechas en hora argentina, fechas no decrecientes, `Cancel` validado, `RelatedPeriod`
+- [x] `customers`/padrón: «no existe» lo reconoce cada conector; `Find` por DNI no descarta resultados parciales; `CUITRepresentada` obligatoria
+- [x] Banco de homologación: `all` no emite; casos negativos (`Expect`); `-yes-emit` en producción; token oculto; matriz completa de emisión (C y RI), rechazos esperados y recuperación; `-future`
+- [x] CLI: confirmación en producción (`-yes`), `invoice resolve`
+- [x] Docs por paquete, tabla única de errores en `docs/arca.md`, checklist «Antes de la primera factura real» en el README
 
 ## Etapa 4 — Servicio HTTP
 
@@ -84,7 +98,10 @@ Sobre la librería, sin lógica de ARCA propia.
 
 ## Etapa 5 — Producción (sin fecha)
 
-- [ ] Certificado de producción autorizado a cada servicio (Administrador de Relaciones)
-- [ ] Verificación en producción con `homologacion/ -prod` (consultas, sin emitir)
-- [ ] Primera factura real controlada
+Checklist completo en el README («Antes de la primera factura real»).
+
+- [ ] Certificado de producción autorizado a cada servicio (Administrador de Relaciones): `arca -prod cert check`
+- [ ] Verificación en producción con `homologacion/ -prod <CUIT>` (consultas, sin emitir)
+- [ ] `TicketStore` persistente y compartido en el sistema que use la librería
+- [ ] Primera factura real controlada (`arca -prod invoice issue` + `cancel`)
 - [ ] Alertas de vencimiento conectadas (`OnCertExpiring`)

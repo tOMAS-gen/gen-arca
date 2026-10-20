@@ -109,7 +109,25 @@ hoy := time.Now().In(arca.ART)
 
 ## Errores
 
-Todos los conectores devuelven estos dos tipos cuando el problema está por debajo del servicio (antes de que ARCA procese el pedido). Se reconocen con `errors.As`; cada conector agrega los suyos (`*wsaa.Error`, `*wsfe.Error`…).
+Todos los conectores devuelven estos dos tipos cuando el problema está por debajo del servicio (antes de que ARCA procese el pedido). Se reconocen con `errors.As`; cada conector agrega los suyos. Todos los errores públicos de la librería:
+
+| Error | Paquete | Cuándo |
+|---|---|---|
+| `*arca.TransportError` | arca | Sin respuesta SOAP: red, timeout, HTTP 5xx, HTML. `Temporary` |
+| `*arca.Fault` | arca | SOAP Fault del servicio |
+| `*wsaa.Error` | wsaa | WSAA rechazó el login (`coe.alreadyAuthenticated`, `coe.notAuthorized`, `cms.*`); `RetryAt` |
+| `*wsaa.CertExpiredError` | wsaa | Certificado vencido, sin llamar a ARCA |
+| `*wsfe.Error` | wsfe | Array `Errors` de wsfev1: `Transient()`, `AuthFailure()`, `NoData()`, `Has(code)` |
+| `wsfe.ErrNoData` | wsfe | Respuesta sin datos ni errores |
+| `*invoices.ValidationError` | invoices | El comprobante no se puede emitir; no se llamó a ARCA |
+| `*invoices.RejectedError` | invoices | ARCA rechazó el comprobante (`Errors`, `Observations`, `Events`) |
+| `*invoices.UnconfirmedError` | invoices | Se envió y no se pudo confirmar; `Resolve` |
+| `invoices.ErrNotFound`, `invoices.ErrNumberTaken` | invoices | Consulta de un comprobante inexistente; número de otro comprobante |
+| `*customers.UndeterminedError` | customers | Condición frente al IVA dudosa, con los datos obtenidos |
+| `*customers.MultipleError` | customers | Un DNI con varias claves (`Customers`, `Undetermined`) |
+| `customers.ErrNotFound` | customers | No está en el padrón |
+
+Los padrones exponen `a4.IsNotFound`, `constancia.IsNotFound`, `a13.IsNotFound` para el Fault de clave inexistente.
 
 ### `Fault`
 
