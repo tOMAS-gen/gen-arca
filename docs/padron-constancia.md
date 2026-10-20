@@ -109,3 +109,11 @@ Cada bloque puede faltar (`nil`).
 | `Actividad` | `IDActividad`, `DescripcionActividad`, `Nomenclador`, `Orden`, `Periodo` |
 | `Categoria` | `IDCategoria`, `DescripcionCategoria`, `IDImpuesto`, `Periodo` |
 | `Relacion` | `IDPersonaAsociada`, `NombrePersonaAsociada`, `ApellidoPersonaAsociada`, `RazonSocialPersonaAsociada`, `TipoComponente`, `FFRelacion`, `FFVencimiento` |
+
+## `IsNotFound(err error) bool`
+
+Reconoce el `*arca.Fault` con que el servicio responde una clave inexistente («No existe persona con ese Id», «… es inexistente»). Cualquier otro Fault (ej. «No es posible calcular el id AT») no lo es.
+
+## `(*ErrorConstancia) Blocking() []string`
+
+Los errores de la constancia que impiden facturarle a la persona: CUIT cancelada o clave limitada. Los demás (datos biométricos, dependencia sin registrar…) no afectan la condición frente al IVA.

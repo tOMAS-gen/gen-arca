@@ -1,6 +1,9 @@
 package constancia
 
-import "github.com/tOMAS-gen/gen-arca/arca"
+import (
+	"github.com/tOMAS-gen/gen-arca/arca"
+	"strings"
+)
 
 // Tipos según el WSDL de personaServiceA5 (manual ws_sr_constancia_inscripcion v4.1, §4.2).
 
@@ -138,6 +141,23 @@ type ErrorConstancia struct {
 	Nombre    string   `xml:"nombre" json:"nombre,omitempty"`
 	Apellido  string   `xml:"apellido" json:"apellido,omitempty"`
 	Errores   []string `xml:"error" json:"errores"`
+}
+
+// Blocking devuelve los errores de la constancia que impiden facturarle a la persona
+// (CUIT cancelada, clave limitada). Los demás (datos biométricos, dependencia sin
+// registrar…) no afectan la condición frente al IVA.
+func (e *ErrorConstancia) Blocking() []string {
+	if e == nil {
+		return nil
+	}
+	var out []string
+	for _, msg := range e.Errores {
+		low := strings.ToLower(msg)
+		if strings.Contains(low, "cancelada") || strings.Contains(low, "limitada") {
+			out = append(out, strings.TrimSpace(msg))
+		}
+	}
+	return out
 }
 
 // ErrorRegimen corresponde a errorRegimenGeneral y errorMonotributo.

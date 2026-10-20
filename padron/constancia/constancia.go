@@ -6,8 +6,10 @@ package constancia
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
@@ -57,6 +59,17 @@ func New(auth arca.TicketProvider, cfg Config) *Client {
 		c.hc = &http.Client{Timeout: 30 * time.Second}
 	}
 	return c
+}
+
+// IsNotFound reconoce el Fault con que constancia responde una clave o documento que no existe
+// en el padrón («No existe persona con ese Id», «… es inexistente»).
+func IsNotFound(err error) bool {
+	var f *arca.Fault
+	if !errors.As(err, &f) {
+		return false
+	}
+	m := strings.ToLower(f.Message)
+	return strings.Contains(m, "no existe persona") || strings.Contains(m, "inexistente")
 }
 
 // requireCUIT rechaza consultar sin CUITRepresentada: ARCA respondería con un error

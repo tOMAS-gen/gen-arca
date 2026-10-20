@@ -151,3 +151,43 @@ func TestSinCUITRepresentada(t *testing.T) {
 		t.Errorf("no debía llamar a ARCA: %d llamadas", calls)
 	}
 }
+
+func TestTransporte(t *testing.T) {
+	t.Run("HTML en vez de SOAP", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(503)
+			io.WriteString(w, "<html>mantenimiento</html>")
+		}))
+		t.Cleanup(srv.Close)
+		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersonaV2(context.Background(), 20002307554)
+		var te *arca.TransportError
+		if !errors.As(err, &te) || !te.Temporary || te.Status != 503 {
+			t.Fatalf("esperaba TransportError temporario: %v", err)
+		}
+	})
+	t.Run("el ticket falla", func(t *testing.T) {
+		calls := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++ }))
+		t.Cleanup(srv.Close)
+		_, err := New(failAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersonaV2(context.Background(), 20002307554)
+		if err == nil || !strings.Contains(err.Error(), "sin ticket") || calls != 0 {
+			t.Fatalf("esperaba el error del ticket sin llamar: %v (%d llamadas)", err, calls)
+		}
+	})
+	t.Run("contexto cancelado", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.Copy(io.Discard, r.Body); <-r.Context().Done() }))
+		t.Cleanup(srv.Close)
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersonaV2(ctx, 20002307554)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("esperaba context.Canceled: %v", err)
+		}
+	})
+}
+
+type failAuth struct{}
+
+func (failAuth) Ticket(context.Context, string) (*arca.Ticket, error) {
+	return nil, errors.New("wsaa: sin ticket")
+}

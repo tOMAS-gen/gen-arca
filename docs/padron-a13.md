@@ -51,3 +51,7 @@ Estado del servicio, sin autenticación.
 | Listas | `Domicilios` |
 
 `Domicilio`: `TipoDomicilio`, `Direccion`, `Calle`, `Numero`, `Localidad`, `CodPostal`/`CodigoPostal`, `IDProvincia`, `DescripcionProvincia`, `EstadoDomicilio`, `TipoDatoAdicional`, `DatoAdicional`. El manual documenta `codPostal` pero los ejemplos traen `codigoPostal`; `PostalCode()` devuelve el que venga.
+
+## `IsNotFound(err error) bool`
+
+Reconoce el `*arca.Fault` con que el servicio responde una clave o documento inexistente («No existe persona con ese Id», «… es inexistente»). Cualquier otro Fault (ej. «No es posible calcular el id AT») no lo es.

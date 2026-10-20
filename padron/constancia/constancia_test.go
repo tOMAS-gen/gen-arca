@@ -2,6 +2,7 @@ package constancia
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -127,4 +128,87 @@ func TestSinCUITRepresentada(t *testing.T) {
 	if calls != 0 {
 		t.Errorf("no debía llamar a ARCA: %d llamadas", calls)
 	}
+}
+
+const faultNoExiste = `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault>` +
+	`<faultcode>soap:Server</faultcode><faultstring>No existe persona con ese Id</faultstring></soap:Fault></soap:Body></soap:Envelope>`
+
+func TestDummyYURLs(t *testing.T) {
+	srv := server(t, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:dummyResponse xmlns:ns2="http://a5.soap.ws.server.puc.sr/"><return><appserver>OK</appserver><authserver>OK</authserver><dbserver>OK</dbserver></return></ns2:dummyResponse></soap:Body></soap:Envelope>`, nil)
+	if r, err := New(nil, Config{URL: srv.URL}).Dummy(context.Background()); err != nil || r.AppServer != "OK" || r.DBServer != "OK" {
+		t.Errorf("dummy: %+v %v", r, err)
+	}
+	if New(nil, Config{}).url != URLTesting || New(nil, Config{Env: arca.Production}).url != URLProduction {
+		t.Error("URL por defecto")
+	}
+}
+
+func TestFaultYNoExiste(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(500)
+		io.WriteString(w, faultNoExiste)
+	}))
+	t.Cleanup(srv.Close)
+	_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 20002307554)
+	var f *arca.Fault
+	if !errors.As(err, &f) || !IsNotFound(err) {
+		t.Fatalf("esperaba *arca.Fault de no existe: %v", err)
+	}
+	if IsNotFound(&arca.Fault{Message: "No es posible calcular el id AT"}) || IsNotFound(errors.New("x")) {
+		t.Error("falso positivo")
+	}
+	if _, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 123); err == nil || !strings.Contains(err.Error(), "inválida") {
+		t.Errorf("CUIT inválida: %v", err)
+	}
+}
+
+func TestErrorConstanciaBlocking(t *testing.T) {
+	e := &ErrorConstancia{Errores: []string{"La CUIT se encuentra cancelada", "Falta registrar datos biométricos", "Clave limitada por falta de presentación"}}
+	if b := e.Blocking(); len(b) != 2 || !strings.Contains(b[0], "cancelada") || !strings.Contains(b[1], "limitada") {
+		t.Errorf("Blocking: %v", b)
+	}
+	var nilErr *ErrorConstancia
+	if nilErr.Blocking() != nil {
+		t.Error("nil")
+	}
+}
+
+func TestTransporte(t *testing.T) {
+	t.Run("HTML en vez de SOAP", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(503)
+			io.WriteString(w, "<html>mantenimiento</html>")
+		}))
+		t.Cleanup(srv.Close)
+		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 20002307554)
+		var te *arca.TransportError
+		if !errors.As(err, &te) || !te.Temporary || te.Status != 503 {
+			t.Fatalf("esperaba TransportError temporario: %v", err)
+		}
+	})
+	t.Run("el ticket falla", func(t *testing.T) {
+		calls := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++ }))
+		t.Cleanup(srv.Close)
+		_, err := New(failAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 20002307554)
+		if err == nil || !strings.Contains(err.Error(), "sin ticket") || calls != 0 {
+			t.Fatalf("esperaba el error del ticket sin llamar: %v (%d llamadas)", err, calls)
+		}
+	})
+	t.Run("contexto cancelado", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.Copy(io.Discard, r.Body); <-r.Context().Done() }))
+		t.Cleanup(srv.Close)
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(ctx, 20002307554)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("esperaba context.Canceled: %v", err)
+		}
+	})
+}
+
+type failAuth struct{}
+
+func (failAuth) Ticket(context.Context, string) (*arca.Ticket, error) {
+	return nil, errors.New("wsaa: sin ticket")
 }

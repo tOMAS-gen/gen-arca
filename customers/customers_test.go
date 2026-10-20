@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -13,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 )
@@ -286,5 +288,94 @@ func TestIsNotFound(t *testing.T) {
 		func(context.Context) (*a4.PersonaReturn, error) { return nil, nf })
 	if !errors.Is(err, ErrNotFound) {
 		t.Errorf("esperaba ErrNotFound: %v", err)
+	}
+}
+
+// routeServer responde según la CUIT consultada (<idPersona>); sin ruta, un Fault.
+func routeServer(t *testing.T, routes map[string]string, status map[string]int) string {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		for id, body := range routes {
+			if strings.Contains(string(b), "<idPersona>"+id+"</idPersona>") {
+				if st := status[id]; st != 0 {
+					w.WriteHeader(st)
+				}
+				io.WriteString(w, body)
+				return
+			}
+		}
+		w.WriteHeader(500)
+		io.WriteString(w, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>No existe persona con ese Id</faultstring></soap:Fault></soap:Body></soap:Envelope>`)
+	}))
+	t.Cleanup(srv.Close)
+	return srv.URL
+}
+
+func mustRead(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestFindDNIConDudoso(t *testing.T) {
+	// El DNI tiene dos claves: una se resuelve y la otra es dudosa (monotributo
+	// inconsistente). Find no descarta la resuelta: devuelve MultipleError con las dos.
+	ok := mustRead(t, "../padron/constancia/testdata/getPersona_v2.xml")
+	dudoso := strings.Replace(ok, "<errorRegimenGeneral>", "<errorMonotributo><error>Inconsistencia en categoría</error><mensaje>x</mensaje></errorMonotributo><errorRegimenGeneral>", 1)
+	svc := New(fakeAuth{}, Config{
+		CUIT:          20436823658,
+		A13URL:        fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil),
+		ConstanciaURL: routeServer(t, map[string]string{"23117096769": ok, "27117096764": dudoso}, nil),
+		A4URL:         "http://127.0.0.1:0",
+	})
+	_, err := svc.Find(context.Background(), "11709676")
+	var multi *MultipleError
+	if !errors.As(err, &multi) {
+		t.Fatalf("esperaba *MultipleError: %v", err)
+	}
+	// (los datos del cliente salen de la respuesta, que en el fixture es siempre la misma persona)
+	if len(multi.Customers) != 1 || multi.Customers[0].Tax.Category != Monotax || len(multi.Undetermined) != 1 || !strings.Contains(multi.Undetermined[0].Error(), "monotributo inconsistentes") {
+		t.Errorf("multiple: resueltos %+v, dudosos %+v", multi.Customers, multi.Undetermined)
+	}
+	if !strings.Contains(err.Error(), "condición dudosa") {
+		t.Errorf("mensaje: %v", err)
+	}
+}
+
+func TestFindDNIErrorDuro(t *testing.T) {
+	// Una de las claves falla por un error de ARCA que no es «no existe»: no se confía en
+	// un resultado parcial.
+	ok := mustRead(t, "../padron/constancia/testdata/getPersona_v2.xml")
+	fault := `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>No es posible calcular el id AT</faultstring></soap:Fault></soap:Body></soap:Envelope>`
+	svc := New(fakeAuth{}, Config{
+		CUIT:          20436823658,
+		A13URL:        fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil),
+		ConstanciaURL: routeServer(t, map[string]string{"23117096769": ok, "27117096764": fault}, map[string]int{"27117096764": 500}),
+		A4URL:         routeServer(t, map[string]string{"27117096764": fault}, map[string]int{"27117096764": 500}),
+	})
+	_, err := svc.Find(context.Background(), "11709676")
+	var multi *MultipleError
+	var f *arca.Fault
+	if errors.As(err, &multi) || !errors.As(err, &f) || !strings.Contains(f.Message, "id AT") {
+		t.Fatalf("esperaba el fault de ARCA, no un resultado parcial: %v", err)
+	}
+}
+
+func TestIsNotFoundPorConector(t *testing.T) {
+	a4nf := &arca.Fault{Message: "No existe persona con ese Id"}
+	a13nf := &arca.Fault{Message: "La Clave (CUIT/CUIL) consultada es inexistente"}
+	other := &arca.Fault{Message: "No es posible calcular el id AT"}
+	if !a4.IsNotFound(a4nf) || !constancia.IsNotFound(a4nf) || !a13.IsNotFound(a13nf) {
+		t.Error("cada conector debe reconocer su «no existe»")
+	}
+	if a4.IsNotFound(other) || constancia.IsNotFound(other) || a13.IsNotFound(other) || a13.IsNotFound(errors.New("x")) {
+		t.Error("falso positivo")
+	}
+	if !isNotFound(fmt.Errorf("a13: getIdPersonaListByDocumento 1: %w", a13nf)) || isNotFound(other) {
+		t.Error("customers delega en los conectores")
 	}
 }

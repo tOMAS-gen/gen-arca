@@ -68,7 +68,13 @@ func (s *Service) Find(ctx context.Context, id string) (*Customer, error) {
 		fmt.Sscan(digits, &dni)
 		list, err := s.ByDNI(ctx, dni)
 		if err != nil {
-			return nil, err
+			// Si todo lo que falló es «condición dudosa» y hay al menos una clave resuelta,
+			// no se descarta nada: el sistema elige. Un error de ARCA no se tapa.
+			und, hard := splitUndetermined(err)
+			if hard || len(list) == 0 {
+				return nil, err
+			}
+			return nil, &MultipleError{Customers: list, Undetermined: und}
 		}
 		if len(list) > 1 {
 			return nil, &MultipleError{Customers: list}
@@ -191,12 +197,30 @@ func undetermined(c *Customer, reasons []string) (*Customer, error) {
 	return nil, &UndeterminedError{Customer: *c, Reasons: reasons}
 }
 
-// isNotFound reconoce las respuestas de ARCA para claves o documentos inexistentes.
+// isNotFound reconoce las respuestas de ARCA para claves o documentos inexistentes;
+// cada conector conoce las suyas.
 func isNotFound(err error) bool {
-	var f *arca.Fault
-	if !errors.As(err, &f) {
-		return false
+	return a4.IsNotFound(err) || constancia.IsNotFound(err) || a13.IsNotFound(err)
+}
+
+// splitUndetermined separa, de un error (posiblemente errors.Join), los
+// *UndeterminedError; hard dice si quedó algún otro error.
+func splitUndetermined(err error) (und []*UndeterminedError, hard bool) {
+	var walk func(error)
+	walk = func(e error) {
+		if j, ok := e.(interface{ Unwrap() []error }); ok {
+			for _, x := range j.Unwrap() {
+				walk(x)
+			}
+			return
+		}
+		var u *UndeterminedError
+		if errors.As(e, &u) {
+			und = append(und, u)
+			return
+		}
+		hard = true
 	}
-	s := strings.ToLower(f.Message)
-	return strings.Contains(s, "no existe persona") || strings.Contains(s, "inexistente")
+	walk(err)
+	return und, hard
 }

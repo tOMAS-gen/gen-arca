@@ -151,3 +151,11 @@ Por pedido del negocio, **no adivina**: si los datos de ARCA son contradictorios
 El nombre y el domicilio fiscal salen de la constancia cuando responde; si no, del domicilio fiscal de alcance 4 y, si tampoco tiene (ej. una CUIL de consumidor final), del legal/real.
 
 Las reglas están verificadas contra las 30 CUIT de prueba de homologación (`customers/testdata/homologacion.json`): 15 determinadas, 14 dudosas y 1 con error de ARCA.
+
+---
+
+## `MultipleError`
+
+`Find` por DNI, cuando el documento tiene más de una clave (CUIT y CUIL): `Customers` son las que se resolvieron y `Undetermined` las dudosas (`*UndeterminedError`, con datos y motivos). Si alguna clave falla por un error de ARCA que no es «no existe», `Find` devuelve ese error y no un resultado parcial.
+
+Los conectores exponen `a4.IsNotFound`, `constancia.IsNotFound` y `a13.IsNotFound` para reconocer el Fault de clave o documento inexistente, y `constancia.ErrorConstancia.Blocking()` para los errores de la constancia que impiden facturar (CUIT cancelada, clave limitada).

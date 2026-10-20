@@ -93,3 +93,7 @@ Las fechas son `*arca.DateTime` y valen `nil` si ARCA no las envía.
 | `Email` | `Direccion`, `TipoEmail`, `Estado` |
 
 Todos los tipos tienen tags JSON, así que se pueden devolver directo en una API.
+
+## `IsNotFound(err error) bool`
+
+Reconoce el `*arca.Fault` con que el servicio responde una clave inexistente («No existe persona con ese Id», «… es inexistente»). Cualquier otro Fault (ej. «No es posible calcular el id AT») no lo es.

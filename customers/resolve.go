@@ -28,15 +28,20 @@ func (e *UndeterminedError) Error() string {
 }
 
 // MultipleError: el documento corresponde a más de una CUIT/CUIL y no se puede
-// elegir una sola. Customers trae todas las encontradas.
+// elegir una sola. Customers trae las que se resolvieron y Undetermined las dudosas
+// (con sus datos y motivos), para que el sistema elija.
 type MultipleError struct {
-	Customers []Customer
+	Customers    []Customer
+	Undetermined []*UndeterminedError
 }
 
 func (e *MultipleError) Error() string {
-	ids := make([]string, len(e.Customers))
-	for i, c := range e.Customers {
-		ids[i] = c.TaxID.String()
+	var ids []string
+	for _, c := range e.Customers {
+		ids = append(ids, c.TaxID.String())
+	}
+	for _, u := range e.Undetermined {
+		ids = append(ids, u.Customer.TaxID.String()+" (condición dudosa)")
 	}
 	return "customers: el documento corresponde a varias claves: " + strings.Join(ids, ", ")
 }
@@ -111,27 +116,9 @@ func noTaxFallback(k Kind) (Category, []string) {
 
 // --- constancia de inscripción ---
 
-// blockingConstanciaErrors son errores de la constancia que indican un problema
-// para facturar; el resto (biométricos, nombre o dependencia sin registrar…) no
-// afecta la condición frente al IVA y se ignora.
-var blockingConstanciaErrors = []string{"cancelada", "limitada"}
-
-func constanciaBlocking(e *constancia.ErrorConstancia) []string {
-	if e == nil {
-		return nil
-	}
-	var out []string
-	for _, msg := range e.Errores {
-		low := strings.ToLower(msg)
-		for _, b := range blockingConstanciaErrors {
-			if strings.Contains(low, b) {
-				out = append(out, strings.TrimSpace(msg))
-				break
-			}
-		}
-	}
-	return out
-}
+// constanciaBlocking son los errores de la constancia que impiden facturar (los
+// reconoce el conector); el resto no afecta la condición frente al IVA.
+func constanciaBlocking(e *constancia.ErrorConstancia) []string { return e.Blocking() }
 
 func customerFromConstancia(g *constancia.DatosGenerales) Customer {
 	c := Customer{
