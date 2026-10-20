@@ -293,3 +293,34 @@ func TestSinDefaultClientYUserAgent(t *testing.T) {
 		t.Error("sin HTTPClient hay que usar uno con timeout, nunca http.DefaultClient")
 	}
 }
+
+func TestCharsetWindows1252YLatin9(t *testing.T) {
+	body := func(enc, text string) string {
+		return "<?xml version=\"1.0\" encoding=\"" + enc + "\"?>" +
+			`<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>` +
+			"<PingResponse xmlns=\"http://example.test/ns\"><PingResult>" + text + "</PingResult></PingResponse></soap:Body></soap:Envelope>"
+	}
+	for _, tc := range []struct{ enc, in, want string }{
+		{"windows-1252", "\x80 \x93hola\x94 \x96", "€ “hola” –"},
+		{"ISO-8859-15", "\xa4 \xbd", "€ œ"},
+		{"ISO-8859-1", "\xa4 \xf1", "¤ ñ"},
+	} {
+		srv := server(t, 0, body(tc.enc, tc.in), nil)
+		var resp pong
+		if err := Call(context.Background(), nil, srv.URL, &ping{}, &resp); err != nil || resp.Result != tc.want {
+			t.Errorf("%s: %q %v, quiero %q", tc.enc, resp.Result, err, tc.want)
+		}
+	}
+}
+
+func TestTemporary408y425(t *testing.T) {
+	for _, st := range []int{408, 425} {
+		srv := server(t, st, "<html>x</html>", nil)
+		var resp pong
+		err := Call(context.Background(), nil, srv.URL, &ping{}, &resp)
+		var te *arca.TransportError
+		if !errors.As(err, &te) || !te.Temporary {
+			t.Errorf("HTTP %d debería ser temporario: %v", st, err)
+		}
+	}
+}

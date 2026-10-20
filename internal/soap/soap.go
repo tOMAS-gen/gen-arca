@@ -130,9 +130,14 @@ func once(ctx context.Context, hc *http.Client, url, action string, body []byte,
 	return nil
 }
 
-// temporaryStatus: 5xx y 429 valen un reintento; los 4xx y los 2xx sin SOAP, no.
+// temporaryStatus: 5xx, 408 (timeout del servidor), 425 y 429 valen un reintento; los
+// demás 4xx y los 2xx sin SOAP, no.
 func temporaryStatus(status int) bool {
-	return status >= 500 || status == http.StatusTooManyRequests
+	switch status {
+	case http.StatusRequestTimeout, http.StatusTooEarly, http.StatusTooManyRequests:
+		return true
+	}
+	return status >= 500
 }
 
 func decode(b []byte, v any) error {

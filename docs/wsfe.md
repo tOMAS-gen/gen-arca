@@ -35,7 +35,7 @@ El servicio es ASMX (.NET): exige el header `SOAPAction` con `Namespace + operac
 | `CUIT` | — | CUIT emisora (la del certificado, o la representada). Va en `Auth.Cuit` de cada pedido |
 | `URL` | según `Env` | Para tests |
 | `HTTPClient` | timeout 30 s | Cliente HTTP |
-| `OnEvents` | `nil` | Recibe los `Events` que ARCA agrega a una respuesta correcta (avisos de mantenimiento, cambios normativos): `func(op string, events []Message)`. Si no se configura se descartan; con una respuesta de error van en `*Error.Events`. |
+| `OnEvents` | `nil` | Recibe los `Events` que ARCA agrega a una respuesta correcta (avisos de mantenimiento, cambios normativos): `func(op string, events []Message)`. Si no se configura se descartan; con una respuesta de error van en `*Error.Events`. También se entregan cuando la consulta no tiene resultados (602). Desde la puerta única: `genarca.Config.OnEvents`. |
 
 `auth` suele ser el `*wsaa.Client` (`g.Auth`). Pide el ticket del servicio `wsfe` en cada llamada autenticada; WSAA lo cachea.
 

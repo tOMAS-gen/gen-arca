@@ -278,13 +278,18 @@ func TestBuildTRAZonaFija(t *testing.T) {
 // issuedBy arma un certificado emitido por una AC con ese CN (como las de ARCA).
 func issuedBy(t *testing.T, issuerCN string) (certPEM, keyPEM []byte) {
 	t.Helper()
+	return issuedBySubject(t, issuerCN, pkix.Name{CommonName: "genstock2", SerialNumber: "CUIT 20436823658"})
+}
+
+func issuedBySubject(t *testing.T, issuerCN string, subject pkix.Name) (certPEM, keyPEM []byte) {
+	t.Helper()
 	caKey, _ := rsa.GenerateKey(rand.Reader, 2048)
 	caTpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: issuerCN, Organization: []string{"AFIP"}},
 		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(24 * time.Hour), IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign}
 	caDER, _ := x509.CreateCertificate(rand.Reader, caTpl, caTpl, &caKey.PublicKey, caKey)
 	ca, _ := x509.ParseCertificate(caDER)
 	key, _ := rsa.GenerateKey(rand.Reader, 2048)
-	tpl := &x509.Certificate{SerialNumber: big.NewInt(2), Subject: pkix.Name{CommonName: "genstock2", SerialNumber: "CUIT 20436823658"},
+	tpl := &x509.Certificate{SerialNumber: big.NewInt(2), Subject: subject,
 		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(24 * time.Hour)}
 	der, _ := x509.CreateCertificate(rand.Reader, tpl, ca, &key.PublicKey, caKey)
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}),
@@ -551,5 +556,33 @@ func TestSaveFallaNoPierdeElTicket(t *testing.T) {
 	}
 	if hits.Load() != 1 || saveErr == nil {
 		t.Errorf("logins %d (quiero 1), aviso de store %v", hits.Load(), saveErr)
+	}
+}
+
+func TestNewExigeCUITEnElCertificado(t *testing.T) {
+	// Sin CUIT en el subject la clave del Store sería 0 para todos: colisiones.
+	c, k := issuedBySubject(t, "Computadores Test", pkix.Name{CommonName: "sin-cuit"})
+	if _, err := New(Config{CertPEM: c, KeyPEM: k}); err == nil || !strings.Contains(err.Error(), "CUIT") {
+		t.Errorf("certificado sin CUIT: %v", err)
+	}
+	if _, err := New(Config{CertPEM: c, KeyPEM: k, AllowUnknownIssuer: true}); err != nil {
+		t.Errorf("con AllowUnknownIssuer (tests) se acepta: %v", err)
+	}
+}
+
+func TestLoginGuardaEnElStore(t *testing.T) {
+	// Login público no deja el ticket fuera del caché: si no, el Ticket siguiente
+	// recibiría alreadyAuthenticated.
+	var hits atomic.Int32
+	srv := slowWSAA(t, &hits, nil)
+	certPEM, keyPEM := testCredentials(t)
+	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
+	store := NewMemoryStore()
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Store: store, Now: func() time.Time { return now }})
+	if _, err := c.Login(context.Background(), "wsfe"); err != nil {
+		t.Fatal(err)
+	}
+	if tk, err := c.Ticket(context.Background(), "wsfe"); err != nil || tk.Token != "TOKEN123" || hits.Load() != 1 {
+		t.Fatalf("Ticket después de Login: %+v %v (logins %d)", tk, err, hits.Load())
 	}
 }

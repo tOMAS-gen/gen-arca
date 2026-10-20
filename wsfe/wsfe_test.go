@@ -559,3 +559,13 @@ func TestCallReintentaSoloConsultas(t *testing.T) {
 		}
 	})
 }
+
+func TestOnEventsConSinResultados(t *testing.T) {
+	var events []Message
+	c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: server(t, "FEParamGetPtosVenta_602_events.xml", nil).URL,
+		OnEvents: func(_ string, ev []Message) { events = ev }})
+	rows, err := c.FEParamGetPtosVenta(context.Background())
+	if err != nil || len(rows) != 0 || len(events) != 1 || events[0].Code != 2 {
+		t.Fatalf("602 con eventos: %v %v %+v", rows, err, events)
+	}
+}

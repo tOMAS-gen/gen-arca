@@ -112,10 +112,10 @@ func TestParseRef(t *testing.T) {
 }
 
 func TestReadInvoice(t *testing.T) {
-	if inv, err := readInvoice(writeFile(t, "ok.json", facturaC)); err != nil || inv.PointOfSale != 1 || len(inv.Items) != 1 {
+	if inv, err := readInvoice(writeFile(t, "ok.json", facturaC), nil); err != nil || inv.PointOfSale != 1 || len(inv.Items) != 1 {
 		t.Errorf("ok: %+v %v", inv, err)
 	}
-	if _, err := readInvoice(writeFile(t, "mal.json", `{"pointOfSale": 1, "itemz": []}`)); err == nil || !strings.Contains(err.Error(), "itemz") {
+	if _, err := readInvoice(writeFile(t, "mal.json", `{"pointOfSale": 1, "itemz": []}`), nil); err == nil || !strings.Contains(err.Error(), "itemz") {
 		t.Errorf("campo desconocido: %v", err)
 	}
 }
@@ -212,5 +212,25 @@ func TestInvoiceRetry(t *testing.T) {
 	}
 	if _, err := readUnconfirmed(writeFile(t, "x.json", `{"ref":{"class":"C","pointOfSale":1}}`)); err == nil {
 		t.Error("JSON sin número debía fallar")
+	}
+}
+
+func TestConfirmacionStdinYTilde(t *testing.T) {
+	file := writeFile(t, "f.json", facturaC)
+	a, out, fw := testApp(t, arca.Production, "sí\n")
+	if err := a.run([]string{"invoice", "-issuer", "C", "issue", file}); err != nil || fw.issued != 1 {
+		t.Fatalf("«sí» con tilde debía confirmar: %v (emitidos %d) %s", err, fw.issued, out.String())
+	}
+	// El comprobante por stdin no deja leer la confirmación: en producción exige -yes.
+	a2, _, fw2 := testApp(t, arca.Production, facturaC)
+	err := a2.run([]string{"invoice", "-issuer", "C", "issue", "-"})
+	if err == nil || !strings.Contains(err.Error(), "-yes") || fw2.issued != 0 {
+		t.Fatalf("stdin en producción sin -yes: %v (emitidos %d)", err, fw2.issued)
+	}
+}
+
+func TestReadInvoiceStdin(t *testing.T) {
+	if inv, err := readInvoice("-", strings.NewReader(facturaC)); err != nil || inv.PointOfSale != 1 {
+		t.Errorf("stdin: %+v %v", inv, err)
 	}
 }

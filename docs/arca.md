@@ -155,7 +155,7 @@ No hubo respuesta SOAP válida: red caída, timeout, HTTP 5xx, página HTML de m
 | `URL` | Endpoint llamado |
 | `Status` | Código HTTP; 0 si no hubo respuesta |
 | `Body` | Fragmento de la respuesta (hasta 300 caracteres) cuando no era SOAP |
-| `Temporary` | `true` si vale la pena reintentar: red, timeout del cliente HTTP, 5xx, 429. `false` con un 4xx o cuando el `context` se canceló o venció |
+| `Temporary` | `true` si vale la pena reintentar: red, timeout del cliente HTTP, 5xx, 408, 425, 429. `false` con un 4xx o cuando el `context` se canceló o venció |
 | `Err` | Error de origen; `Unwrap()` lo expone: `errors.Is(err, context.DeadlineExceeded)` funciona |
 
 **Reintentos.** Las operaciones de consulta (padrón, `FEParamGet*`, `FECompConsultar`, `FECompUltimoAutorizado`, `FEDummy`) reintentan solas hasta 2 veces ante un `TransportError` temporario, con espera de 0,5 s y 1 s, siempre que el `context` siga vivo. **Nunca se reintentan** `FECAESolicitar` (podría emitir dos veces) ni `LoginCms` (si la respuesta se perdió, el ticket ya existe y WSAA respondería `alreadyAuthenticated`). Para esas dos, el conector o el adaptador deciden qué hacer con el error (ver [invoices.md](invoices.md#errores)).
@@ -167,7 +167,7 @@ if errors.As(err, &te) && te.Temporary {
 }
 ```
 
-Todas las llamadas usan un cliente HTTP con timeout de 30 s si no se configura otro (nunca `http.DefaultClient`), mandan `User-Agent: gen-arca/<versión>`, aceptan respuestas en UTF-8 o ISO-8859-1 y descartan respuestas de más de 8 MiB.
+Todas las llamadas usan un cliente HTTP con timeout de 30 s si no se configura otro (nunca `http.DefaultClient`), mandan `User-Agent: gen-arca/<versión>`, aceptan respuestas en UTF-8, ISO-8859-1, ISO-8859-15 o windows-1252 y descartan respuestas de más de 8 MiB.
 
 ---
 

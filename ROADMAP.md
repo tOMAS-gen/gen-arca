@@ -83,6 +83,7 @@ Auditoría del conector y del adaptador, y lo que faltaba para operar en producc
 - [x] Banco de homologación: `all` no emite; casos negativos (`Expect`); `-yes-emit` en producción; token oculto; matriz completa de emisión (C y RI), rechazos esperados y recuperación; `-future`
 - [x] CLI: confirmación en producción (`-yes`), `invoice resolve`
 - [x] Docs por paquete, tabla única de errores en `docs/arca.md`, checklist «Antes de la primera factura real» en el README
+- [x] Revisión final independiente y cierre de todos sus hallazgos (crítico, importantes y menores): ticket de WSAA que no se pierde, `Retry` sin duplicados, lock de `FileStore` seguro, numeración con plazo, Fault de servidor recuperable, `OnEvents` en la puerta, windows-1252/latin9, 408/425
 
 ## Etapa 4 — Servicio HTTP
 

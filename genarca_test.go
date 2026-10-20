@@ -25,6 +25,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/customers"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
+	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
 
 // credentials arma un cert.Dir con un certificado emitido por una AC falsa que
@@ -161,6 +162,9 @@ type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
+// wsfeFixture es lo que responde arcaFalsa a cualquier pedido a wsfe.
+var wsfeFixture = "FEParamGetPtosVenta.xml"
+
 // arcaFalsa responde a WSAA, al padrón y a wsfe con fixtures según el host, y guarda
 // los pedidos. Así se prueba el cableado de genarca.New sin red.
 func arcaFalsa(t *testing.T) (*http.Client, *[]string) {
@@ -183,7 +187,7 @@ func arcaFalsa(t *testing.T) (*http.Client, *[]string) {
 		case strings.Contains(r.URL.Path, "constancia"):
 			body = fixture("padron/constancia/testdata/getPersona_v2.xml")
 		case strings.Contains(r.URL.Path, "wsfev1"):
-			body = fixture("wsfe/testdata/FEParamGetPtosVenta.xml")
+			body = fixture("wsfe/testdata/" + wsfeFixture)
 		default:
 			return nil, fmt.Errorf("host inesperado %s", r.URL)
 		}
@@ -268,5 +272,21 @@ func TestNewCredentialsRespetaTicketStore(t *testing.T) {
 	}
 	if files, _ := filepath.Glob(filepath.Join(string(d), "ta", "*.json")); len(files) != 0 {
 		t.Errorf("no debía escribir en la carpeta: %v", files)
+	}
+}
+
+func TestNewOnEvents(t *testing.T) {
+	wsfeFixture = "FEParamGetPtosVenta_602_events.xml"
+	defer func() { wsfeFixture = "FEParamGetPtosVenta.xml" }()
+	d := credentials(t, "Computadores Test")
+	hc, _ := arcaFalsa(t)
+	var got []string
+	g, err := genarca.New(genarca.Config{Credentials: string(d), HTTPClient: hc, IssuerCategory: customers.Monotax,
+		OnEvents: func(op string, ev []wsfe.Message) { got = append(got, op) }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := g.Invoices.Issuer(context.Background()); err != nil || len(got) != 1 || got[0] != "FEParamGetPtosVenta" {
+		t.Fatalf("OnEvents desde genarca: %v %v", got, err)
 	}
 }

@@ -128,6 +128,9 @@ func New(cfg Config) (*Client, error) {
 	} else if !cfg.AllowUnknownIssuer {
 		return nil, fmt.Errorf("wsaa: el certificado no fue emitido por ARCA (emisor %q); para certificados de prueba usar AllowUnknownIssuer", cert.Issuer.CommonName)
 	}
+	if certCUIT(cert) == 0 && !cfg.AllowUnknownIssuer {
+		return nil, fmt.Errorf("wsaa: el certificado no tiene la CUIT en el subject (serialNumber «CUIT …»): los de ARCA siempre la tienen")
+	}
 	c := &Client{
 		url:    cfg.URL,
 		hc:     cfg.HTTPClient,
@@ -220,7 +223,7 @@ func (c *Client) Ticket(ctx context.Context, service string) (*arca.Ticket, erro
 	// hasta 12 h (coe.alreadyAuthenticated). Tienen su propio plazo.
 	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), loginTimeout)
 	defer cancel()
-	t, err := c.Login(lctx, service)
+	t, err := c.login(lctx, service)
 	if err != nil {
 		var we *Error
 		if errors.As(err, &we) && IsAlreadyAuthenticated(err) {
@@ -234,15 +237,7 @@ func (c *Client) Ticket(ctx context.Context, service string) (*arca.Ticket, erro
 		}
 		return nil, err
 	}
-	if err := c.store.Save(lctx, k, t); err != nil {
-		// No se pudo persistir: se usa igual y queda en memoria del Client.
-		c.mu.Lock()
-		c.mem[k] = t
-		c.mu.Unlock()
-		if c.onStoreErr != nil {
-			c.onStoreErr(k, err)
-		}
-	}
+	c.save(lctx, k, t) // si el Store falla, queda en memoria del Client
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -315,8 +310,32 @@ func (c *Client) noticeDue(now time.Time) *CertExpiry {
 	return &e
 }
 
-// Login pide siempre un ticket nuevo a WSAA (sin caché). Preferir Ticket.
+// Login pide siempre un ticket nuevo a WSAA (sin mirar el caché) y lo guarda en el
+// Store, así el Ticket siguiente lo reutiliza. Preferir Ticket: si ya hay un ticket
+// vigente, WSAA responde coe.alreadyAuthenticated.
 func (c *Client) Login(ctx context.Context, service string) (*arca.Ticket, error) {
+	t, err := c.login(ctx, service)
+	if err != nil {
+		return nil, err
+	}
+	c.save(ctx, c.Key(service), t)
+	return t, nil
+}
+
+// save guarda el ticket en el Store; si falla, lo deja en memoria del Client y avisa.
+func (c *Client) save(ctx context.Context, k Key, t *arca.Ticket) {
+	if err := c.store.Save(ctx, k, t); err != nil {
+		c.mu.Lock()
+		c.mem[k] = t
+		c.mu.Unlock()
+		if c.onStoreErr != nil {
+			c.onStoreErr(k, err)
+		}
+	}
+}
+
+// login pide el ticket a WSAA, sin caché ni Store.
+func (c *Client) login(ctx context.Context, service string) (*arca.Ticket, error) {
 	if err := c.checkCert(c.now()); err != nil {
 		return nil, err
 	}

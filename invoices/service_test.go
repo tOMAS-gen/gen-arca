@@ -1034,3 +1034,12 @@ func TestIssueErrorDeCredencialesNoEsSinConfirmar(t *testing.T) {
 		t.Fatalf("esperaba wsfe.ErrAuth sin enviar: %v (envíos %d)", err, f.calls["FECAESolicitar"])
 	}
 }
+
+func TestOnEventsLlegaAInvoices(t *testing.T) {
+	var events []wsfe.Message
+	f := &fakeARCA{ptos: "FEParamGetPtosVenta_602_events.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax, OnEvents: func(_ string, ev []wsfe.Message) { events = ev }})
+	if _, err := s.Issuer(context.Background()); err != nil || len(events) != 1 {
+		t.Fatalf("eventos: %v %+v", err, events)
+	}
+}

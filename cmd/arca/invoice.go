@@ -102,7 +102,7 @@ func (a *app) invoice(args []string) error {
 		if err != nil {
 			return err
 		}
-		inv, err := readInvoice(rest[1])
+		inv, err := readInvoice(rest[1], a.in)
 		if err != nil {
 			return err
 		}
@@ -114,7 +114,10 @@ func (a *app) invoice(args []string) error {
 		if len(rest) != 1 {
 			return fmt.Errorf("invoice %s: indicar el archivo JSON con el comprobante", sub)
 		}
-		inv, err := readInvoice(rest[0])
+		if sub == "issue" && rest[0] == "-" && a.env == arca.Production && !*yes {
+			return errors.New("con el comprobante por la entrada estándar no se puede pedir confirmación: en producción usar -yes")
+		}
+		inv, err := readInvoice(rest[0], a.in)
 		if err != nil {
 			return err
 		}
@@ -140,7 +143,7 @@ func (a *app) confirm(yes bool, what string) error {
 	}
 	fmt.Fprintf(a.out, "Vas a %s en PRODUCCIÓN. Escribí 'si' para confirmar: ", what)
 	line, _ := bufio.NewReader(a.in).ReadString('\n')
-	if strings.ToLower(strings.TrimSpace(line)) != "si" {
+	if ans := strings.ToLower(strings.TrimSpace(line)); ans != "si" && ans != "sí" {
 		return errors.New("cancelado: no se emitió nada")
 	}
 	return nil
@@ -257,12 +260,12 @@ func parseRef(sub string, args []string, withNumber bool) (invoices.Ref, error) 
 	return ref, nil
 }
 
-// readInvoice carga un invoices.Invoice desde un archivo JSON ("-" lee la entrada estándar).
-func readInvoice(path string) (*invoices.Invoice, error) {
+// readInvoice carga un invoices.Invoice desde un archivo JSON ("-" lee stdin).
+func readInvoice(path string, stdin io.Reader) (*invoices.Invoice, error) {
 	var data []byte
 	var err error
 	if path == "-" {
-		data, err = io.ReadAll(os.Stdin)
+		data, err = io.ReadAll(stdin)
 	} else {
 		data, err = os.ReadFile(path)
 	}

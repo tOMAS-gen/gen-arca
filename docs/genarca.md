@@ -33,6 +33,7 @@ res, err := g.Invoices.Issue(ctx, invoices.Invoice{PointOfSale: 1, Customer: *c,
 | `FinalConsumerIDThreshold` | `invoices.DefaultFinalConsumerIDThreshold` (RG 5700: $10.000.000) | Monto desde el cual hay que identificar al consumidor final. |
 | `OnCertExpiring` | `nil` | Aviso cuando el certificado está por vencer, 30 días antes. Ver [wsaa.md](wsaa.md#config). |
 | `HTTPClient` | timeout 30 s | Cliente HTTP para todas las llamadas. |
+| `OnEvents` | `nil` | Avisos que ARCA agrega a las respuestas de factura electrónica (mantenimientos, cambios normativos): `func(op string, events []wsfe.Message)`. |
 | `IssuerCategory` | se consulta al padrón | Condición frente al IVA del emisor para facturar (`customers.Monotax`, `customers.RegisteredVAT`…). **Obligatoria en homologación**: el padrón de prueba no tiene la CUIT real. Ver [invoices.md](invoices.md#el-emisor-manda). |
 
 ## `New(cfg Config) (*Client, error)`

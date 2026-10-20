@@ -48,7 +48,7 @@ auth, err := wsaa.New(cfg)
 
 Crea el cliente y valida el certificado y la clave, y que el certificado sea del ambiente pedido: lo emitió «Computadores Test» (homologación) o «Computadores» (producción). Un certificado de otro emisor se rechaza salvo `AllowUnknownIssuer`.
 
-**Errores:** PEM inválido, clave ilegible, certificado del otro ambiente o de un emisor desconocido.
+**Errores:** PEM inválido, clave ilegible, certificado del otro ambiente, de un emisor desconocido o sin CUIT en el subject (los de ARCA siempre la tienen; para certificados de prueba, `AllowUnknownIssuer`).
 
 ## `(*Client) Ticket(ctx, service string) (*arca.Ticket, error)`
 
@@ -73,7 +73,7 @@ t, err := auth.Ticket(ctx, a4.Service)
 
 ## `(*Client) Login(ctx, service string) (*arca.Ticket, error)`
 
-Pide **siempre** un ticket nuevo, sin caché. Si se llama dos veces en 12 horas, ARCA responde `coe.alreadyAuthenticated`. Solo para casos especiales; preferir `Ticket`.
+Pide **siempre** un ticket nuevo, sin mirar el caché, y lo guarda en el `Store` (el `Ticket` siguiente lo reutiliza). Si ya hay un ticket vigente, ARCA responde `coe.alreadyAuthenticated`. Solo para casos especiales; preferir `Ticket`.
 
 ## `(*Client) CertExpiry() CertExpiry`
 
@@ -190,4 +190,4 @@ func (s *SQLStore) Save(ctx context.Context, k wsaa.Key, t *arca.Ticket) error {
 }
 ```
 
-Para `Locker` sirve un lock de la base (`pg_advisory_xact_lock`, `SELECT … FOR UPDATE` sobre la fila, `SET NX` con vencimiento en Redis). Los tickets son credenciales: proteger la tabla.
+Para `Locker` sirve un lock de la base que se pueda tomar y soltar en dos llamadas: en PostgreSQL, `pg_advisory_lock(hashtext(key))` y `pg_advisory_unlock` sobre **una misma conexión** reservada con `db.Conn(ctx)` (que `unlock` cierra); en Redis, `SET key token NX PX 120000` y borrar solo si el valor sigue siendo el token. (`pg_advisory_xact_lock` exige mantener una transacción abierta durante el login.) Los tickets son credenciales: proteger la tabla.

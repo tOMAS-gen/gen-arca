@@ -67,7 +67,7 @@ Facturación con el módulo `Invoices` ([invoices.md](invoices.md)). `-issuer` f
 | `issuer` | Emisor: condición, clases que puede emitir, puntos de venta (JSON) |
 | `next -pos N -class A\|B\|C [-kind invoice\|credit\|debit]` | Próximo número a emitir |
 | `preview ARCHIVO.json` | Calcula y valida el comprobante sin emitir: clase, subtotal, IVA por alícuota, total, avisos |
-| `[-yes] issue ARCHIVO.json` | **Emite** y devuelve el CAE, vencimiento, número y observaciones. En producción muestra clase y total y pide escribir `si`; `-yes` lo saltea (scripts) |
+| `[-yes] issue ARCHIVO.json` | **Emite** y devuelve el CAE, vencimiento, número y observaciones. En producción muestra clase y total y pide escribir `si` (o `sí`); `-yes` lo saltea (scripts). Con el comprobante por la entrada estándar (`-`), en producción hace falta `-yes` |
 | `get -pos N -class A\|B\|C [-kind …] NUMERO` | Comprobante emitido (CAE, totales, receptor) |
 | `[-yes] cancel -pos N -class A\|B\|C [-kind invoice\|debit] NUMERO` | Nota de crédito espejo del comprobante. En producción pide confirmación salvo `-yes` |
 | `[-yes] retry ARCHIVO.json COMPROBANTE.json` | Reemite una emisión sin confirmar con el **mismo número**: si el original entró tarde lo devuelve, si no emite. Es la única forma segura de reemitir |

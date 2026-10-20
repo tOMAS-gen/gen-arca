@@ -47,6 +47,9 @@ type Config struct {
 	IssuerCategory customers.Category
 	// FinalConsumerIDThreshold reemplaza DefaultFinalConsumerIDThreshold si no es 0.
 	FinalConsumerIDThreshold float64
+	// OnEvents recibe los avisos que ARCA agrega a las respuestas de wsfe (mantenimientos,
+	// cambios normativos). Opcional; ver wsfe.Config.OnEvents.
+	OnEvents func(op string, events []wsfe.Message)
 	// URL del servicio wsfe, para tests.
 	URL string
 }
@@ -73,7 +76,7 @@ type Service struct {
 // New crea el servicio; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Service {
 	s := &Service{
-		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, URL: cfg.URL, HTTPClient: cfg.HTTPClient}),
+		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, URL: cfg.URL, HTTPClient: cfg.HTTPClient, OnEvents: cfg.OnEvents}),
 		customers: cfg.Customers, cuit: cfg.CUIT, issuerCat: cfg.IssuerCategory,
 		threshold: cfg.FinalConsumerIDThreshold, now: time.Now, sleep: sleepCtx,
 		seq: map[[2]int]chan struct{}{},

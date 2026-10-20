@@ -18,6 +18,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/customers"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
+	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
 
 // Config configura la librería.
@@ -48,8 +49,11 @@ type Config struct {
 	OnCertExpiring func(wsaa.CertExpiry)
 	// HTTPClient opcional para todas las llamadas a ARCA.
 	HTTPClient *http.Client
+	// OnEvents recibe los avisos que ARCA agrega a las respuestas de factura electrónica
+	// (mantenimientos programados, cambios normativos). Opcional.
+	OnEvents func(op string, events []wsfe.Message)
 	// IssuerCategory fija la condición frente al IVA del emisor para facturar. Si falta,
-	// Invoices la busca en el padrón con la CUIT del certificado. Necesaria en
+	// Invoices la busca en el padrón con la CUIT emisora (Config.CUIT o la del certificado). Necesaria en
 	// homologación: el padrón de prueba no tiene la CUIT real.
 	IssuerCategory customers.Category
 }
@@ -108,7 +112,7 @@ func New(cfg Config) (*Client, error) {
 		Customers: cust,
 		Invoices: invoices.New(auth, invoices.Config{
 			Env: env, CUIT: cuit, HTTPClient: cfg.HTTPClient, Customers: cust, IssuerCategory: cfg.IssuerCategory,
-			FinalConsumerIDThreshold: cfg.FinalConsumerIDThreshold,
+			FinalConsumerIDThreshold: cfg.FinalConsumerIDThreshold, OnEvents: cfg.OnEvents,
 		}),
 		Auth: auth,
 		Env:  env,

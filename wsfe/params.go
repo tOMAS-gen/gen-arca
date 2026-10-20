@@ -27,6 +27,9 @@ func list[T any](ctx context.Context, c *Client, op string, req any) ([]T, error
 		return nil, err
 	}
 	if len(resp.Result.Errors) == 1 && resp.Result.Errors[0].Code == CodeNoData {
+		if len(resp.Result.Events) > 0 && c.onEvents != nil {
+			c.onEvents(op, resp.Result.Events)
+		}
 		return nil, nil
 	}
 	if err := c.checkErrors(op, resp.Result.Errors, resp.Result.Events); err != nil {
