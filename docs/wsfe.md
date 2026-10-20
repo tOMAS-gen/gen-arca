@@ -57,7 +57,7 @@ Pide la autorización (CAE) de uno o más comprobantes del mismo tipo y punto de
 
 - **Aprobado:** `resp.Approved()` es `true` y cada `FeDetResp[i]` trae `CAE` y `CAEFchVto`. Puede traer `Observaciones` informativas (ej. 10217, leyenda a imprimir cuando se le factura A a un monotributista).
 - **Rechazado por comprobante:** `Resultado "R"` (o `"P"` si fue un lote con aprobados y rechazados), `CAE` vacío y los motivos en `FeDetResp[i].Observaciones` (ej. 10016 número no coincide con el próximo, 10030 CUIT no registrada). **No es error de Go**: la respuesta se devuelve para que quien llama decida.
-- **Rechazado el pedido entero:** `*Error` con `Errors` (ej. 10002 cantidad de registros, 1005 punto de venta no empadronado, 600/601 token).
+- **Rechazado el pedido entero:** `*Error` con `Errors` (ej. 10002 cantidad de registros, 1005 punto de venta no empadronado, 600/601 token). Visto en homologación: un **número salteado** también viene así (`Errors` 10016), no como observación.
 
 ```go
 res, err := c.FECAESolicitar(ctx, wsfe.CAERequest{

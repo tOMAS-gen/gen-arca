@@ -287,7 +287,7 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) 
 		if err != nil {
 			return nil, err
 		}
-		if err := s.checkDateAfterLast(ctx, p, n); err != nil {
+		if err := s.checkDateAfterLast(ctx, p, n, false); err != nil {
 			return nil, err
 		}
 		p.det.CbteDesde, p.det.CbteHasta = n, n
@@ -304,6 +304,16 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) 
 				return nil, err
 			case errors.As(err, &we) && we.AuthFailure():
 				return nil, fmt.Errorf("invoices: credenciales rechazadas al emitir %s: %w", ref, err)
+			case errors.As(err, &we) && we.Has(wsfe.CodeNumberNotNext):
+				// ARCA manda el 10016 de número salteado en Errors (visto en homologación).
+				if !renumbered {
+					renumbered = true
+					continue
+				}
+				if err := s.checkDateAfterLast(ctx, p, n, true); err != nil {
+					return nil, err
+				}
+				return nil, &RejectedError{Ref: ref, Errors: we.Errors, Events: we.Events}
 			case errors.As(err, &we) && we.Has(wsfe.CodeActiveTransaction):
 				if !waited {
 					waited = true
@@ -339,9 +349,16 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) 
 		}
 		d := resp.FeDetResp[0]
 		if !resp.Approved() || d.Resultado != "A" || d.CAE == "" {
-			if hasCode(d.Observaciones, wsfe.CodeNumberNotNext) && !renumbered {
-				renumbered = true // otro proceso emitió entre nuestro NextNumber y el envío
-				continue
+			if hasCode(d.Observaciones, wsfe.CodeNumberNotNext) {
+				if !renumbered {
+					renumbered = true // otro proceso emitió entre nuestro NextNumber y el envío
+					continue
+				}
+				// Sigue 10016 con el número correcto: es la fecha. ARCA exige que no sea
+				// anterior a la del último comprobante (que puede estar en el futuro).
+				if err := s.checkDateAfterLast(ctx, p, n, true); err != nil {
+					return nil, err
+				}
 			}
 			return nil, &RejectedError{Ref: ref, Observations: d.Observaciones, Events: resp.Events}
 		}
@@ -367,9 +384,11 @@ func hasCode(msgs []wsfe.Message, code int) bool {
 }
 
 // checkDateAfterLast: ARCA rechaza (10016) una fecha anterior a la del último comprobante
-// del punto de venta y tipo. Solo se consulta cuando la fecha está en el pasado.
-func (s *Service) checkDateAfterLast(ctx context.Context, p *prepared, n int64) error {
-	if n <= 1 || !p.date.Before(day(s.now())) {
+// del punto de venta y tipo, aunque esa fecha esté en el futuro. Para no consultar en
+// cada emisión, solo se mira cuando la fecha está en el pasado o cuando ARCA ya
+// respondió 10016 con el número correcto (force).
+func (s *Service) checkDateAfterLast(ctx context.Context, p *prepared, n int64, force bool) error {
+	if n <= 1 || (!force && !p.date.Before(day(s.now()))) {
 		return nil
 	}
 	prev, err := s.fe.FECompConsultar(ctx, p.code, p.pos, n-1)
@@ -381,7 +400,7 @@ func (s *Service) checkDateAfterLast(ctx context.Context, p *prepared, n int64) 
 		return fmt.Errorf("invoices: último comprobante emitido: %w", err)
 	}
 	if last, err := wsfe.ParseDate(prev.CbteFch); err == nil && !last.IsZero() && p.date.Before(day(last)) {
-		return &ValidationError{Problems: []string{fmt.Sprintf("la fecha %s es anterior a la del último comprobante emitido (%s); ARCA la rechaza", p.date.Format(time.DateOnly), day(last).Format(time.DateOnly))}}
+		return &ValidationError{Problems: []string{fmt.Sprintf("la fecha %s es anterior a la del último comprobante emitido en el punto de venta %d (%s); ARCA exige fechas no decrecientes: usar esa fecha o una posterior", p.date.Format(time.DateOnly), p.pos, day(last).Format(time.DateOnly))}}
 	}
 	return nil
 }

@@ -32,6 +32,9 @@ type Kit struct {
 	// YesEmit autoriza a emitir comprobantes en producción (-yes-emit). En homologación
 	// no hace falta.
 	YesEmit bool
+	// Future habilita el caso de fecha adelantada (-future): ARCA después rechaza fechas
+	// anteriores en ese punto de venta y tipo hasta ese día, así que no se corre por defecto.
+	Future bool
 
 	auth    *wsaa.Client
 	cuit    int64
@@ -47,9 +50,10 @@ func Setup() *Kit {
 	pos := flag.Int("pos", 1, "punto de venta para facturación")
 	issuer := flag.String("issuer", "C", "condición del emisor para facturar: C (monotributista, factura C) | RI (responsable inscripto, A y B)")
 	yesEmit := flag.Bool("yes-emit", false, "en producción: sí, emitir comprobantes reales")
+	future := flag.Bool("future", false, "emitir también con fecha adelantada (bloquea fechas anteriores en ese tipo hasta ese día)")
 	flag.Parse()
 	_, file, _, _ := runtime.Caller(0) // homologacion/internal/devkit/devkit.go
-	k := &Kit{Env: arca.Testing, Root: filepath.Join(filepath.Dir(file), "..", ".."), Set: *set, Pos: *pos, Issuer: *issuer, Args: flag.Args(), YesEmit: *yesEmit}
+	k := &Kit{Env: arca.Testing, Root: filepath.Join(filepath.Dir(file), "..", ".."), Set: *set, Pos: *pos, Issuer: *issuer, Args: flag.Args(), YesEmit: *yesEmit, Future: *future}
 	if *prod {
 		k.Env = arca.Production
 	}

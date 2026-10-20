@@ -15,7 +15,7 @@ go run ./constancia -set todas   # constancia: 30 CUITs de prueba + GetPersonaLi
 go run ./customers -set todas    # módulo Customers: condición frente al IVA de cada CUIT (y por DNI)
 go run ./a13                     # padrón A13: GetPersonaV2 y búsqueda por DNI (requiere autorización)
 go run ./wsfe [-pos 1]           # factura electrónica: estado, tablas de códigos, puntos de venta, último autorizado (no emite)
-go run ./invoices [-issuer C|RI] # módulo Invoices: EMITE comprobantes de prueba (factura, Get, Cancel, servicios; con RI también A y NC parcial). Es el único que emite
+go run ./invoices [-issuer C|RI] # módulo Invoices: EMITE comprobantes de prueba: la matriz de casos (ver abajo), los rechazos esperados de ARCA y la recuperación tras perder la respuesta. Es el único que emite
 
 go run ./hist                                  # qué hay guardado
 go run ./hist a4.GetPersona/20002460123        # última respuesta + cambios vs la anterior
@@ -39,6 +39,17 @@ Si hubo errores, el programa termina con código 1.
 La CUIT de prueba `20002307554` falla en homologación con `No es posible calcular el id AT`. Es un problema de los datos de ARCA (visto el 2026-10-18) y la muestra no la usa. Sigue incluida en `fisicas` y `todas` para detectar si ARCA lo corrige. Si va dentro de un `GetPersonaList`, hace fallar toda la lista.
 
 `-pos` es el punto de venta para facturar (default 1) y `-issuer` la condición del emisor: `C` (monotributista, default: factura C) o `RI` (responsable inscripto: facturas A y B). Hace falta porque el padrón de homologación no tiene la CUIT real del certificado.
+
+### Matriz de emisión (`invoices`)
+
+`internal/scenario/invoices_cases.go` es una tabla: cada caso arma un comprobante (o anula/consulta uno emitido antes) y dice si debe emitir o fallar. Con `-issuer C` emite clase C y con `RI` clases A y B; los casos `Only` corren solo con ese emisor. Cubre: consumidor final sin identificar, con DNI, CUIT y CUIL; productos, servicios y ambos; dos alícuotas con descuentos; todas las alícuotas (0, 2,5, 5, 10,5, 21, 27); ítems exentos y no gravados; tributos de todos los tipos; factura A a responsable inscripto y a monotributista (observación 10217); notas de crédito y débito, parciales, por período (`RelatedPeriod`) y anulaciones con `Cancel` (también de servicios); `Get`; condiciones de receptor poco comunes (exploratorios); y los casos que la librería debe frenar sin llamar a ARCA (consumidor final sobre el monto de la RG 5700, factura A sin CUIT, fecha fuera de ventana o anterior al último comprobante, nota sin asociado, productos con fechas de servicio).
+
+Después corren los **rechazos esperados de ARCA** con el conector `wsfe` directo (10016, 10013, 10071, 10048, 10246/10245, 602) y la **recuperación**: un transporte que descarta la respuesta de `FECAESolicitar` (la librería debe recuperar el CAE con `Recovered`), `Resolve` sobre ese comprobante, y un envío que nunca sale (`UnconfirmedError` con `Checked`).
+
+Cosas de ARCA que condicionan el banco:
+- **Fechas no decrecientes.** Por punto de venta y tipo, ARCA rechaza (10016) un comprobante con fecha anterior al último emitido. Por eso `fecha-ayer` es un caso negativo, y la factura con **fecha adelantada** solo corre con `-future`: después de ella, ese tipo no acepta fechas anteriores hasta ese día (usar otro `-pos` o esperar).
+- Los CUIT **exentos** de prueba no están en el padrón de wsfe de homologación (10015): el caso `exento` espera ese rechazo.
+- Cada corrida emite unos 20 (C) o 35 (RI) comprobantes de prueba en homologación.
 
 `-prod` corre contra producción. En ese caso hay que pasar las CUITs por argumento. **`invoices` emite comprobantes reales**: en producción se omite salvo que se pase `-yes-emit`. `all` nunca emite.
 

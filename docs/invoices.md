@@ -260,13 +260,38 @@ Emitir no es idempotente: si se reenvía un pedido que ARCA ya procesó, sale un
 
 ---
 
-## Verificado en homologación (2026-10-18)
+## Verificado en homologación (2026-10-20)
 
-`homologacion/invoices` (`-issuer C` y `-issuer RI`, punto de venta 1): factura C a consumidor final con dos alícuotas y descuentos (CAE), su anulación con `Cancel`, factura C de servicios a un DNI, factura B a consumidor final con IVA contenido, su anulación, factura A a la CUIT de prueba 20002460123 con dos alícuotas y una percepción (CAE con observación 10217) y nota de crédito A parcial con `Issue`. Totales iguales a los esperados a mano. ARCA devuelve `CondicionIVAReceptorId` al consultar, así que `Cancel` siempre lo tiene.
+`homologacion/invoices` corre una matriz de casos (`internal/scenario/invoices_cases.go`) con `-issuer C` (monotributista, clase C) y `-issuer RI` (responsable inscripto, A y B), más los rechazos esperados de ARCA y la recuperación tras perder la respuesta. Última corrida completa: 2026-10-20, punto de venta 2, todo ✓ (C: 33 casos; RI: 49).
 
-Tablas confirmadas (conector): alícuotas 3/4/5/6/8/9, tributos, condición frente al IVA (coincide con `customers`), `FEParamGetPtosVenta` vacío en homologación aunque se autorice con el punto de venta 1. Detalle en [wsfe.md](wsfe.md).
+| Caso | C | RI | Resultado |
+|---|---|---|---|
+| Consumidor final sin identificar, dos alícuotas, descuentos; `Get`; `Cancel` | C | B | CAE; la NC espejo coincide |
+| Servicios a DNI (período y vencimiento); `Cancel` de servicios | C | B | CAE; la NC lleva vencimiento hoy |
+| Productos y servicios (`Both`) | C | B | CAE |
+| Consumidor final con CUIT y con CUIL | C | B | CAE (`DocTipo` 80 y 86) |
+| Tributos (percepción IIBB + tasa municipal) | C | B | CAE; `ImpTrib` correcto |
+| Total = monto RG 5700 a DNI | C | B | CAE (identificado se emite) |
+| Nota de débito, NC parcial, NC por período (`RelatedPeriod`) | C | B | CAE |
+| Factura A a responsable inscripto (2 alícuotas + percepción); NC parcial y ND A | — | A | CAE |
+| **Factura A a monotributista**, a monotributista social y a trabajador promovido; `Cancel` | — | A | CAE **con observación 10217** (leyenda del crédito fiscal, RG 5003) en `Notes` |
+| A con ítems exentos y no gravados (`ImpOpEx`, `ImpTotConc`) | — | A | CAE |
+| A con las seis alícuotas (0, 2,5, 5, 10,5, 21, 27) | — | A | CAE |
+| B solo con alícuota 0 (`Iva{3}`) | — | B | CAE |
+| B con tributos 1–6 y con 8, 9, 99 | — | B | CAE |
+| B a no alcanzado (15); B a no categorizado (7) con percepción 13 | B | B | CAE |
+| **Recuperación**: se descarta la respuesta de `FECAESolicitar` | C | B | `Issued{Recovered: true}` con el CAE real; `Resolve` lo encuentra |
+| Envío que nunca sale | C | B | `*UnconfirmedError{Checked: true}`, sin saltar el número |
+| Exento (20200083394 y 20203032723) | ✗ | ✗ | **Rechazo 10015 de ARCA**: los CUIT exentos de prueba no están en el padrón de wsfe de homologación (dato de ARCA) |
+| Fecha de ayer (ya se emitió hoy) | ✗ | ✗ | `*ValidationError` local: fecha anterior a la del último comprobante |
+| CF sin identificar ≥ RG 5700; A sin CUIT; fecha fuera de ventana; nota sin asociado; productos con fechas de servicio; asociado de otra clase | ✗ | ✗ | `*ValidationError`, sin llamar a ARCA |
 
----
+Rechazos de ARCA con el conector directo (`wsfe.FECAESolicitar`), todos como se esperaba: 10016 número salteado (**viene en `Errors`, no como observación**); 10013 factura A con `DocTipo` 99 (más 10015 y 10243); 10071 `Iva` en C (más 10047 y 10048); 10048 total inconsistente; **10246 sin `CondicionIVAReceptorId`: homologación ya lo rechaza** (no solo observa 10245); 602 al consultar un número inexistente (`ErrNotFound`).
+
+Reglas de ARCA confirmadas que la librería aplica:
+- **Fechas no decrecientes** por punto de venta y tipo: un comprobante con fecha anterior a la del último emitido se rechaza con 10016, aunque el número sea correcto. Vale también si el último tenía fecha adelantada: ese tipo no acepta fechas anteriores hasta ese día. Por eso en producción no conviene adelantar fechas. La librería lo detecta antes de enviar (fecha en el pasado) o al recibir 10016 con el número correcto, y lo explica en `*ValidationError`.
+- `FEParamGetPtosVenta` vacío en homologación aunque se autorice con los puntos de venta 1 y 2.
+- ARCA devuelve `CondicionIVAReceptorId` al consultar, así que `Cancel` siempre lo tiene.
 
 ## Referencia: qué datos pide ARCA
 

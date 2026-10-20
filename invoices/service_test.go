@@ -753,6 +753,19 @@ func TestFechaAnteriorAlUltimo(t *testing.T) {
 	}
 }
 
+func TestFechaDeHoyAnteriorAlUltimoFuturo(t *testing.T) {
+	// Se emitió un comprobante con fecha adelantada; ARCA rechaza los de hoy con 10016
+	// aunque el número sea correcto. La librería lo explica como un problema de fecha.
+	f := &fakeARCA{last: 5, cae: "FECAESolicitar_rechazada.xml", consulta: "FECompConsultar_hoy.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	s.now = func() time.Time { return time.Date(2026, 10, 17, 15, 0, 0, 0, arca.ART) } // el último (fixture) es del 18
+	_, err := s.Issue(context.Background(), Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}})
+	var ve *ValidationError
+	if !errors.As(err, &ve) || !strings.Contains(err.Error(), "2026-10-18") || f.calls["FECAESolicitar"] != 2 {
+		t.Fatalf("esperaba validación de fecha tras 10016 persistente: %v (emisiones %d)", err, f.calls["FECAESolicitar"])
+	}
+}
+
 func TestRelatedPeriod(t *testing.T) {
 	f := &fakeARCA{last: 9}
 	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
@@ -808,5 +821,37 @@ func TestIssuerViaPadron(t *testing.T) {
 	s2 := newService(t, &fakeARCA{}, Config{Customers: cust2})
 	if _, err := s2.Issuer(context.Background()); err == nil || !strings.Contains(err.Error(), "IssuerCategory") {
 		t.Errorf("fuera del padrón: %v", err)
+	}
+}
+
+func TestIssueReintenta10016EnErrors(t *testing.T) {
+	// ARCA (visto en homologación) devuelve el 10016 de número salteado en Errors, no como
+	// observación: también ahí hay que volver a numerar y reenviar una vez.
+	f := &fakeARCA{last: 3, script: []string{"FECAESolicitar_10016.xml", ""}}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	res, err := s.Issue(context.Background(), inv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.calls["FECAESolicitar"] != 2 || res.Ref.Number != 4 {
+		t.Errorf("emisiones %d, número %d", f.calls["FECAESolicitar"], res.Ref.Number)
+	}
+	// Persistente con fecha de hoy y último en el futuro: validación de fecha.
+	f2 := &fakeARCA{last: 5, cae: "FECAESolicitar_10016.xml", consulta: "FECompConsultar_hoy.xml"}
+	s2 := newService(t, f2, Config{IssuerCategory: customers.Monotax})
+	s2.now = func() time.Time { return time.Date(2026, 10, 17, 15, 0, 0, 0, arca.ART) }
+	_, err = s2.Issue(context.Background(), inv)
+	var ve *ValidationError
+	if !errors.As(err, &ve) || !strings.Contains(err.Error(), "2026-10-18") {
+		t.Errorf("10016 persistente por fecha: %v", err)
+	}
+	// Persistente sin problema de fecha: rechazo.
+	f3 := &fakeARCA{last: 5, cae: "FECAESolicitar_10016.xml", consulta: "FECompConsultar.xml"}
+	s3 := newService(t, f3, Config{IssuerCategory: customers.Monotax})
+	_, err = s3.Issue(context.Background(), inv)
+	var rej *RejectedError
+	if !errors.As(err, &rej) || !rej.Has(10016) || f3.calls["FECAESolicitar"] != 2 {
+		t.Errorf("10016 persistente: %v (emisiones %d)", err, f3.calls["FECAESolicitar"])
 	}
 }
