@@ -66,8 +66,9 @@ La condición sale de `Config.IssuerCategory` o, si falta, del padrón con la CU
 | `Discount` | float64 | Descuento global en %, prorrateado en todos los ítems |
 | `Service` | `*ServicePeriod{From, To, DueDate}` | Obligatorio si `Concept` no es `Products`; no se admite con `Products` |
 | `Taxes` | `[]Tax` | Otros tributos: `{Kind, Description, Base, Rate, Amount}`. `Amount` 0 se calcula como `Base × Rate` |
-| `Date` | time.Time | Fecha del comprobante. Cero = hoy (hora argentina). Ventana de ARCA: ±5 días (productos), ±10 (servicios), sin pasar al mes siguiente |
-| `Related` | `*Ref` | Comprobante que ajusta una nota. Obligatorio en notas; no se admite en facturas. Si no trae `Date`, la librería la consulta |
+| `Date` | time.Time | Fecha del comprobante. Cero = hoy. Se toma el **día calendario en hora argentina**, en cualquier zona que venga (`2026-10-19T01:00Z` es el 18). Ventana de ARCA: ±5 días (productos), ±10 (servicios), sin pasar al mes siguiente ni ser anterior al último comprobante emitido |
+| `Related` | `*Ref` | Comprobante que ajusta una nota. Si no trae `Date`, la librería la consulta. No se admite en facturas |
+| `RelatedPeriod` | `*Period{From, To}` | Período de los comprobantes que ajusta una nota (RG 4540: bonificaciones o descuentos globales), en vez de uno en particular. En notas va `Related` **o** `RelatedPeriod`; `To` no puede ser posterior a la fecha de la nota |
 | `ExpectedTotal` | float64 | Total que calculó el sistema. Si difiere en más de 0,01 del calculado, `Preview` e `Issue` fallan |
 
 ### `Item`
@@ -130,7 +131,7 @@ Calcula y valida sin emitir. Solo llama a ARCA la primera vez (el emisor). Devue
 
 ### `Issue(ctx, inv Invoice) (*Issued, error)`
 
-Valida y calcula (como `Preview`), completa la fecha del comprobante asociado si falta, pide el próximo número a ARCA, emite y devuelve:
+Valida y calcula (como `Preview`), completa la fecha del comprobante asociado si falta, pide el próximo número a ARCA, emite y devuelve. Las emisiones de un mismo punto de venta y tipo se numeran **de a una** dentro del proceso (no chocan entre sí); si otro proceso emitió entre medio, ARCA responde 10016 y la librería vuelve a numerar y reenvía una vez.
 
 | Campo de `Issued` | Qué es |
 |---|---|
@@ -140,9 +141,9 @@ Valida y calcula (como `Preview`), completa la fecha del comprobante asociado si
 | `Totals` | Los mismos de `Preview` |
 | `Notes` | Observaciones de ARCA sobre el comprobante aprobado, `{Code, Text}`. Ej. 10217: leyenda del crédito fiscal cuando se le factura A a un monotributista. Imprimir el texto tal como viene |
 | `Customer` | Documento del receptor con que se emitió |
-| `Recovered` | `true` si la respuesta de ARCA se perdió (timeout) y el CAE se recuperó consultando el comprobante |
+| `Recovered` | `true` si la respuesta de ARCA se perdió (timeout, error interno) y el CAE se recuperó consultando el comprobante |
 
-Errores: `*ValidationError` (no se envió), `*RejectedError` (ARCA lo rechazó), o el error de conexión si no se pudo confirmar ni recuperar: en ese caso **verificar con `Get` antes de reintentar**, para no saltar un número.
+Errores: `*ValidationError` (no se envió), `*RejectedError` (ARCA lo rechazó), `*UnconfirmedError` (se envió y no se pudo saber qué pasó: ver [Reintentos y recuperación](#reintentos-y-recuperación)), o el error de ARCA, WSAA o red.
 
 ### `NextNumber(ctx, pos int, class Class, kind Kind) (int64, error)`
 
@@ -152,9 +153,13 @@ El próximo número para ese punto de venta, clase y tipo: el último autorizado
 
 Consulta un comprobante emitido: CAE, fecha, totales (reconstruidos de los importes de ARCA) y receptor. `ErrNotFound` si no existe. Sirve para recuperar un CAE tras un timeout.
 
+### `Resolve(ctx, u *UnconfirmedError) (*Issued, error)`
+
+Averigua qué pasó con una emisión sin confirmar: `Issued` con `Recovered` si ARCA la autorizó, `*RejectedError` si la rechazó, `ErrNotFound` si no la tiene y `ErrNumberTaken` si ese número es de otro comprobante (en los dos últimos casos se puede volver a emitir), u otro error si no se pudo consultar. El `UnconfirmedError` es serializable (JSON), así que se puede guardar y resolver desde otro proceso o más tarde.
+
 ### `Cancel(ctx, ref Ref) (*Issued, error)`
 
-Anula un comprobante emitiendo la **nota de crédito espejo**: mismos importes, IVA por alícuota, tributos, concepto y receptor, asociada al original. Solo facturas y notas de débito (una nota de crédito se ajusta con una de débito vía `Issue`). La condición frente al IVA del receptor sale de lo que guardó ARCA (lo devuelve en la consulta), si no del padrón (receptor con CUIT/CUIL) o consumidor final si estaba sin identificar; si no se puede saber, `*ValidationError`: emitir la nota con `Issue{Kind: CreditNote, Related: &ref, Customer: …}`.
+Anula un comprobante emitiendo la **nota de crédito espejo**: mismos importes, IVA por alícuota, tributos, concepto y receptor, asociada al original, con fecha de hoy. Si el original era de servicios, lleva su período y vencimiento de pago **hoy** (ARCA exige que no sea anterior a la fecha de la nota). Pasa por las mismas validaciones que `Issue` (punto de venta habilitado, receptor distinto del emisor…). Solo facturas y notas de débito (una nota de crédito se ajusta con una de débito vía `Issue`). La condición frente al IVA del receptor sale de lo que guardó ARCA (lo devuelve en la consulta), si no del padrón (receptor con CUIT/CUIL) o consumidor final si estaba sin identificar; si no se puede saber, `*ValidationError`: emitir la nota con `Issue{Kind: CreditNote, Related: &ref, Customer: …}`.
 
 Para una nota **parcial** (devolver un ítem), usar `Issue` con `Kind: CreditNote`, `Related` y los ítems a acreditar.
 
@@ -169,6 +174,8 @@ Aritmética exacta (`math/big`); se redondea una sola vez por alícuota, a centa
 3. Por alícuota: `Base = round(Σ neto)` y `IVA = round(Σ bruto) − Base`, así el total coincide con lo que suma el sistema. Si eso se aparta de `Base × alícuota` más que la tolerancia de ARCA (0,01), se usa `round(Base × alícuota)`.
 4. Exentos y no gravados van a sus importes. Tributos: `Amount`, o `round(Base × Rate)`.
 5. `Total = NotTaxed + Subtotal + Exempt + OtherTaxes + VAT`.
+
+**Fechas.** Toda fecha (`Date`, `Service.*`, `Related.Date`, `RelatedPeriod.*`) se toma como día calendario en hora argentina, en cualquier zona que venga; la validación y lo que se envía usan el mismo día.
 
 **Clase C (monotributista o exento):** los precios son finales. El `VAT` de los ítems se ignora, todo va al subtotal y no se envía IVA (ARCA lo rechaza, error 10071). Así el sistema carga los ítems igual para cualquier emisor.
 
@@ -197,8 +204,8 @@ Códigos: factura A 1 / B 6 / C 11, nota de débito 2 / 7 / 12, nota de crédito
 - cliente sin condición frente al IVA; clase A con documento que no es CUIT (10013); receptor igual al emisor (10069);
 - consumidor final sin identificar con total ≥ `FinalConsumerIDThreshold` (RG 5700: $10.000.000);
 - servicios sin `Service`, productos con `Service`, período invertido, vencimiento de pago anterior a la fecha;
-- nota sin `Related`, `Related` de otra clase (10040), factura con `Related`;
-- fecha fuera de la ventana (±5 días productos, ±10 servicios) o que pasa al mes siguiente;
+- nota sin `Related` ni `RelatedPeriod`, o con los dos; `Related` de otra clase (10040); `RelatedPeriod` invertido o que termina después de la nota (10207/10208); factura con `Related` o `RelatedPeriod` (10198);
+- fecha fuera de la ventana (±5 días productos, ±10 servicios), que pasa al mes siguiente, o anterior a la del último comprobante emitido (solo se consulta si la fecha está en el pasado);
 - total ≤ 0; `ExpectedTotal` distinto del calculado (±0,01);
 - punto de venta faltante, bloqueado o no habilitado (si ARCA informó la lista).
 
@@ -209,23 +216,47 @@ Avisos (`Warnings`, no bloquean): puntos de venta no verificables; factura A a m
 | Error | Cuándo | Qué trae |
 |---|---|---|
 | `*ValidationError` | El comprobante no se puede emitir tal como está. No se llamó a ARCA | `Problems []string` |
-| `*RejectedError` | ARCA lo rechazó | `Ref` (con el número que se intentó), `Errors` (del pedido) y `Observations` (del comprobante), `[]wsfe.Message{Code, Msg}`; `Has(code)` |
-| `ErrNotFound` | `Get`/`Cancel` de un comprobante que ARCA no tiene | — |
-| otro | Error de ARCA, WSAA o red (ej. emisión sin confirmar) | el error original |
+| `*RejectedError` | ARCA lo rechazó | `Ref` (con el número que se intentó), `Errors` (del pedido) y `Observations` (del comprobante), `[]wsfe.Message{Code, Msg}`; `Events` (avisos); `Has(code)` |
+| `*UnconfirmedError` | Se envió y no llegó respuesta (red, timeout, 500/501) y la consulta posterior no lo encontró o no se pudo hacer | `Ref`, `Customer`, `Total`, `Concept` (para `Resolve`), `Checked` (`true`: ARCA consultada y no lo tiene), `Err` (causa; `Unwrap`) |
+| `ErrNotFound` | `Get`/`Cancel`/`Resolve` de un comprobante que ARCA no tiene | — |
+| `ErrNumberTaken` | `Resolve`: el número es de otro comprobante | — |
+| `*wsfe.Error` | ARCA ocupado (502 dos veces seguidas), ticket o CUIT representada rechazados (600/601) | `Transient()`, `AuthFailure()` |
+| otro | `*arca.Fault`, `*wsaa.Error`, `*arca.TransportError` de una consulta | el error original |
 
 ```go
 res, err := g.Invoices.Issue(ctx, inv)
 var val *invoices.ValidationError
 var rej *invoices.RejectedError
+var unc *invoices.UnconfirmedError
 switch {
 case errors.As(err, &val):
 	// mostrar val.Problems y corregir
 case errors.As(err, &rej):
-	// rej.Has(10016): numeración; rej.Observations: motivos de ARCA
+	// rej.Observations: motivos de ARCA
+case errors.As(err, &unc):
+	// guardar unc; más tarde g.Invoices.Resolve(ctx, unc)
 case err != nil:
-	// conexión: g.Invoices.Get(ctx, ref) antes de reintentar
+	// ARCA caído u ocupado, credenciales: reintentar más tarde o revisar
 }
 ```
+
+## Reintentos y recuperación
+
+Emitir no es idempotente: si se reenvía un pedido que ARCA ya procesó, sale una factura duplicada. Por eso `Issue` no reintenta a ciegas; distingue cada caso:
+
+| Qué pasó | Qué hace la librería | Qué hacer |
+|---|---|---|
+| ARCA rechaza con **10016** (otro proceso emitió entre el número pedido y el envío) | Vuelve a numerar y reenvía **una vez** | Nada |
+| **502** «transacción activa» (ARCA ocupado; nada se emitió) | Espera 2 s y reenvía una vez; si se repite, `*wsfe.Error` con `Transient()` | Reintentar más tarde |
+| **500/501**, red, timeout, respuesta ilegible (no se sabe si ARCA lo recibió) | Consulta el comprobante hasta 3 veces (0 s, +2 s, +5 s), con plazo propio, aunque el `context` del que llamó haya vencido. Si está autorizado con los mismos datos → `Issued{Recovered: true}`. Si está rechazado → `*RejectedError`. Si el número lo ocupa otro comprobante → el nuestro no entró: vuelve a numerar y reenvía una vez | Nada |
+| Lo anterior y ARCA **no lo tiene** | `*UnconfirmedError{Checked: true}` | Casi seguro no se procesó: `Resolve` una vez más y, si da `ErrNotFound`, volver a emitir |
+| Lo anterior y **tampoco se pudo consultar** | `*UnconfirmedError{Checked: false}` | Guardar el error y `Resolve` cuando ARCA responda; **no** reintentar `Issue` antes |
+| **600/601** (ticket o CUIT representada), `*arca.Fault` | El error tal cual | Revisar credenciales o delegación |
+| Cualquier otro `Errors` u `Observaciones` | `*RejectedError` | Corregir y reemitir |
+
+**Varias instancias.** La numeración se serializa dentro del proceso. Entre instancias no hay lock (ARCA no lo ofrece): si dos emiten a la vez por el mismo punto de venta y tipo, una recibe 10016 y la librería la reenvía sola. Si eso es frecuente, conviene un punto de venta por instancia.
+
+**Después de un reinicio.** Un `UnconfirmedError` guardado (JSON) se resuelve con `Resolve` desde cualquier proceso que tenga el mismo certificado.
 
 ---
 

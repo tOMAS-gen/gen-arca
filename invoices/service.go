@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strings"
 	"sync"
@@ -22,10 +23,19 @@ const DefaultFinalConsumerIDThreshold = 10_000_000
 // volver a consultarlo.
 const issuerTTL = time.Hour
 
+// Recuperación tras un envío sin respuesta: se consulta el comprobante hasta tres veces
+// (enseguida, a los 2 s y a los 5 s más), cada una con su propio plazo, sin depender del
+// contexto del que llamó (que pudo ser lo que venció).
+var (
+	recoveryWaits   = []time.Duration{0, 2 * time.Second, 5 * time.Second}
+	recoveryTimeout = 20 * time.Second
+	busyWait        = 2 * time.Second // espera antes de reenviar tras un 502 «transacción activa»
+)
+
 // Config configura el servicio.
 type Config struct {
 	Env arca.Environment
-	// CUIT emisora: la del certificado.
+	// CUIT emisora: la del certificado, o la representada.
 	CUIT int64
 	// HTTPClient opcional para las llamadas a ARCA.
 	HTTPClient *http.Client
@@ -41,7 +51,8 @@ type Config struct {
 	URL string
 }
 
-// Service emite y consulta comprobantes.
+// Service emite y consulta comprobantes. Es seguro para uso concurrente: las emisiones
+// de un mismo punto de venta y tipo se numeran de a una.
 type Service struct {
 	fe        *wsfe.Client
 	customers *customers.Service
@@ -49,10 +60,14 @@ type Service struct {
 	issuerCat customers.Category
 	threshold float64
 	now       func() time.Time
+	sleep     func(ctx context.Context, d time.Duration) error
 
-	mu       sync.Mutex
+	mu       sync.Mutex // protege issuer e issuerAt; no se mantiene durante la red
 	issuer   *Issuer
 	issuerAt time.Time
+
+	seqMu sync.Mutex
+	seq   map[[2]int]*sync.Mutex // (punto de venta, tipo) → lock de numeración
 }
 
 // New crea el servicio; auth suele ser un *wsaa.Client.
@@ -60,7 +75,8 @@ func New(auth arca.TicketProvider, cfg Config) *Service {
 	s := &Service{
 		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, URL: cfg.URL, HTTPClient: cfg.HTTPClient}),
 		customers: cfg.Customers, cuit: cfg.CUIT, issuerCat: cfg.IssuerCategory,
-		threshold: cfg.FinalConsumerIDThreshold, now: time.Now,
+		threshold: cfg.FinalConsumerIDThreshold, now: time.Now, sleep: sleepCtx,
+		seq: map[[2]int]*sync.Mutex{},
 	}
 	if s.threshold == 0 {
 		s.threshold = DefaultFinalConsumerIDThreshold
@@ -68,14 +84,26 @@ func New(auth arca.TicketProvider, cfg Config) *Service {
 	return s
 }
 
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}
+
 // Issuer devuelve el emisor: su condición frente al IVA (IssuerCategory, o la del padrón
-// para la CUIT del certificado), las clases que puede emitir y los puntos de venta
-// habilitados según ARCA. Se recuerda una hora.
+// para la CUIT emisora), las clases que puede emitir y los puntos de venta habilitados
+// según ARCA. Se recuerda una hora.
 func (s *Service) Issuer(ctx context.Context) (*Issuer, error) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.issuer != nil && s.now().Sub(s.issuerAt) < issuerTTL {
-		return s.issuer, nil
+	cached, at := s.issuer, s.issuerAt
+	s.mu.Unlock()
+	if cached != nil && s.now().Sub(at) < issuerTTL {
+		return cached, nil
 	}
 	cat := s.issuerCat
 	if cat == customers.Unknown {
@@ -106,19 +134,22 @@ func (s *Service) Issuer(ctx context.Context) (*Issuer, error) {
 	for _, p := range pts {
 		iss.PointsOfSale = append(iss.PointsOfSale, PointOfSale{Number: p.Nro, Blocked: p.Bloqueado == "S", Kind: p.EmisionTipo})
 	}
+	s.mu.Lock()
 	s.issuer, s.issuerAt = iss, s.now()
+	s.mu.Unlock()
 	return iss, nil
 }
 
 // prepared es un comprobante validado y calculado, listo para enviar.
 type prepared struct {
-	class  Class
-	kind   Kind
-	code   int
-	pos    int
-	date   time.Time
-	totals Totals
-	det    wsfe.DetRequest
+	class   Class
+	kind    Kind
+	concept Concept
+	code    int
+	pos     int
+	date    time.Time // día calendario en hora argentina
+	totals  Totals
+	det     wsfe.DetRequest
 }
 
 func (s *Service) prepare(ctx context.Context, inv *Invoice) (*prepared, error) {
@@ -131,9 +162,9 @@ func (s *Service) prepare(ctx context.Context, inv *Invoice) (*prepared, error) 
 		return nil, &ValidationError{Problems: []string{err.Error()}}
 	}
 	now := s.now().In(arca.ART)
-	date := inv.Date
-	if date.IsZero() {
-		date = now
+	date := day(now)
+	if !inv.Date.IsZero() {
+		date = day(inv.Date)
 	}
 	a, problems := calc(inv, class)
 	warnings, more := validate(inv, iss, class, a, date, now, s.threshold)
@@ -142,12 +173,21 @@ func (s *Service) prepare(ctx context.Context, inv *Invoice) (*prepared, error) 
 	}
 	code := typeCode(class, inv.Kind)
 	return &prepared{
-		class: class, kind: inv.Kind, code: code, pos: inv.PointOfSale, date: date,
+		class: class, kind: inv.Kind, concept: inv.Concept, code: code, pos: inv.PointOfSale, date: date,
 		totals: a.totals(code, warnings), det: s.detail(inv, a, date),
 	}, nil
 }
 
-// detail traduce el comprobante calculado a los campos de ARCA.
+// dateOf formatea el día calendario argentino de t para ARCA; cero da "".
+func dateOf(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return wsfe.Date(day(t))
+}
+
+// detail traduce el comprobante calculado a los campos de ARCA. Las fechas van siempre
+// como día calendario en hora argentina, sea cual sea la zona en que vinieron.
 func (s *Service) detail(inv *Invoice, a *amounts, date time.Time) wsfe.DetRequest {
 	c := inv.Customer
 	det := wsfe.DetRequest{
@@ -161,10 +201,13 @@ func (s *Service) detail(inv *Invoice, a *amounts, date time.Time) wsfe.DetReque
 		det.DocNro = 0
 	}
 	if inv.Concept != Products && inv.Service != nil {
-		det.FchServDesde, det.FchServHasta, det.FchVtoPago = wsfe.Date(inv.Service.From), wsfe.Date(inv.Service.To), wsfe.Date(inv.Service.DueDate)
+		det.FchServDesde, det.FchServHasta, det.FchVtoPago = dateOf(inv.Service.From), dateOf(inv.Service.To), dateOf(inv.Service.DueDate)
 	}
 	if r := inv.Related; r != nil {
-		det.CbtesAsoc = wsfe.CbtesAsoc{{Tipo: typeCode(r.Class, r.Kind), PtoVta: r.PointOfSale, Nro: r.Number, Cuit: s.cuit, CbteFch: wsfe.Date(r.Date)}}
+		det.CbtesAsoc = wsfe.CbtesAsoc{{Tipo: typeCode(r.Class, r.Kind), PtoVta: r.PointOfSale, Nro: r.Number, Cuit: s.cuit, CbteFch: dateOf(r.Date)}}
+	}
+	if p := inv.RelatedPeriod; p != nil {
+		det.PeriodoAsoc = &wsfe.PeriodoAsoc{FchDesde: dateOf(p.From), FchHasta: dateOf(p.To)}
 	}
 	return det
 }
@@ -196,8 +239,8 @@ func (s *Service) NextNumber(ctx context.Context, pos int, class Class, kind Kin
 }
 
 // Issue valida, numera y emite el comprobante, y devuelve el CAE. Errores:
-// *ValidationError (no se envió), *RejectedError (ARCA lo rechazó), o el error de
-// conexión si no se pudo confirmar la emisión y tampoco recuperarla.
+// *ValidationError (no se envió), *RejectedError (ARCA lo rechazó), *UnconfirmedError
+// (se envió y no se pudo saber qué pasó: ver Resolve), o el error de ARCA, WSAA o red.
 func (s *Service) Issue(ctx context.Context, inv Invoice) (*Issued, error) {
 	p, err := s.prepare(ctx, &inv)
 	if err != nil {
@@ -213,53 +256,230 @@ func (s *Service) Issue(ctx context.Context, inv Invoice) (*Issued, error) {
 	return s.send(ctx, p, inv.Customer.TaxID)
 }
 
-// send numera, emite y traduce la respuesta. Si el envío no se pudo confirmar (timeout),
-// busca el comprobante en ARCA antes de dar error.
-func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) (*Issued, error) {
-	n, err := s.NextNumber(ctx, p.pos, p.class, p.kind)
-	if err != nil {
-		return nil, err
+// seqLock es el lock de numeración de un punto de venta y tipo: dos emisiones del mismo
+// par piden el número y envían de a una, así no chocan (10016).
+func (s *Service) seqLock(pos, code int) *sync.Mutex {
+	s.seqMu.Lock()
+	defer s.seqMu.Unlock()
+	k := [2]int{pos, code}
+	l, ok := s.seq[k]
+	if !ok {
+		l = &sync.Mutex{}
+		s.seq[k] = l
 	}
-	p.det.CbteDesde, p.det.CbteHasta = n, n
-	ref := Ref{Class: p.class, Kind: p.kind, PointOfSale: p.pos, Number: n, Date: day(p.date)}
-	resp, err := s.fe.FECAESolicitar(ctx, wsfe.CAERequest{
-		FeCabReq: wsfe.CabRequest{PtoVta: p.pos, CbteTipo: p.code},
-		FeDetReq: []wsfe.DetRequest{p.det},
-	})
-	if err != nil {
-		var we *wsfe.Error
-		if errors.As(err, &we) {
-			return nil, &RejectedError{Ref: ref, Errors: we.Errors}
-		}
-		var f *arca.Fault
-		if errors.As(err, &f) {
+	return l
+}
+
+// send numera, emite y traduce la respuesta. Qué hace con cada problema:
+//   - 10016 (otro proceso emitió entre medio) o número ocupado: vuelve a numerar y reenvía una vez;
+//   - 502 (ARCA ocupado, nada se emitió): espera 2 s y reenvía una vez;
+//   - 500/501, red o timeout (no se sabe si ARCA lo recibió): busca el comprobante en ARCA
+//     (recover) y, si no está, devuelve *UnconfirmedError sin saltar el número;
+//   - 600/601 o un Fault: el error tal cual;
+//   - cualquier otro Errors u Observaciones: *RejectedError.
+func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) (*Issued, error) {
+	l := s.seqLock(p.pos, p.code)
+	l.Lock()
+	defer l.Unlock()
+	var renumbered, waited bool
+	for {
+		n, err := s.NextNumber(ctx, p.pos, p.class, p.kind)
+		if err != nil {
 			return nil, err
 		}
-		// No se sabe si ARCA lo recibió: buscarlo para no saltar el número al reintentar.
-		if got, gerr := s.fe.FECompConsultar(ctx, p.code, p.pos, n); gerr == nil && got.DocNro == p.det.DocNro && got.ImpTotal == p.det.ImpTotal {
-			out := s.issued(got, ref)
-			out.Recovered = true
-			out.Totals.Warnings = p.totals.Warnings
-			return out, nil
+		if err := s.checkDateAfterLast(ctx, p, n); err != nil {
+			return nil, err
 		}
-		return nil, fmt.Errorf("invoices: no se pudo confirmar la emisión de %s: %w; verificar con Get antes de reintentar", ref, err)
+		p.det.CbteDesde, p.det.CbteHasta = n, n
+		ref := Ref{Class: p.class, Kind: p.kind, PointOfSale: p.pos, Number: n, Date: p.date}
+		resp, err := s.fe.FECAESolicitar(ctx, wsfe.CAERequest{
+			FeCabReq: wsfe.CabRequest{PtoVta: p.pos, CbteTipo: p.code},
+			FeDetReq: []wsfe.DetRequest{p.det},
+		})
+		if err != nil {
+			var we *wsfe.Error
+			var f *arca.Fault
+			switch {
+			case errors.As(err, &f):
+				return nil, err
+			case errors.As(err, &we) && we.AuthFailure():
+				return nil, fmt.Errorf("invoices: credenciales rechazadas al emitir %s: %w", ref, err)
+			case errors.As(err, &we) && we.Has(wsfe.CodeActiveTransaction):
+				if !waited {
+					waited = true
+					if err := s.sleep(ctx, busyWait); err != nil {
+						return nil, err
+					}
+					continue
+				}
+				return nil, fmt.Errorf("invoices: ARCA ocupado (transacción activa) al emitir %s, reintentar más tarde: %w", ref, err)
+			case errors.As(err, &we) && !we.Transient():
+				return nil, &RejectedError{Ref: ref, Errors: we.Errors, Events: we.Events}
+			}
+			// Red, timeout, respuesta ilegible o error interno de ARCA: no se sabe si lo recibió.
+			got, outcome, rerr := s.recover(ctx, true, p.match(n))
+			switch outcome {
+			case recovered:
+				out := s.issued(got, ref)
+				out.Recovered = true
+				out.Totals.Warnings = p.totals.Warnings
+				return out, nil
+			case recoveredRejected:
+				return nil, &RejectedError{Ref: ref, Observations: got.Observaciones}
+			case numberTaken:
+				if !renumbered {
+					renumbered = true
+					continue
+				}
+			}
+			return nil, &UnconfirmedError{Ref: ref, Customer: taxID, Total: p.totals.Total, Concept: p.concept, Checked: rerr == nil, Err: errors.Join(err, rerr)}
+		}
+		if len(resp.FeDetResp) == 0 {
+			return nil, fmt.Errorf("invoices: ARCA respondió sin detalle para %s (resultado %q)", ref, resp.FeCabResp.Resultado)
+		}
+		d := resp.FeDetResp[0]
+		if !resp.Approved() || d.Resultado != "A" || d.CAE == "" {
+			if hasCode(d.Observaciones, wsfe.CodeNumberNotNext) && !renumbered {
+				renumbered = true // otro proceso emitió entre nuestro NextNumber y el envío
+				continue
+			}
+			return nil, &RejectedError{Ref: ref, Observations: d.Observaciones, Events: resp.Events}
+		}
+		if fch, err := wsfe.ParseDate(d.CbteFch); err == nil && !fch.IsZero() {
+			ref.Date = fch
+		}
+		exp, _ := wsfe.ParseDate(d.CAEFchVto)
+		out := &Issued{Ref: ref, CAE: d.CAE, CAEExpires: exp, Date: ref.Date, Totals: p.totals, Customer: taxID}
+		for _, o := range d.Observaciones {
+			out.Notes = append(out.Notes, Note{Code: o.Code, Text: o.Msg})
+		}
+		return out, nil
 	}
-	if len(resp.FeDetResp) == 0 {
-		return nil, fmt.Errorf("invoices: ARCA respondió sin detalle para %s (resultado %q)", ref, resp.FeCabResp.Resultado)
+}
+
+func hasCode(msgs []wsfe.Message, code int) bool {
+	for _, m := range msgs {
+		if m.Code == code {
+			return true
+		}
 	}
-	d := resp.FeDetResp[0]
-	if !resp.Approved() || d.Resultado != "A" || d.CAE == "" {
-		return nil, &RejectedError{Ref: ref, Observations: d.Observaciones}
+	return false
+}
+
+// checkDateAfterLast: ARCA rechaza (10016) una fecha anterior a la del último comprobante
+// del punto de venta y tipo. Solo se consulta cuando la fecha está en el pasado.
+func (s *Service) checkDateAfterLast(ctx context.Context, p *prepared, n int64) error {
+	if n <= 1 || !p.date.Before(day(s.now())) {
+		return nil
 	}
-	if fch, err := wsfe.ParseDate(d.CbteFch); err == nil && !fch.IsZero() {
-		ref.Date = fch
+	prev, err := s.fe.FECompConsultar(ctx, p.code, p.pos, n-1)
+	if err != nil {
+		var we *wsfe.Error
+		if errors.Is(err, wsfe.ErrNoData) || (errors.As(err, &we) && we.NoData()) {
+			return nil
+		}
+		return fmt.Errorf("invoices: último comprobante emitido: %w", err)
 	}
-	exp, _ := wsfe.ParseDate(d.CAEFchVto)
-	out := &Issued{Ref: ref, CAE: d.CAE, CAEExpires: exp, Date: ref.Date, Totals: p.totals, Customer: taxID}
-	for _, o := range d.Observaciones {
-		out.Notes = append(out.Notes, Note{Code: o.Code, Text: o.Msg})
+	if last, err := wsfe.ParseDate(prev.CbteFch); err == nil && !last.IsZero() && p.date.Before(day(last)) {
+		return &ValidationError{Problems: []string{fmt.Sprintf("la fecha %s es anterior a la del último comprobante emitido (%s); ARCA la rechaza", p.date.Format(time.DateOnly), day(last).Format(time.DateOnly))}}
 	}
-	return out, nil
+	return nil
+}
+
+// matchSpec identifica un comprobante enviado para reconocerlo al consultarlo.
+type matchSpec struct {
+	code, pos int
+	number    int64
+	docTipo   int
+	docNro    int64
+	total     float64
+	concepto  int
+}
+
+func (p *prepared) match(n int64) matchSpec {
+	return matchSpec{code: p.code, pos: p.pos, number: n, docTipo: p.det.DocTipo, docNro: p.det.DocNro, total: float64(p.det.ImpTotal), concepto: p.det.Concepto}
+}
+
+func (m matchSpec) matches(c *wsfe.Comprobante) bool {
+	return c.DocTipo == m.docTipo && c.DocNro == m.docNro && c.Concepto == m.concepto && math.Abs(float64(c.ImpTotal)-m.total) < 0.005
+}
+
+type outcome int
+
+const (
+	unknown           outcome = iota // no se pudo consultar
+	notFound                         // ARCA no lo tiene
+	recovered                        // es el nuestro, autorizado
+	recoveredRejected                // es el nuestro, rechazado
+	numberTaken                      // ese número es de otro comprobante
+)
+
+// recover busca en ARCA el comprobante de un envío sin respuesta: hasta tres consultas
+// con espera, cada una con su plazo. Con detach, sin depender del ctx del que llamó
+// (que pudo ser lo que venció).
+func (s *Service) recover(ctx context.Context, detach bool, m matchSpec) (*wsfe.Comprobante, outcome, error) {
+	if detach {
+		ctx = context.WithoutCancel(ctx)
+	}
+	var last error
+	for _, wait := range recoveryWaits {
+		if wait > 0 {
+			if err := s.sleep(ctx, wait); err != nil {
+				return nil, unknown, err
+			}
+		}
+		cctx, cancel := context.WithTimeout(ctx, recoveryTimeout)
+		got, err := s.fe.FECompConsultar(cctx, m.code, m.pos, m.number)
+		cancel()
+		var we *wsfe.Error
+		switch {
+		case err == nil:
+			switch {
+			case !m.matches(got):
+				return got, numberTaken, nil
+			case got.Resultado == "A" && got.CodAutorizacion != "":
+				return got, recovered, nil
+			}
+			return got, recoveredRejected, nil
+		case errors.Is(err, wsfe.ErrNoData) || (errors.As(err, &we) && we.NoData()):
+			last = nil // ARCA no lo tiene (todavía): volver a mirar
+		default:
+			last = err
+		}
+	}
+	if last != nil {
+		return nil, unknown, last
+	}
+	return nil, notFound, nil
+}
+
+// Resolve averigua qué pasó con una emisión sin confirmar: Issued (con Recovered) si
+// ARCA la autorizó, *RejectedError si la rechazó, ErrNotFound si no la tiene (se puede
+// volver a emitir), ErrNumberTaken si ese número es de otro comprobante (también se
+// puede volver a emitir), u otro error si no se pudo consultar.
+func (s *Service) Resolve(ctx context.Context, u *UnconfirmedError) (*Issued, error) {
+	code := typeCode(u.Ref.Class, u.Ref.Kind)
+	if code == 0 {
+		return nil, fmt.Errorf("invoices: clase %q o tipo %v inválidos", u.Ref.Class, u.Ref.Kind)
+	}
+	m := matchSpec{code: code, pos: u.Ref.PointOfSale, number: u.Ref.Number, docTipo: u.Customer.DocType(), docNro: u.Customer.Number, total: u.Total, concepto: int(u.Concept) + 1}
+	if m.docTipo == 99 {
+		m.docNro = 0
+	}
+	got, outcome, err := s.recover(ctx, false, m)
+	switch outcome {
+	case recovered:
+		out := s.issued(got, u.Ref)
+		out.Recovered = true
+		return out, nil
+	case recoveredRejected:
+		return nil, &RejectedError{Ref: u.Ref, Observations: got.Observaciones}
+	case numberTaken:
+		return nil, ErrNumberTaken
+	case notFound:
+		return nil, ErrNotFound
+	}
+	return nil, fmt.Errorf("invoices: no se pudo consultar %s: %w", u.Ref, err)
 }
 
 // Get consulta un comprobante emitido: CAE, fecha, totales y receptor. También sirve
@@ -280,7 +500,7 @@ func (s *Service) fetch(ctx context.Context, ref Ref) (*wsfe.Comprobante, error)
 	c, err := s.fe.FECompConsultar(ctx, code, ref.PointOfSale, ref.Number)
 	if err != nil {
 		var we *wsfe.Error
-		if errors.Is(err, wsfe.ErrNoData) || (errors.As(err, &we) && we.Has(602)) {
+		if errors.Is(err, wsfe.ErrNoData) || (errors.As(err, &we) && we.NoData()) {
 			return nil, ErrNotFound
 		}
 		return nil, err
@@ -324,10 +544,13 @@ func (s *Service) issued(c *wsfe.Comprobante, ref Ref) *Issued {
 }
 
 // Cancel anula un comprobante emitiendo la nota de crédito espejo: mismos importes, IVA,
-// tributos y receptor, asociada al original. Solo facturas y notas de débito. Necesita
-// la condición frente al IVA del receptor: la que guardó ARCA, la del padrón si el
-// receptor tiene CUIT/CUIL, o consumidor final si estaba sin identificar; si no se puede
-// saber, devuelve *ValidationError y hay que emitir la nota con Issue.
+// tributos, concepto y receptor, asociada al original, con fecha de hoy (y vencimiento
+// de pago hoy si era de servicios: ARCA exige que no sea anterior a la fecha de la nota).
+// Solo facturas y notas de débito. Pasa por las mismas validaciones que Issue (punto de
+// venta, receptor, fechas). Necesita la condición frente al IVA del receptor: la que
+// guardó ARCA, la del padrón si el receptor tiene CUIT/CUIL, o consumidor final si estaba
+// sin identificar; si no se puede saber, devuelve *ValidationError y hay que emitir la
+// nota con Issue.
 func (s *Service) Cancel(ctx context.Context, ref Ref) (*Issued, error) {
 	if ref.Kind == CreditNote {
 		return nil, &ValidationError{Problems: []string{"una nota de crédito no se anula con otra nota de crédito: emitir una nota de débito con Issue"}}
@@ -340,17 +563,40 @@ func (s *Service) Cancel(ctx context.Context, ref Ref) (*Issued, error) {
 	if err != nil {
 		return nil, err
 	}
+	iss, err := s.Issuer(ctx)
+	if err != nil {
+		return nil, err
+	}
 	original := s.issued(c, ref)
 	now := s.now().In(arca.ART)
+	today := day(now)
+	concept := Products
+	if c.Concepto >= 1 && c.Concepto <= 3 {
+		concept = Concept(c.Concepto - 1)
+	}
+	mirror := Invoice{
+		PointOfSale: original.Ref.PointOfSale, Kind: CreditNote, Concept: concept, Related: &original.Ref, Date: today,
+		Customer: customers.Customer{TaxID: original.Customer, Tax: customers.TaxProfile{Category: customers.Category(cond)}},
+	}
 	det := c.DetRequest
 	det.CondicionIVAReceptorId = cond
-	det.CbteFch = wsfe.Date(now)
+	det.CbteFch = wsfe.Date(today)
+	if concept != Products {
+		from, _ := wsfe.ParseDate(c.FchServDesde)
+		to, _ := wsfe.ParseDate(c.FchServHasta)
+		mirror.Service = &ServicePeriod{From: from, To: to, DueDate: today}
+		det.FchVtoPago = wsfe.Date(today)
+	}
+	a := &amounts{total: int64(math.Round(float64(c.ImpTotal) * 100))}
+	if _, problems := validate(&mirror, iss, ref.Class, a, today, now, s.threshold); len(problems) > 0 {
+		return nil, &ValidationError{Problems: problems}
+	}
 	det.CbtesAsoc = wsfe.CbtesAsoc{{Tipo: original.Totals.Type, PtoVta: original.Ref.PointOfSale, Nro: original.Ref.Number, Cuit: s.cuit, CbteFch: c.CbteFch}}
 	det.Opcionales, det.Compradores, det.Actividades, det.PeriodoAsoc = nil, nil, nil, nil
 	code := typeCode(ref.Class, CreditNote)
 	totals := original.Totals
 	totals.Type = code
-	p := &prepared{class: ref.Class, kind: CreditNote, code: code, pos: original.Ref.PointOfSale, date: now, totals: totals, det: det}
+	p := &prepared{class: ref.Class, kind: CreditNote, concept: concept, code: code, pos: original.Ref.PointOfSale, date: today, totals: totals, det: det}
 	return s.send(ctx, p, original.Customer)
 }
 

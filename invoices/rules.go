@@ -147,17 +147,25 @@ func validate(inv *Invoice, iss *Issuer, class Class, a *amounts, date, now time
 
 	switch inv.Kind {
 	case Regular:
-		if inv.Related != nil {
-			problems = append(problems, "una factura no lleva comprobante asociado (Related)")
+		if inv.Related != nil || inv.RelatedPeriod != nil {
+			problems = append(problems, "una factura no lleva comprobante asociado (Related) ni período (RelatedPeriod)")
 		}
 	case CreditNote, DebitNote:
-		switch {
-		case inv.Related == nil:
-			problems = append(problems, fmt.Sprintf("una %s exige Related: el comprobante que ajusta", inv.Kind.Label()))
-		case inv.Related.Class != class:
-			problems = append(problems, fmt.Sprintf("la nota es clase %s y el comprobante asociado es clase %s: deben coincidir", class, inv.Related.Class))
-		case inv.Related.PointOfSale <= 0 || inv.Related.Number <= 0:
+		switch r, p := inv.Related, inv.RelatedPeriod; {
+		case r == nil && p == nil:
+			problems = append(problems, fmt.Sprintf("una %s exige Related (el comprobante que ajusta) o RelatedPeriod (el período)", inv.Kind.Label()))
+		case r != nil && p != nil:
+			problems = append(problems, "Related y RelatedPeriod a la vez: indicar uno solo")
+		case r != nil && r.Class != class:
+			problems = append(problems, fmt.Sprintf("la nota es clase %s y el comprobante asociado es clase %s: deben coincidir", class, r.Class))
+		case r != nil && (r.PointOfSale <= 0 || r.Number <= 0):
 			problems = append(problems, "Related incompleto: faltan punto de venta o número")
+		case p != nil && (p.From.IsZero() || p.To.IsZero()):
+			problems = append(problems, "RelatedPeriod incompleto: hacen falta desde y hasta")
+		case p != nil && day(p.From).After(day(p.To)):
+			problems = append(problems, "RelatedPeriod empieza después de terminar")
+		case p != nil && day(p.To).After(day(date)):
+			problems = append(problems, "RelatedPeriod no puede terminar después de la fecha de la nota")
 		}
 	default:
 		problems = append(problems, fmt.Sprintf("tipo de comprobante desconocido %d", inv.Kind))

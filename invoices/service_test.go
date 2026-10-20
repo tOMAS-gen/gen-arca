@@ -27,17 +27,25 @@ func (fakeAuth) Ticket(_ context.Context, s string) (*arca.Ticket, error) {
 
 // fakeARCA imita wsfe: responde según la operación del header SOAPAction.
 type fakeARCA struct {
-	mu       sync.Mutex
-	last     int64             // CbteNro que devuelve FECompUltimoAutorizado
-	cae      string            // fixture de FECAESolicitar ("" = aprobada dinámica)
-	consulta string            // fixture de FECompConsultar ("602" = no existe)
-	ptos     string            // fixture de FEParamGetPtosVenta ("602" = vacío)
-	broken   map[string]bool   // operaciones que responden basura (simula caída)
-	calls    map[string]int    // llamadas por operación
-	requests map[string]string // último request por operación
+	mu        sync.Mutex
+	last      int64           // CbteNro que devuelve FECompUltimoAutorizado
+	cae       string          // fixture de FECAESolicitar ("" = aprobada dinámica)
+	script    []string        // fixtures de FECAESolicitar por llamada, en orden ("" = dinámica); vacío usa cae
+	strict    bool            // la aprobación dinámica exige CbteDesde == last+1 (si no, rechazo 10016) y avanza last
+	consulta  string          // fixture de FECompConsultar ("602" = no existe)
+	ptos      string          // fixture de FEParamGetPtosVenta ("602" = vacío)
+	broken    map[string]bool // operaciones que responden basura (simula caída)
+	failFirst map[string]int  // cuántas primeras llamadas de cada operación responden basura
+	slow      map[string]time.Duration
+	fault     bool              // FECAESolicitar responde un SOAP Fault
+	onConsult func()            // gancho antes de responder FECompConsultar
+	calls     map[string]int    // llamadas por operación
+	requests  map[string]string // último request por operación
 }
 
 const envelope602 = `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><%[1]sResponse xmlns="http://ar.gov.afip.dif.FEV1/"><%[1]sResult><Errors><Err><Code>602</Code><Msg>No existen datos en nuestros registros.</Msg></Err></Errors></%[1]sResult></%[1]sResponse></soap:Body></soap:Envelope>`
+
+const envelopeFault = `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>Server was unable to process request</faultstring></soap:Fault></soap:Body></soap:Envelope>`
 
 var reTag = regexp.MustCompile(`<(CbteDesde|DocTipo|DocNro|CbteFch|Concepto)>([^<]*)</`)
 
@@ -46,9 +54,15 @@ func (f *fakeARCA) serve(w http.ResponseWriter, r *http.Request) {
 	op := strings.Trim(strings.TrimPrefix(r.Header.Get("SOAPAction"), `"http://ar.gov.afip.dif.FEV1/`), `"`)
 	f.mu.Lock()
 	f.calls[op]++
+	n := f.calls[op]
 	f.requests[op] = string(body)
+	broken := f.broken[op] || n <= f.failFirst[op]
+	slow := f.slow[op]
 	f.mu.Unlock()
-	if f.broken[op] {
+	if slow > 0 {
+		time.Sleep(slow)
+	}
+	if broken {
 		w.WriteHeader(500)
 		io.WriteString(w, "boom")
 		return
@@ -68,10 +82,25 @@ func (f *fakeARCA) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		fixture(f.ptos)
 	case "FECompUltimoAutorizado":
-		fmt.Fprintf(w, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><FECompUltimoAutorizadoResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECompUltimoAutorizadoResult><PtoVta>1</PtoVta><CbteTipo>11</CbteTipo><CbteNro>%d</CbteNro></FECompUltimoAutorizadoResult></FECompUltimoAutorizadoResponse></soap:Body></soap:Envelope>`, f.last)
+		f.mu.Lock()
+		last := f.last
+		f.mu.Unlock()
+		fmt.Fprintf(w, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><FECompUltimoAutorizadoResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECompUltimoAutorizadoResult><PtoVta>1</PtoVta><CbteTipo>11</CbteTipo><CbteNro>%d</CbteNro></FECompUltimoAutorizadoResult></FECompUltimoAutorizadoResponse></soap:Body></soap:Envelope>`, last)
 	case "FECAESolicitar":
-		if f.cae != "" {
-			fixture(f.cae)
+		if f.fault {
+			w.WriteHeader(500)
+			io.WriteString(w, envelopeFault)
+			return
+		}
+		fx := f.cae
+		if len(f.script) > 0 {
+			fx = ""
+			if n-1 < len(f.script) {
+				fx = f.script[n-1]
+			}
+		}
+		if fx != "" {
+			fixture(fx)
 			return
 		}
 		vals := map[string]string{}
@@ -80,13 +109,29 @@ func (f *fakeARCA) serve(w http.ResponseWriter, r *http.Request) {
 				vals[m[1]] = m[2]
 			}
 		}
+		result := "A"
+		obs := `<Observaciones><Obs><Code>10217</Code><Msg>El crédito fiscal discriminado…</Msg></Obs></Observaciones>`
+		cae := "75123456789012"
+		if f.strict {
+			f.mu.Lock()
+			if fmt.Sprint(f.last+1) != vals["CbteDesde"] {
+				result, cae = "R", ""
+				obs = `<Observaciones><Obs><Code>10016</Code><Msg>El numero o fecha del comprobante no se corresponde con el proximo a autorizar</Msg></Obs></Observaciones>`
+			} else {
+				f.last++
+			}
+			f.mu.Unlock()
+		}
 		fmt.Fprintf(w, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><FECAESolicitarResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECAESolicitarResult>`+
-			`<FeCabResp><Cuit>20436823658</Cuit><PtoVta>1</PtoVta><CbteTipo>11</CbteTipo><FchProceso>20261018120000</FchProceso><CantReg>1</CantReg><Resultado>A</Resultado><Reproceso>N</Reproceso></FeCabResp>`+
-			`<FeDetResp><FECAEDetResponse><Concepto>%s</Concepto><DocTipo>%s</DocTipo><DocNro>%s</DocNro><CbteDesde>%s</CbteDesde><CbteHasta>%s</CbteHasta><CbteFch>%s</CbteFch><Resultado>A</Resultado><CAE>75123456789012</CAE><CAEFchVto>20261028</CAEFchVto>`+
-			`<Observaciones><Obs><Code>10217</Code><Msg>El crédito fiscal discriminado…</Msg></Obs></Observaciones></FECAEDetResponse></FeDetResp>`+
+			`<FeCabResp><Cuit>20436823658</Cuit><PtoVta>1</PtoVta><CbteTipo>11</CbteTipo><FchProceso>20261018120000</FchProceso><CantReg>1</CantReg><Resultado>%[7]s</Resultado><Reproceso>N</Reproceso></FeCabResp>`+
+			`<FeDetResp><FECAEDetResponse><Concepto>%[1]s</Concepto><DocTipo>%[2]s</DocTipo><DocNro>%[3]s</DocNro><CbteDesde>%[4]s</CbteDesde><CbteHasta>%[5]s</CbteHasta><CbteFch>%[6]s</CbteFch><Resultado>%[7]s</Resultado><CAE>%[8]s</CAE><CAEFchVto>20261028</CAEFchVto>`+
+			`%[9]s</FECAEDetResponse></FeDetResp>`+
 			`</FECAESolicitarResult></FECAESolicitarResponse></soap:Body></soap:Envelope>`,
-			vals["Concepto"], vals["DocTipo"], vals["DocNro"], vals["CbteDesde"], vals["CbteDesde"], vals["CbteFch"])
+			vals["Concepto"], vals["DocTipo"], vals["DocNro"], vals["CbteDesde"], vals["CbteDesde"], vals["CbteFch"], result, cae, obs)
 	case "FECompConsultar":
+		if f.onConsult != nil {
+			f.onConsult()
+		}
 		if f.consulta == "602" || f.consulta == "" {
 			fmt.Fprintf(w, envelope602, op)
 			return
@@ -111,6 +156,7 @@ func newService(t *testing.T, f *fakeARCA, cfg Config) *Service {
 	}
 	s := New(fakeAuth{}, cfg)
 	s.now = func() time.Time { return time.Date(2026, 10, 18, 15, 0, 0, 0, arca.ART) }
+	s.sleep = func(context.Context, time.Duration) error { return nil }
 	return s
 }
 
@@ -283,10 +329,13 @@ func TestIssueRecuperaTrasCaida(t *testing.T) {
 	if !res.Recovered || res.CAE != "41124578989845" || res.Ref.Number != 1 || res.Totals.Total != 184.05 || f.calls["FECompConsultar"] != 1 {
 		t.Errorf("recuperado: %+v", res)
 	}
-	// Si lo consultado no coincide (otro receptor), es error y pide verificar.
+	// Si lo consultado no coincide (otro receptor), el número lo ocupa otro comprobante:
+	// el nuestro no entró. Se re-numera y se reenvía una vez; si sigue caído, error sin
+	// confirmar (no un rechazo).
 	inv.Customer.TaxID.Number = 20002460123
 	_, err = s.Issue(context.Background(), inv)
-	if err == nil || !strings.Contains(err.Error(), "verificar con Get") {
+	var unc *UnconfirmedError
+	if !errors.As(err, &unc) {
 		t.Errorf("sin coincidencia: %v", err)
 	}
 	var rej *RejectedError
@@ -414,5 +463,350 @@ func TestReceiverCondition(t *testing.T) {
 	// Lo que guardó ARCA manda.
 	if cond, err := s.receiverCondition(ctx, (&wsfeComprobante{DocTipo: 96, Cond: 4}).c(), ClassB); err != nil || cond != 4 {
 		t.Errorf("con dato: %d %v", cond, err)
+	}
+}
+
+func TestIssueConcurrenteNoDuplicaNumero(t *testing.T) {
+	f := &fakeARCA{last: 0, strict: true}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	const n = 10
+	results := make(chan *Issued, n)
+	errs := make(chan error, n)
+	for i := 0; i < n; i++ {
+		go func() {
+			res, err := s.Issue(context.Background(), inv)
+			if err != nil {
+				errs <- err
+				return
+			}
+			results <- res
+		}()
+	}
+	seen := map[int64]bool{}
+	for i := 0; i < n; i++ {
+		select {
+		case err := <-errs:
+			t.Fatalf("emisión concurrente falló: %v", err)
+		case res := <-results:
+			if seen[res.Ref.Number] {
+				t.Errorf("número repetido: %d", res.Ref.Number)
+			}
+			seen[res.Ref.Number] = true
+		}
+	}
+	if len(seen) != n || f.last != n {
+		t.Errorf("números %v, último %d", seen, f.last)
+	}
+}
+
+func TestIssueReintenta10016UnaVez(t *testing.T) {
+	// Otro proceso emitió entre nuestro NextNumber y el envío: ARCA rechaza con 10016 y
+	// nada se emitió. Se vuelve a numerar y se reenvía una vez.
+	f := &fakeARCA{last: 3, script: []string{"FECAESolicitar_rechazada.xml", ""}}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	f.onConsult = nil
+	go func() {}()
+	res, err := s.Issue(context.Background(), inv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.calls["FECAESolicitar"] != 2 || f.calls["FECompUltimoAutorizado"] != 2 || res.Ref.Number != 4 {
+		t.Errorf("llamadas emitir %d, numerar %d, número %d", f.calls["FECAESolicitar"], f.calls["FECompUltimoAutorizado"], res.Ref.Number)
+	}
+	// Dos 10016 seguidos: rechazo.
+	f2 := &fakeARCA{last: 3, script: []string{"FECAESolicitar_rechazada.xml", "FECAESolicitar_rechazada.xml"}}
+	s2 := newService(t, f2, Config{IssuerCategory: customers.Monotax})
+	_, err = s2.Issue(context.Background(), inv)
+	var rej *RejectedError
+	if !errors.As(err, &rej) || !rej.Has(10016) || f2.calls["FECAESolicitar"] != 2 {
+		t.Errorf("segundo 10016: %v (llamadas %d)", err, f2.calls["FECAESolicitar"])
+	}
+}
+
+func TestIssue502ReintentaUnaVez(t *testing.T) {
+	f := &fakeARCA{last: 3, script: []string{"FECAESolicitar_502.xml", ""}}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	res, err := s.Issue(context.Background(), inv)
+	if err != nil || f.calls["FECAESolicitar"] != 2 || res.Ref.Number != 4 || f.calls["FECompConsultar"] != 0 {
+		t.Fatalf("502 una vez: %v (emitir %d, consultar %d)", err, f.calls["FECAESolicitar"], f.calls["FECompConsultar"])
+	}
+	f2 := &fakeARCA{last: 3, script: []string{"FECAESolicitar_502.xml", "FECAESolicitar_502.xml"}}
+	s2 := newService(t, f2, Config{IssuerCategory: customers.Monotax})
+	_, err = s2.Issue(context.Background(), inv)
+	var we *wsfe.Error
+	var rej *RejectedError
+	if !errors.As(err, &we) || !we.Has(wsfe.CodeActiveTransaction) || errors.As(err, &rej) {
+		t.Errorf("502 dos veces: %v", err)
+	}
+}
+
+func TestIssue500VaARecuperacion(t *testing.T) {
+	// 500/501: no se sabe si ARCA procesó el pedido. Se consulta el comprobante.
+	f := &fakeARCA{last: 0, script: []string{"FECAESolicitar_500.xml"}, consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	ri := customers.Customer{TaxID: customers.TaxID{Type: customers.CUIT, Number: 20111111112}, Tax: customers.TaxProfile{Category: customers.RegisteredVAT}}
+	inv := Invoice{PointOfSale: 12, Customer: ri, Date: time.Date(2010, 9, 3, 0, 0, 0, 0, arca.ART), Items: []Item{{Quantity: 1, UnitPrice: 100, VAT: 21}, {Quantity: 1, UnitPrice: 50, VAT: 10.5}}, Taxes: []Tax{{Kind: OtherTax, Description: "x", Base: 150, Rate: 5.2}}}
+	s.now = func() time.Time { return time.Date(2010, 9, 3, 15, 0, 0, 0, arca.ART) }
+	res, err := s.Issue(context.Background(), inv)
+	if err != nil || !res.Recovered || res.CAE != "41124578989845" {
+		t.Fatalf("500 recuperado: %+v %v", res, err)
+	}
+}
+
+func TestIssueRecuperaConCtxVencido(t *testing.T) {
+	// El ctx del que llama vence mientras ARCA procesa: la recuperación no puede usar ese
+	// ctx (fallaría al instante), usa uno propio.
+	f := &fakeARCA{last: 0, slow: map[string]time.Duration{"FECAESolicitar": 150 * time.Millisecond}, consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	s.now = func() time.Time { return time.Date(2010, 9, 3, 15, 0, 0, 0, arca.ART) }
+	ri := customers.Customer{TaxID: customers.TaxID{Type: customers.CUIT, Number: 20111111112}, Tax: customers.TaxProfile{Category: customers.RegisteredVAT}}
+	inv := Invoice{PointOfSale: 12, Customer: ri, Items: []Item{{Quantity: 1, UnitPrice: 100, VAT: 21}, {Quantity: 1, UnitPrice: 50, VAT: 10.5}}, Taxes: []Tax{{Kind: OtherTax, Description: "x", Base: 150, Rate: 5.2}}}
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	res, err := s.Issue(ctx, inv)
+	if err != nil || !res.Recovered || f.calls["FECompConsultar"] != 1 {
+		t.Fatalf("recuperado con ctx vencido: %+v %v (consultas %d)", res, err, f.calls["FECompConsultar"])
+	}
+}
+
+func TestIssueRecuperaRechazado(t *testing.T) {
+	// La consulta encuentra nuestro comprobante pero rechazado: es un rechazo, con sus observaciones.
+	f := &fakeARCA{last: 0, broken: map[string]bool{"FECAESolicitar": true}, consulta: "FECompConsultar_rechazado.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	s.now = func() time.Time { return time.Date(2010, 9, 3, 15, 0, 0, 0, arca.ART) }
+	ri := customers.Customer{TaxID: customers.TaxID{Type: customers.CUIT, Number: 20111111112}, Tax: customers.TaxProfile{Category: customers.RegisteredVAT}}
+	inv := Invoice{PointOfSale: 12, Customer: ri, Items: []Item{{Quantity: 1, UnitPrice: 100, VAT: 21}, {Quantity: 1, UnitPrice: 50, VAT: 10.5}}, Taxes: []Tax{{Kind: OtherTax, Description: "x", Base: 150, Rate: 5.2}}}
+	_, err := s.Issue(context.Background(), inv)
+	var rej *RejectedError
+	if !errors.As(err, &rej) || !rej.Has(10030) {
+		t.Fatalf("esperaba RejectedError 10030: %v", err)
+	}
+}
+
+func TestIssueNumeroOcupadoReenvia(t *testing.T) {
+	// Caída al enviar; al consultar, el número lo ocupa otro comprobante (otro proceso emitió
+	// antes): el nuestro no entró. Se vuelve a numerar y se reenvía.
+	f := &fakeARCA{last: 0, failFirst: map[string]int{"FECAESolicitar": 1}, consulta: "FECompConsultar.xml"}
+	f.onConsult = func() { f.mu.Lock(); f.last = 1; f.mu.Unlock() }
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	res, err := s.Issue(context.Background(), inv)
+	if err != nil || res.Ref.Number != 2 || res.Recovered || f.calls["FECAESolicitar"] != 2 {
+		t.Fatalf("reenvío: %+v %v (emitir %d)", res, err, f.calls["FECAESolicitar"])
+	}
+}
+
+func TestIssueUnconfirmed(t *testing.T) {
+	// Caída al enviar y ARCA no tiene el comprobante tras tres consultas: no se sabe si lo
+	// está procesando. Error tipado con todo lo necesario para resolverlo después.
+	f := &fakeARCA{last: 7, broken: map[string]bool{"FECAESolicitar": true}, consulta: "602"}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(11709676, "x"), Concept: Services,
+		Service: &ServicePeriod{From: time.Date(2026, 10, 1, 0, 0, 0, 0, arca.ART), To: time.Date(2026, 10, 18, 0, 0, 0, 0, arca.ART), DueDate: time.Date(2026, 10, 28, 0, 0, 0, 0, arca.ART)},
+		Items:   []Item{{Quantity: 1, UnitPrice: 10}}}
+	_, err := s.Issue(context.Background(), inv)
+	var unc *UnconfirmedError
+	if !errors.As(err, &unc) {
+		t.Fatalf("esperaba *UnconfirmedError: %v", err)
+	}
+	if unc.Ref.Number != 8 || unc.Ref.Class != ClassC || unc.Customer.Number != 11709676 || unc.Total != 10 || unc.Concept != Services || !unc.Checked {
+		t.Errorf("unconfirmed: %+v", unc)
+	}
+	var te *arca.TransportError
+	if !errors.As(err, &te) {
+		t.Errorf("debe conservar la causa: %v", err)
+	}
+	if f.calls["FECompConsultar"] != 3 {
+		t.Errorf("consultas: %d, quiero 3", f.calls["FECompConsultar"])
+	}
+	// Si la verificación misma falla (red), no se sabe nada: Checked false.
+	f2 := &fakeARCA{last: 7, broken: map[string]bool{"FECAESolicitar": true, "FECompConsultar": true}}
+	s2 := newService(t, f2, Config{IssuerCategory: customers.Monotax})
+	_, err = s2.Issue(context.Background(), inv)
+	if !errors.As(err, &unc) || unc.Checked {
+		t.Errorf("sin verificar: %v", err)
+	}
+}
+
+func TestResolve(t *testing.T) {
+	ri := customers.TaxID{Type: customers.CUIT, Number: 20111111112}
+	u := &UnconfirmedError{Ref: Ref{Class: ClassA, PointOfSale: 12, Number: 1, Date: time.Date(2010, 9, 3, 0, 0, 0, 0, arca.ART)}, Customer: ri, Total: 184.05, Concept: Products}
+	f := &fakeARCA{consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	res, err := s.Resolve(context.Background(), u)
+	if err != nil || !res.Recovered || res.CAE != "41124578989845" || res.Totals.Total != 184.05 {
+		t.Fatalf("resuelto: %+v %v", res, err)
+	}
+	other := *u
+	other.Customer.Number = 20002460123
+	if _, err := s.Resolve(context.Background(), &other); !errors.Is(err, ErrNumberTaken) {
+		t.Errorf("otro comprobante: %v", err)
+	}
+	f.consulta = "602"
+	if _, err := s.Resolve(context.Background(), u); !errors.Is(err, ErrNotFound) {
+		t.Errorf("no existe: %v", err)
+	}
+}
+
+func TestIssueFaultNoRecupera(t *testing.T) {
+	f := &fakeARCA{last: 7, fault: true, consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	_, err := s.Issue(context.Background(), Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}})
+	var fault *arca.Fault
+	if !errors.As(err, &fault) || f.calls["FECompConsultar"] != 0 {
+		t.Fatalf("esperaba *arca.Fault sin consultar: %v (consultas %d)", err, f.calls["FECompConsultar"])
+	}
+}
+
+func TestFechasUTC(t *testing.T) {
+	// 2026-10-19 01:00 UTC es 2026-10-18 22:00 en Argentina: el comprobante es del 18.
+	f := &fakeARCA{last: 0}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	utc := time.Date(2026, 10, 19, 1, 0, 0, 0, time.UTC)
+	inv := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(11709676, "x"), Concept: Services, Date: utc,
+		Service: &ServicePeriod{From: utc.AddDate(0, -1, 0), To: utc, DueDate: utc.AddDate(0, 0, 10)},
+		Items:   []Item{{Quantity: 1, UnitPrice: 10}}}
+	res, err := s.Issue(context.Background(), inv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantIn(t, f.requests["FECAESolicitar"], `<CbteFch>20261018</CbteFch>`, `<FchServDesde>20260918</FchServDesde><FchServHasta>20261018</FchServHasta><FchVtoPago>20261028</FchVtoPago>`)
+	if res.Date.Day() != 18 || res.Date.Location() != arca.ART {
+		t.Errorf("fecha: %v", res.Date)
+	}
+	// La ventana de ±5 días se evalúa con el mismo día que se envía.
+	s.now = func() time.Time { return time.Date(2026, 10, 24, 0, 30, 0, 0, arca.ART) }
+	tot, err := s.Preview(context.Background(), Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Date: time.Date(2026, 10, 19, 2, 59, 0, 0, time.UTC), Items: []Item{{Quantity: 1, UnitPrice: 10}}})
+	var ve *ValidationError
+	if !errors.As(err, &ve) || tot != nil {
+		t.Errorf("el 18 (ART) está a 6 días del 24: debía fallar, %v", err)
+	}
+}
+
+func TestCancelRecalculaVencimiento(t *testing.T) {
+	// El original era de servicios con vencimiento de pago ya pasado: la NC lleva el
+	// período original y vencimiento hoy (ARCA exige vencimiento ≥ fecha del comprobante).
+	f := &fakeARCA{last: 4, consulta: "FECompConsultar_servicios.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	res, err := s.Cancel(context.Background(), Ref{Class: ClassA, PointOfSale: 12, Number: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantIn(t, f.requests["FECAESolicitar"], `<Concepto>2</Concepto>`, `<FchServDesde>20100801</FchServDesde><FchServHasta>20100831</FchServHasta><FchVtoPago>20261018</FchVtoPago>`)
+	if res.Ref.Kind != CreditNote {
+		t.Errorf("NC: %+v", res)
+	}
+}
+
+func TestCancelValidaPuntoDeVenta(t *testing.T) {
+	// ARCA informa los puntos de venta 1 y 2; el original es del 12: no se puede emitir ahí.
+	f := &fakeARCA{last: 4, ptos: "FEParamGetPtosVenta.xml", consulta: "FECompConsultar.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.RegisteredVAT})
+	_, err := s.Cancel(context.Background(), Ref{Class: ClassA, PointOfSale: 12, Number: 1})
+	var ve *ValidationError
+	if !errors.As(err, &ve) || !strings.Contains(err.Error(), "punto de venta 12") || f.calls["FECAESolicitar"] != 0 {
+		t.Fatalf("esperaba validación del punto de venta: %v", err)
+	}
+}
+
+func TestIssuerNoBloqueaDuranteRed(t *testing.T) {
+	f := &fakeARCA{slow: map[string]time.Duration{"FEParamGetPtosVenta": 100 * time.Millisecond}}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	done := make(chan struct{}, 2)
+	start := time.Now()
+	for i := 0; i < 2; i++ {
+		go func() { s.Issuer(context.Background()); done <- struct{}{} }()
+	}
+	<-done
+	<-done
+	if d := time.Since(start); d > 180*time.Millisecond {
+		t.Errorf("dos Issuer concurrentes se serializaron: %s", d)
+	}
+}
+
+func TestFechaAnteriorAlUltimo(t *testing.T) {
+	// Con fecha en el pasado se consulta el último comprobante: ARCA rechaza una fecha
+	// anterior a la del último emitido (10016). Con fecha de hoy no se consulta.
+	f := &fakeARCA{last: 5, consulta: "FECompConsultar_hoy.xml"}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	ayer := Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Date: time.Date(2026, 10, 17, 0, 0, 0, 0, arca.ART), Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	_, err := s.Issue(context.Background(), ayer)
+	var ve *ValidationError
+	if !errors.As(err, &ve) || !strings.Contains(err.Error(), "último") || f.calls["FECAESolicitar"] != 0 {
+		t.Fatalf("fecha anterior al último: %v", err)
+	}
+	wantIn(t, f.requests["FECompConsultar"], `<CbteNro>5</CbteNro>`)
+	// El último es más viejo: pasa.
+	f.consulta = "FECompConsultar.xml"
+	if _, err := s.Issue(context.Background(), ayer); err != nil {
+		t.Errorf("fecha posterior al último: %v", err)
+	}
+	// Hoy: sin consulta extra.
+	hoy := ayer
+	hoy.Date = time.Time{}
+	before := f.calls["FECompConsultar"]
+	if _, err := s.Issue(context.Background(), hoy); err != nil || f.calls["FECompConsultar"] != before {
+		t.Errorf("hoy: %v (consultas %d→%d)", err, before, f.calls["FECompConsultar"])
+	}
+}
+
+func TestRelatedPeriod(t *testing.T) {
+	f := &fakeARCA{last: 9}
+	s := newService(t, f, Config{IssuerCategory: customers.Monotax})
+	cf := customers.NewFinalConsumer(0, "")
+	period := &Period{From: time.Date(2026, 9, 1, 0, 0, 0, 0, arca.ART), To: time.Date(2026, 9, 30, 0, 0, 0, 0, arca.ART)}
+	nc := Invoice{PointOfSale: 1, Customer: cf, Kind: CreditNote, RelatedPeriod: period, Items: []Item{{Quantity: 1, UnitPrice: 10}}}
+	res, err := s.Issue(context.Background(), nc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := f.requests["FECAESolicitar"]
+	wantIn(t, req, `<CbteTipo>13</CbteTipo>`, `<PeriodoAsoc><FchDesde>20260901</FchDesde><FchHasta>20260930</FchHasta></PeriodoAsoc>`)
+	if strings.Contains(req, "<CbtesAsoc>") || res.Ref.Kind != CreditNote {
+		t.Errorf("NC por período: %s", req)
+	}
+	var ve *ValidationError
+	for name, inv := range map[string]Invoice{
+		"las dos cosas":       {PointOfSale: 1, Customer: cf, Kind: CreditNote, RelatedPeriod: period, Related: &Ref{Class: ClassC, PointOfSale: 1, Number: 1}, Items: []Item{{Quantity: 1, UnitPrice: 10}}},
+		"factura con período": {PointOfSale: 1, Customer: cf, RelatedPeriod: period, Items: []Item{{Quantity: 1, UnitPrice: 10}}},
+		"período invertido":   {PointOfSale: 1, Customer: cf, Kind: DebitNote, RelatedPeriod: &Period{From: period.To, To: period.From}, Items: []Item{{Quantity: 1, UnitPrice: 10}}},
+		"período futuro":      {PointOfSale: 1, Customer: cf, Kind: DebitNote, RelatedPeriod: &Period{From: period.From, To: time.Date(2026, 10, 19, 0, 0, 0, 0, arca.ART)}, Items: []Item{{Quantity: 1, UnitPrice: 10}}},
+	} {
+		if _, err := s.Preview(context.Background(), inv); !errors.As(err, &ve) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+func TestIssuerViaPadron(t *testing.T) {
+	// Sin IssuerCategory, la condición del emisor sale del padrón con la CUIT emisora.
+	constancia := func(t *testing.T, body string, status int) string {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(status)
+			io.WriteString(w, body)
+		}))
+		t.Cleanup(srv.Close)
+		return srv.URL
+	}
+	fixture, err := os.ReadFile("../padron/constancia/testdata/getPersona_v2.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := &fakeARCA{}
+	cust := customers.New(fakeAuth{}, customers.Config{CUIT: 20436823658, ConstanciaURL: constancia(t, string(fixture), 200), A4URL: "http://127.0.0.1:0", A13URL: "http://127.0.0.1:0"})
+	s := newService(t, f, Config{Customers: cust})
+	iss, err := s.Issuer(context.Background())
+	if err != nil || iss.Category != customers.Monotax || !iss.CanIssue(ClassC) || iss.CanIssue(ClassA) {
+		t.Fatalf("emisor del padrón (el fixture es monotributista): %+v %v", iss, err)
+	}
+	// CUIT que no está en el padrón (homologación): mensaje que pide IssuerCategory.
+	notFound := `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>ns1:Server</faultcode><faultstring>No existe persona con ese Id</faultstring></soap:Fault></soap:Body></soap:Envelope>`
+	cust2 := customers.New(fakeAuth{}, customers.Config{CUIT: 20436823658, ConstanciaURL: constancia(t, notFound, 500), A4URL: constancia(t, notFound, 500), A13URL: "http://127.0.0.1:0"})
+	s2 := newService(t, &fakeARCA{}, Config{Customers: cust2})
+	if _, err := s2.Issuer(context.Background()); err == nil || !strings.Contains(err.Error(), "IssuerCategory") {
+		t.Errorf("fuera del padrón: %v", err)
 	}
 }

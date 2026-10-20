@@ -151,9 +151,12 @@ type Invoice struct {
 	Taxes []Tax `json:"taxes,omitempty"`
 	// Date es la fecha del comprobante. Cero = hoy (hora argentina).
 	Date time.Time `json:"date,omitempty"`
-	// Related es el comprobante que ajusta una nota de crédito o débito. Obligatorio en
-	// ellas; no se admite en una factura.
+	// Related es el comprobante que ajusta una nota de crédito o débito. En ellas es
+	// obligatorio Related o RelatedPeriod (uno solo); ninguno se admite en una factura.
 	Related *Ref `json:"related,omitempty"`
+	// RelatedPeriod es el período de los comprobantes que ajusta la nota (RG 4540: notas
+	// por bonificaciones o descuentos globales), en vez de un comprobante en particular.
+	RelatedPeriod *Period `json:"relatedPeriod,omitempty"`
 	// ExpectedTotal, si no es 0, es el total que calculó el sistema: si difiere del de la
 	// librería en más de 0,01, Preview e Issue fallan.
 	ExpectedTotal float64 `json:"expectedTotal,omitempty"`
@@ -174,6 +177,13 @@ type Item struct {
 	// aparte (sin IVA). No pueden tener VAT.
 	Exempt   bool `json:"exempt,omitempty"`
 	NotTaxed bool `json:"notTaxed,omitempty"`
+}
+
+// Period es un rango de fechas: el de los comprobantes que ajusta una nota (RelatedPeriod).
+// To no puede ser posterior a la fecha de la nota.
+type Period struct {
+	From time.Time `json:"from"`
+	To   time.Time `json:"to"`
 }
 
 // ServicePeriod es el período facturado de un servicio y la fecha de vencimiento del pago.
