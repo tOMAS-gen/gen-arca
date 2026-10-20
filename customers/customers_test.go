@@ -13,7 +13,6 @@ import (
 	"testing"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
-	"github.com/tOMAS-gen/gen-arca/internal/soap"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 )
@@ -274,14 +273,14 @@ func TestFindValidaciones(t *testing.T) {
 }
 
 func TestIsNotFound(t *testing.T) {
-	if !isNotFound(&soap.Fault{String: "No existe persona con ese Id"}) || !isNotFound(&soap.Fault{String: "La Clave (CUIT/CUIL) consultada es inexistente"}) {
+	if !isNotFound(&arca.Fault{Message: "No existe persona con ese Id"}) || !isNotFound(&arca.Fault{Message: "La Clave (CUIT/CUIL) consultada es inexistente"}) {
 		t.Error("no reconoce no encontrado")
 	}
-	if isNotFound(&soap.Fault{String: "No es posible calcular el id AT"}) || isNotFound(errors.New("x")) {
+	if isNotFound(&arca.Fault{Message: "No es posible calcular el id AT"}) || isNotFound(errors.New("x")) {
 		t.Error("falso positivo")
 	}
 	// ambos servicios dicen que no existe → ErrNotFound
-	nf := &soap.Fault{String: "No existe persona con ese Id"}
+	nf := &arca.Fault{Message: "No existe persona con ese Id"}
 	_, err := lookup(context.Background(), 20002460123,
 		func(context.Context) (*constancia.PersonaReturn, error) { return nil, nf },
 		func(context.Context) (*a4.PersonaReturn, error) { return nil, nf })

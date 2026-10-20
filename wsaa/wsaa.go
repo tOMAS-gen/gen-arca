@@ -185,10 +185,10 @@ func (c *Client) Login(ctx context.Context, service string) (*arca.Ticket, error
 	req := loginCms{NS: namespace, In0: base64.StdEncoding.EncodeToString(cms)}
 	var resp loginCmsResponse
 	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
-		var f *soap.Fault
+		var f *arca.Fault
 		if errors.As(err, &f) {
 			code := faultCode(f.Code)
-			return nil, &Error{Code: code, Message: f.String, Hint: hints[code]}
+			return nil, &Error{Code: code, Message: f.Message, Hint: hints[code]}
 		}
 		return nil, fmt.Errorf("wsaa: %w", err)
 	}

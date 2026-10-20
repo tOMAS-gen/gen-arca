@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
-	"github.com/tOMAS-gen/gen-arca/internal/soap"
 )
 
 type fakeAuth struct{ service string }
@@ -95,9 +94,9 @@ func TestGetPersonaFault(t *testing.T) {
 		`<faultcode>soap:Server</faultcode><faultstring>No existe persona con ese Id</faultstring></soap:Fault></soap:Body></soap:Envelope>`, nil)
 	c := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL})
 	_, err := c.GetPersona(context.Background(), 20002307554)
-	var f *soap.Fault
-	if !errors.As(err, &f) || f.String != "No existe persona con ese Id" {
-		t.Fatalf("esperaba soap.Fault, got %v", err)
+	var f *arca.Fault
+	if !errors.As(err, &f) || f.Message != "No existe persona con ese Id" {
+		t.Fatalf("esperaba arca.Fault, got %v", err)
 	}
 }
 

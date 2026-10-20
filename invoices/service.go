@@ -11,7 +11,6 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/customers"
-	"github.com/tOMAS-gen/gen-arca/internal/soap"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
 
@@ -232,7 +231,7 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID) 
 		if errors.As(err, &we) {
 			return nil, &RejectedError{Ref: ref, Errors: we.Errors}
 		}
-		var f *soap.Fault
+		var f *arca.Fault
 		if errors.As(err, &f) {
 			return nil, err
 		}

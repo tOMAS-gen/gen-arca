@@ -2,6 +2,8 @@ package cert
 
 import (
 	"bytes"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -311,5 +313,35 @@ func TestExpiration(t *testing.T) {
 	}
 	if got, err := d.Expiration(); err != nil || !got.Equal(notAfter) {
 		t.Errorf("Dir.Expiration: %v %v", got, err)
+	}
+}
+
+// TestParseCertDERConEspacioAlFinal: un DER cuya firma termina en un byte de espacio
+// (0x0A, 0x20…) no se puede recortar como si fuera texto. El portal de producción
+// entrega DER, así que pasaba con ~2 % de los certificados reales.
+func TestParseCertDERConEspacioAlFinal(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	tpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "x"}, NotBefore: time.Now(), NotAfter: time.Now().Add(time.Hour)}
+	var der []byte
+	for i := 0; i < 5000; i++ {
+		d, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &key.PublicKey, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if last := d[len(d)-1]; last == '\n' || last == ' ' || last == '\t' || last == '\r' {
+			der = d
+			break
+		}
+	}
+	if der == nil {
+		t.Skip("no salió un DER terminado en espacio")
+	}
+	if _, err := ToPEM(der); err != nil {
+		t.Fatalf("DER válido rechazado: %v", err)
+	}
+	// Con PEM, los espacios alrededor sí se toleran.
+	p := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+	if _, err := ToPEM(append([]byte("\n  "), append(p, '\n', ' ')...)); err != nil {
+		t.Fatalf("PEM con espacios rechazado: %v", err)
 	}
 }

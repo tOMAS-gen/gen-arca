@@ -220,8 +220,10 @@ func ToPEM(certData []byte) ([]byte, error) {
 }
 
 func parseCert(data []byte) (*x509.Certificate, error) {
-	der := bytes.TrimSpace(data)
-	if b, _ := pem.Decode(der); b != nil {
+	// PEM tolera espacios alrededor; DER no se recorta nunca: la firma puede terminar
+	// en un byte que parezca espacio (0x0A, 0x20) y TrimSpace lo rompería.
+	der := data
+	if b, _ := pem.Decode(bytes.TrimSpace(data)); b != nil {
 		if b.Type != "CERTIFICATE" {
 			return nil, fmt.Errorf("cert: se esperaba CERTIFICATE y llegó %s", b.Type)
 		}

@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
-	"github.com/tOMAS-gen/gen-arca/internal/soap"
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
@@ -194,10 +193,10 @@ func undetermined(c *Customer, reasons []string) (*Customer, error) {
 
 // isNotFound reconoce las respuestas de ARCA para claves o documentos inexistentes.
 func isNotFound(err error) bool {
-	var f *soap.Fault
+	var f *arca.Fault
 	if !errors.As(err, &f) {
 		return false
 	}
-	s := strings.ToLower(f.String)
+	s := strings.ToLower(f.Message)
 	return strings.Contains(s, "no existe persona") || strings.Contains(s, "inexistente")
 }

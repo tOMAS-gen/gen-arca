@@ -1,27 +1,144 @@
-// Package soap implementa el mínimo de SOAP 1.1 que usan los servicios de ARCA.
+// Package soap implementa el mínimo de SOAP 1.1 que usan los servicios de ARCA:
+// envío del sobre, decodificación del Body, Fault y errores de transporte tipados
+// (arca.Fault, arca.TransportError), con reintentos opcionales para operaciones de
+// consulta.
 package soap
 
 import (
 	"bytes"
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
+	"time"
+
+	"github.com/tOMAS-gen/gen-arca/arca"
 )
 
 const envNS = "http://schemas.xmlsoap.org/soap/envelope/"
 
-// Fault es un SOAP Fault devuelto por el servicio.
-type Fault struct {
-	Code   string `xml:"faultcode"`
-	String string `xml:"faultstring"`
-	Detail string `xml:",innerxml"`
+// maxBody es el tamaño máximo de una respuesta; las de ARCA no llegan a 1 MiB.
+var maxBody int64 = 8 << 20
+
+// Options configura una llamada.
+type Options struct {
+	// Action es el header SOAPAction. Los servicios ASMX (wsfe) exigen la URI de la
+	// operación; los JAX-WS del padrón aceptan vacío.
+	Action string
+	// Retries es cuántas veces se vuelve a intentar ante un arca.TransportError
+	// temporario (red, timeout, 5xx). Solo para operaciones idempotentes: nunca en
+	// FECAESolicitar ni LoginCms. 0 no reintenta.
+	Retries int
+	// Backoff es la espera antes del primer reintento; se duplica en cada uno. Default 500 ms.
+	Backoff time.Duration
 }
 
-func (f *Fault) Error() string {
-	return fmt.Sprintf("soap fault %s: %s", f.Code, f.String)
+// Call envía req (un struct con XMLName en el namespace del servicio) y decodifica el
+// contenido del Body en resp, con SOAPAction vacío y sin reintentos.
+func Call(ctx context.Context, hc *http.Client, url string, req, resp any) error {
+	return Do(ctx, hc, url, req, resp, Options{})
+}
+
+// CallAction es Call con el header SOAPAction indicado.
+func CallAction(ctx context.Context, hc *http.Client, url, action string, req, resp any) error {
+	return Do(ctx, hc, url, req, resp, Options{Action: action})
+}
+
+// Do envía req y decodifica la respuesta en resp. Devuelve *arca.Fault si el servicio
+// responde con un Fault, *arca.TransportError si no hubo respuesta SOAP (red, timeout,
+// HTTP de error) y otro error si la respuesta SOAP no se pudo decodificar.
+func Do(ctx context.Context, hc *http.Client, url string, req, resp any, o Options) error {
+	if hc == nil {
+		hc = defaultClient()
+	}
+	if o.Backoff <= 0 {
+		o.Backoff = 500 * time.Millisecond
+	}
+	env := requestEnvelope{SoapNS: envNS}
+	env.Body.Content = req
+	var buf bytes.Buffer
+	buf.WriteString(xml.Header)
+	if err := xml.NewEncoder(&buf).Encode(env); err != nil {
+		return fmt.Errorf("soap: codificando request: %w", err)
+	}
+	body := buf.Bytes()
+	wait := o.Backoff
+	for attempt := 0; ; attempt++ {
+		err := once(ctx, hc, url, o.Action, body, resp)
+		var te *arca.TransportError
+		if err == nil || attempt >= o.Retries || !errors.As(err, &te) || !te.Temporary {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return &arca.TransportError{URL: url, Status: te.Status, Body: te.Body, Err: ctx.Err()}
+		case <-time.After(wait):
+		}
+		wait *= 2
+	}
+}
+
+var std = &http.Client{Timeout: 30 * time.Second}
+
+// defaultClient es el cliente cuando no se configura uno: con timeout, nunca
+// http.DefaultClient.
+func defaultClient() *http.Client { return std }
+
+func once(ctx context.Context, hc *http.Client, url, action string, body []byte, resp any) error {
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	httpReq.Header.Set("Content-Type", "text/xml; charset=utf-8")
+	httpReq.Header.Set("SOAPAction", `"`+action+`"`)
+	httpReq.Header.Set("User-Agent", arca.UserAgent)
+
+	httpResp, err := hc.Do(httpReq)
+	if err != nil {
+		// Un contexto cancelado o vencido no es temporario: quien llama decidió el plazo.
+		return &arca.TransportError{URL: url, Temporary: ctx.Err() == nil, Err: err}
+	}
+	defer httpResp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(httpResp.Body, maxBody+1))
+	if err != nil {
+		return &arca.TransportError{URL: url, Status: httpResp.StatusCode, Temporary: ctx.Err() == nil, Err: err}
+	}
+	if int64(len(raw)) > maxBody {
+		return &arca.TransportError{URL: url, Status: httpResp.StatusCode, Err: fmt.Errorf("respuesta de más de %d bytes", maxBody)}
+	}
+
+	var out responseEnvelope
+	if err := decode(raw, &out); err != nil || out.XMLName.Local != "Envelope" {
+		if err == nil {
+			err = errors.New("la respuesta no es un sobre SOAP")
+		}
+		return &arca.TransportError{URL: url, Status: httpResp.StatusCode, Body: snippet(raw), Temporary: temporaryStatus(httpResp.StatusCode), Err: err}
+	}
+	var fb faultEnvelope
+	if err := decode(wrap(out.Body.Inner), &fb); err == nil && fb.Fault != nil {
+		return &arca.Fault{Code: fb.Fault.Code, Message: fb.Fault.String, Detail: strings.TrimSpace(fb.Fault.Detail.Inner)}
+	}
+	if httpResp.StatusCode != http.StatusOK {
+		return &arca.TransportError{URL: url, Status: httpResp.StatusCode, Temporary: temporaryStatus(httpResp.StatusCode), Err: errors.New("respuesta SOAP sin Fault")}
+	}
+	if err := decode(out.Body.Inner, resp); err != nil {
+		return fmt.Errorf("soap: decodificando respuesta: %w", err)
+	}
+	return nil
+}
+
+// temporaryStatus: 5xx y 429 valen un reintento; los 4xx y los 2xx sin SOAP, no.
+func temporaryStatus(status int) bool {
+	return status >= 500 || status == http.StatusTooManyRequests
+}
+
+func decode(b []byte, v any) error {
+	d := xml.NewDecoder(bytes.NewReader(b))
+	d.CharsetReader = charsetReader
+	return d.Decode(v)
 }
 
 type requestEnvelope struct {
@@ -34,68 +151,20 @@ type requestEnvelope struct {
 }
 
 type responseEnvelope struct {
-	Body struct {
+	XMLName xml.Name
+	Body    struct {
 		Inner []byte `xml:",innerxml"`
 	} `xml:"Body"`
 }
 
-type faultBody struct {
-	Fault *Fault `xml:"Fault"`
-}
-
-// Call envía req (un struct con XMLName en el namespace del servicio) y decodifica
-// el contenido del Body en resp. Devuelve *Fault si el servicio responde con un Fault.
-// Manda SOAPAction vacío, que es lo que aceptan los servicios JAX-WS del padrón.
-func Call(ctx context.Context, hc *http.Client, url string, req, resp any) error {
-	return CallAction(ctx, hc, url, "", req, resp)
-}
-
-// CallAction es Call con el header SOAPAction indicado. Los servicios ASMX (wsfe)
-// exigen la URI de la operación, ej. "http://ar.gov.afip.dif.FEV1/FEDummy".
-func CallAction(ctx context.Context, hc *http.Client, url, action string, req, resp any) error {
-	if hc == nil {
-		hc = http.DefaultClient
-	}
-	env := requestEnvelope{SoapNS: envNS}
-	env.Body.Content = req
-	var buf bytes.Buffer
-	buf.WriteString(xml.Header)
-	if err := xml.NewEncoder(&buf).Encode(env); err != nil {
-		return fmt.Errorf("soap: codificando request: %w", err)
-	}
-
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, url, &buf)
-	if err != nil {
-		return err
-	}
-	httpReq.Header.Set("Content-Type", "text/xml; charset=utf-8")
-	httpReq.Header.Set("SOAPAction", `"`+action+`"`)
-
-	httpResp, err := hc.Do(httpReq)
-	if err != nil {
-		return fmt.Errorf("soap: %w", err)
-	}
-	defer httpResp.Body.Close()
-	raw, err := io.ReadAll(httpResp.Body)
-	if err != nil {
-		return fmt.Errorf("soap: leyendo respuesta: %w", err)
-	}
-
-	var out responseEnvelope
-	if err := xml.Unmarshal(raw, &out); err != nil {
-		return fmt.Errorf("soap: respuesta no es SOAP (HTTP %d): %s", httpResp.StatusCode, snippet(raw))
-	}
-	var fb faultBody
-	if err := xml.Unmarshal(wrap(out.Body.Inner), &fb); err == nil && fb.Fault != nil {
-		return fb.Fault
-	}
-	if httpResp.StatusCode != http.StatusOK {
-		return fmt.Errorf("soap: HTTP %d: %s", httpResp.StatusCode, snippet(raw))
-	}
-	if err := xml.Unmarshal(out.Body.Inner, resp); err != nil {
-		return fmt.Errorf("soap: decodificando respuesta: %w", err)
-	}
-	return nil
+type faultEnvelope struct {
+	Fault *struct {
+		Code   string `xml:"faultcode"`
+		String string `xml:"faultstring"`
+		Detail struct {
+			Inner string `xml:",innerxml"`
+		} `xml:"detail"`
+	} `xml:"Fault"`
 }
 
 // wrap envuelve el contenido del Body para poder buscar el Fault como hijo.

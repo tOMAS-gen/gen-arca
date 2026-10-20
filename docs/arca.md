@@ -4,7 +4,7 @@
 import "github.com/tOMAS-gen/gen-arca/arca"
 ```
 
-Tipos comunes que usan todos los servicios: ambiente, ticket de acceso, CUIT y fechas.
+Tipos comunes que usan todos los servicios: ambiente, ticket de acceso, CUIT, fechas y los errores de transporte y SOAP.
 
 ---
 
@@ -99,3 +99,55 @@ if p.FechaNacimiento != nil {
 ```go
 hoy := time.Now().In(arca.ART)
 ```
+
+---
+
+## Errores
+
+Todos los conectores devuelven estos dos tipos cuando el problema está por debajo del servicio (antes de que ARCA procese el pedido). Se reconocen con `errors.As`; cada conector agrega los suyos (`*wsaa.Error`, `*wsfe.Error`…).
+
+### `Fault`
+
+SOAP Fault: el pedido llegó y el servicio lo rechazó (ticket inválido, `SOAPAction` desconocido, persona inexistente en el padrón…).
+
+| Campo | Qué trae |
+|---|---|
+| `Code` | `faultcode`, ej. `soap:Server`, `ns1:coe.alreadyAuthenticated` |
+| `Message` | `faultstring` |
+| `Detail` | Contenido del elemento `detail`, si viene (XML crudo) |
+
+```go
+var f *arca.Fault
+if errors.As(err, &f) {
+	log.Println(f.Code, f.Message)
+}
+```
+
+### `TransportError`
+
+No hubo respuesta SOAP válida: red caída, timeout, HTTP 5xx, página HTML de mantenimiento de ARCA, o HTTP distinto de 200 sin Fault.
+
+| Campo | Qué trae |
+|---|---|
+| `URL` | Endpoint llamado |
+| `Status` | Código HTTP; 0 si no hubo respuesta |
+| `Body` | Fragmento de la respuesta (hasta 300 caracteres) cuando no era SOAP |
+| `Temporary` | `true` si vale la pena reintentar: red, timeout del cliente HTTP, 5xx, 429. `false` con un 4xx o cuando el `context` se canceló o venció |
+| `Err` | Error de origen; `Unwrap()` lo expone: `errors.Is(err, context.DeadlineExceeded)` funciona |
+
+**Reintentos.** Las operaciones de consulta (padrón, `FEParamGet*`, `FECompConsultar`, `FECompUltimoAutorizado`, `FEDummy`) reintentan solas hasta 2 veces ante un `TransportError` temporario, con espera de 0,5 s y 1 s, siempre que el `context` siga vivo. **Nunca se reintentan** `FECAESolicitar` (podría emitir dos veces) ni `LoginCms` (si la respuesta se perdió, el ticket ya existe y WSAA respondería `alreadyAuthenticated`). Para esas dos, el conector o el adaptador deciden qué hacer con el error (ver [invoices.md](invoices.md#errores)).
+
+```go
+var te *arca.TransportError
+if errors.As(err, &te) && te.Temporary {
+	// esperar y reintentar la consulta
+}
+```
+
+Todas las llamadas usan un cliente HTTP con timeout de 30 s si no se configura otro (nunca `http.DefaultClient`), mandan `User-Agent: gen-arca/<versión>`, aceptan respuestas en UTF-8 o ISO-8859-1 y descartan respuestas de más de 8 MiB.
+
+---
+
+## `Version` y `UserAgent`
+
+`arca.Version` es la versión de la librería (`"0.1.0"`) y `arca.UserAgent` (`gen-arca/0.1.0`) el `User-Agent` de cada pedido.

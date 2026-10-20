@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
-	"github.com/tOMAS-gen/gen-arca/internal/soap"
 )
 
 type fakeAuth struct{ service string }
@@ -321,9 +320,9 @@ func TestFault(t *testing.T) {
 	c, _ := client(t, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault>`+
 		`<faultcode>soap:Client</faultcode><faultstring>Server did not recognize the value of HTTP Header SOAPAction</faultstring></soap:Fault></soap:Body></soap:Envelope>`, nil)
 	_, err := c.FEDummy(context.Background())
-	var f *soap.Fault
+	var f *arca.Fault
 	if !errors.As(err, &f) || !strings.Contains(err.Error(), "wsfe: FEDummy") {
-		t.Fatalf("esperaba soap.Fault envuelto, got %v", err)
+		t.Fatalf("esperaba arca.Fault envuelto, got %v", err)
 	}
 }
 

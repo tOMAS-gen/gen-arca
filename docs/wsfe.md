@@ -42,7 +42,7 @@ El servicio es ASMX (.NET): exige el header `SOAPAction` con `Namespace + operac
 
 ## Métodos
 
-Todos reciben `context.Context`. Errores comunes a todos: de WSAA (`*wsaa.Error`), de red, `*soap.Fault`, y `*Error` cuando ARCA responde con su array `Errors` (ver [Errores](#errores)).
+Todos reciben `context.Context`. Errores comunes a todos: de WSAA (`*wsaa.Error`), de transporte (`*arca.TransportError`: red, timeout, HTML de error), `*arca.Fault`, y `*Error` cuando ARCA responde con su array `Errors` (ver [Errores](#errores)).
 
 ### `FEDummy(ctx) (*DummyResult, error)`
 
@@ -182,7 +182,8 @@ Todos los tipos tienen tags JSON (los usa el banco de homologación para guardar
 |---|---|---|
 | `*wsfe.Error{Op, Errors, Events}` | ARCA respondió con el array `Errors`: pedido rechazado entero o consulta sin datos | `Has(code)` para distinguir: 602 no existe/sin datos; 600/601 ticket; 1005/10005 punto de venta; 10002 cantidad de registros… |
 | `ErrNoData` | La respuesta no trae datos ni errores | Reintentar la consulta |
-| `*soap.Fault` | Fault SOAP (ej. XML inválido, `SOAPAction` desconocido) | Error de programación o de ARCA |
+| `*arca.Fault` | Fault SOAP (ej. XML inválido, `SOAPAction` desconocido) | Error de programación o de ARCA |
+| `*arca.TransportError` | Sin respuesta SOAP: red, timeout, HTTP 5xx, página HTML de mantenimiento | `Temporary` dice si reintentar. Ver [arca.md](arca.md#errores) |
 | `*wsaa.Error` | Ticket: `coe.notAuthorized` si `wsfe` no está autorizado para el certificado | Autorizar `wsfe` en WSASS / Administrador de Relaciones |
 
 Un comprobante rechazado (`Resultado "R"`) **no** es error de Go: viene en `CAEResponse` con `Observaciones`.

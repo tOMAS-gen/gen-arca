@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
-	"github.com/tOMAS-gen/gen-arca/internal/soap"
 )
 
 type fakeAuth struct{ service string }
@@ -118,9 +117,9 @@ func TestFaultYValidaciones(t *testing.T) {
 	srv := server(t, 500, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault>`+
 		`<faultcode>soap:Server</faultcode><faultstring>La Clave (CUIT/CUIL) consultada es inexistente</faultstring></soap:Fault></soap:Body></soap:Envelope>`, nil)
 	_, err := New(&fakeAuth{}, Config{URL: srv.URL}).GetPersona(context.Background(), 20002460123)
-	var f *soap.Fault
-	if !errors.As(err, &f) || !strings.Contains(f.String, "inexistente") {
-		t.Fatalf("esperaba soap.Fault, got %v", err)
+	var f *arca.Fault
+	if !errors.As(err, &f) || !strings.Contains(f.Message, "inexistente") {
+		t.Fatalf("esperaba arca.Fault, got %v", err)
 	}
 	if _, err := New(&fakeAuth{}, Config{URL: srv.URL}).GetPersona(context.Background(), 20002460124); err == nil {
 		t.Error("esperaba error por CUIT inválida")
