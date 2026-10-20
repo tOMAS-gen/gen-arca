@@ -215,7 +215,13 @@ func TestDirFlujoCompleto(t *testing.T) {
 	if cfg.Env != arca.Production || cfg.Store != d.TicketStore() {
 		t.Errorf("config: %+v", cfg)
 	}
-	if _, err := wsaa.New(cfg); err != nil {
+	// El certificado es de homologación: wsaa.New rechaza usarlo contra producción.
+	if _, err := wsaa.New(cfg); err == nil || !strings.Contains(err.Error(), "es de testing") {
+		t.Errorf("wsaa.New con cert de testing y Env producción: %v", err)
+	}
+	if cfgT, _ := d.WSAAConfig(arca.Testing); cfgT.Env != arca.Testing {
+		t.Errorf("config testing: %+v", cfgT)
+	} else if _, err := wsaa.New(cfgT); err != nil {
 		t.Errorf("wsaa.New con credenciales del Dir: %v", err)
 	}
 

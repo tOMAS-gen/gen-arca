@@ -14,6 +14,7 @@ import (
 	genarca "github.com/tOMAS-gen/gen-arca"
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
+	"github.com/tOMAS-gen/gen-arca/wsaa"
 )
 
 // credentials arma un cert.Dir con un certificado emitido por una AC falsa que
@@ -99,6 +100,24 @@ func TestNewEnMemoria(t *testing.T) {
 	}
 	if _, err := genarca.New(genarca.Config{Certificate: creds.CertPEM, PrivateKey: creds.KeyPEM, Production: true}); err == nil || !strings.Contains(err.Error(), "es de testing") {
 		t.Errorf("esperaba error de ambiente: %v", err)
+	}
+}
+
+func TestNewMemoriaProduccionExigeStore(t *testing.T) {
+	// Con credenciales en memoria y producción, un Store en memoria dejaría el servicio
+	// sin acceso hasta 12 h en cada reinicio (alreadyAuthenticated): hay que pasar uno.
+	creds, _ := credentials(t, "Computadores").Load()
+	_, err := genarca.New(genarca.Config{Certificate: creds.CertPEM, PrivateKey: creds.KeyPEM, Production: true})
+	if err == nil || !strings.Contains(err.Error(), "TicketStore") {
+		t.Fatalf("esperaba error pidiendo TicketStore: %v", err)
+	}
+	if _, err := genarca.New(genarca.Config{Certificate: creds.CertPEM, PrivateKey: creds.KeyPEM, Production: true, TicketStore: wsaa.NewMemoryStore()}); err != nil {
+		t.Errorf("con TicketStore explícito: %v", err)
+	}
+	// En homologación no hace falta.
+	test, _ := credentials(t, "Computadores Test").Load()
+	if _, err := genarca.New(genarca.Config{Certificate: test.CertPEM, PrivateKey: test.KeyPEM}); err != nil {
+		t.Errorf("homologación sin TicketStore: %v", err)
 	}
 }
 

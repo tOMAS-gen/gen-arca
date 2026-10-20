@@ -245,10 +245,8 @@ func info(c *x509.Certificate) *Info {
 		NotBefore:    c.NotBefore,
 		NotAfter:     c.NotAfter,
 	}
-	if strings.EqualFold(c.Issuer.CommonName, "Computadores Test") {
-		i.Env = "testing"
-	} else if strings.EqualFold(c.Issuer.CommonName, "Computadores") {
-		i.Env = "production"
+	if env, ok := arca.IssuerEnvironment(c.Issuer.CommonName); ok {
+		i.Env = env.String()
 	}
 	if len(c.Subject.Organization) > 0 {
 		i.Organization = c.Subject.Organization[0]

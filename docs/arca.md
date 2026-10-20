@@ -23,6 +23,10 @@ Ambiente de ARCA contra el que se opera.
 cfg := a4.Config{Env: arca.Production}
 ```
 
+### `IssuerEnvironment(issuerCN string) (Environment, bool)`
+
+Ambiente de un certificado según la AC que lo emitió: «Computadores Test» → `Testing`, «Computadores» → `Production`. `false` si el emisor no es de ARCA (certificado autofirmado).
+
 ---
 
 ## `ValidCUIT(cuit int64) bool`
@@ -54,6 +58,7 @@ Ticket de Acceso (TA) que emite WSAA para un servicio. Vale 12 horas.
 
 | Campo | Descripción |
 |---|---|
+| `CUIT`, `Env` | CUIT del certificado y ambiente con que se pidió (con `Service` forman la `wsaa.Key`) |
 | `Service` | ID del servicio (ej. `ws_sr_padron_a4`) |
 | `Token`, `Sign` | Credenciales que se envían en cada consulta. **Son secretas.** |
 | `GenerationTime`, `ExpirationTime` | Vigencia |

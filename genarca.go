@@ -28,8 +28,11 @@ type Config struct {
 	// Certificate (PEM o DER) y PrivateKey (PEM) reemplazan a Credentials cuando el sistema guarda
 	// las credenciales por su cuenta (ver el paquete certificates).
 	Certificate, PrivateKey []byte
-	// TicketStore guarda los tickets de WSAA cuando se usan Certificate y PrivateKey;
-	// por defecto en memoria. Con Credentials se usan los de la carpeta.
+	// TicketStore guarda los tickets de WSAA cuando se usan Certificate y PrivateKey.
+	// En homologación por defecto es en memoria; en producción es obligatorio pasar uno
+	// persistente (wsaa.FileStore o uno propio, ver docs/wsaa.md): un ticket perdido en
+	// un reinicio deja el servicio sin acceso hasta 12 h (coe.alreadyAuthenticated).
+	// Con Credentials se usan los de la carpeta.
 	TicketStore wsaa.Store
 	// Production opera contra el ambiente productivo; por defecto homologación.
 	Production bool
@@ -74,6 +77,9 @@ func New(cfg Config) (*Client, error) {
 	}
 	if certEnv, ok := creds.Info.Environment(); ok && certEnv != env {
 		return nil, fmt.Errorf("genarca: el certificado de %s es de %s y se pidió %s", source(cfg), certEnv, env)
+	}
+	if cfg.Production && cfg.Credentials == "" && store == nil {
+		return nil, fmt.Errorf("genarca: en producción hace falta un TicketStore persistente (wsaa.FileStore, base de datos…): sin él, cada reinicio deja el servicio sin acceso hasta 12 h; para usar memoria a propósito pasar wsaa.NewMemoryStore()")
 	}
 	auth, err := wsaa.New(wsaa.Config{
 		Env: env, CertPEM: creds.CertPEM, KeyPEM: creds.KeyPEM,

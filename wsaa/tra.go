@@ -26,12 +26,14 @@ type loginTicketRequest struct {
 	Service string `xml:"service"`
 }
 
-// buildTRA arma el TRA con una ventana de ±10 minutos alrededor de now
-// (tolera diferencias de reloj con los servidores de ARCA).
+// buildTRA arma el TRA con una ventana de ±10 minutos alrededor de now (tolera
+// diferencias de reloj con los servidores de ARCA), en hora argentina con offset
+// explícito, para no depender de la zona del proceso (un servidor en UTC).
 func buildTRA(service string, now time.Time) ([]byte, error) {
 	if service == "" {
 		return nil, errors.New("wsaa: servicio vacío")
 	}
+	now = now.In(arca.ART)
 	var r loginTicketRequest
 	r.Version = "1.0"
 	r.Header.UniqueID = uint32(now.Unix())

@@ -6,7 +6,7 @@ import "github.com/tOMAS-gen/gen-arca/wsaa"
 
 Autenticación ante ARCA (WSAA, método `LoginCms`). Firma un pedido con el certificado y obtiene un **ticket de acceso** (token + sign) que dura 12 horas y sirve para un servicio.
 
-WSAA **rechaza** pedir un ticket nuevo mientras haya uno vigente (`coe.alreadyAuthenticated`). Por eso el cliente guarda los tickets en caché y los reutiliza. En sistemas que se reinician, usar un `Store` persistente (`FileStore`, o el de `cert.Dir`).
+WSAA **rechaza** pedir un ticket nuevo mientras haya uno vigente (`coe.alreadyAuthenticated`). Por eso el cliente guarda los tickets en caché, por certificado, ambiente y servicio (`Key`), y los reutiliza. En sistemas que se reinician, usar un `Store` persistente (`FileStore`, o el de `cert.Dir`); con varias instancias, uno compartido (base de datos) que además implemente `Locker`. Ver [Store de tickets](#store-de-tickets).
 
 | Constante | Valor |
 |---|---|
@@ -25,6 +25,8 @@ WSAA **rechaza** pedir un ticket nuevo mientras haya uno vigente (`coe.alreadyAu
 | `HTTPClient` | timeout 30 s | Cliente HTTP propio |
 | `Store` | en memoria | Dónde se guardan los tickets |
 | `RenewMargin` | 10 min | Pide ticket nuevo cuando falta menos que esto para que venza |
+| `AlreadyAuthenticatedRetry` | 5 min | Tras un `coe.alreadyAuthenticated`, cuánto esperar antes de volver a pedir ese servicio a WSAA |
+| `AllowUnknownIssuer` | `false` | Acepta certificados que no emitió ARCA (autofirmados, para tests) |
 | `Now` | `time.Now` | Reloj (para tests) |
 | `CertWarning` | 30 días | Anticipación del aviso de vencimiento del certificado |
 | `OnCertExpiring` | `nil` | Función que se llama cuando el certificado vence dentro de `CertWarning`. Como mucho una vez cada 24 h por cliente. |
@@ -43,19 +45,26 @@ auth, err := wsaa.New(cfg)
 
 ## `New(cfg Config) (*Client, error)`
 
-Crea el cliente y valida el certificado y la clave.
+Crea el cliente y valida el certificado y la clave, y que el certificado sea del ambiente pedido: lo emitió «Computadores Test» (homologación) o «Computadores» (producción). Un certificado de otro emisor se rechaza salvo `AllowUnknownIssuer`.
 
-**Errores:** PEM inválido o clave ilegible.
+**Errores:** PEM inválido, clave ilegible, certificado del otro ambiente o de un emisor desconocido.
 
 ## `(*Client) Ticket(ctx, service string) (*arca.Ticket, error)`
 
 Devuelve un ticket vigente para `service`:
 1. Si el certificado está **vencido**, devuelve `*CertExpiredError` sin llamar a ARCA.
-2. Si el certificado vence pronto, llama a `OnCertExpiring`.
+2. Si el certificado vence pronto, llama a `OnCertExpiring` (fuera de todo lock: el callback puede pedir tickets).
 3. Si hay un ticket vigente en el `Store`, lo devuelve.
-4. Si no, pide uno a WSAA y lo guarda.
+4. Si no, toma el lock de ese servicio (otros servicios no esperan), vuelve a mirar el `Store`, y si el `Store` es `Locker` toma también su lock (otros procesos esperan y después encuentran el ticket).
+5. Pide el ticket a WSAA y lo guarda con su `Key`.
 
-Es seguro llamarlo desde varias goroutines. **Es el método que hay que usar.**
+Si WSAA responde `coe.alreadyAuthenticated` (alguien ya tiene el ticket y no está en el `Store`), vuelve a mirar el `Store` por si otra instancia lo guardó mientras tanto; si no, devuelve el `*Error` con `RetryAt` y **no vuelve a llamar a WSAA por ese servicio** hasta esa hora (`AlreadyAuthenticatedRetry`): un bucle de reintentos no martilla a ARCA.
+
+Es seguro llamarlo desde varias goroutines: dos pedidos simultáneos del mismo servicio hacen un solo login. **Es el método que hay que usar.**
+
+## `(*Client) Key(service string) Key`
+
+La clave con que se guarda el ticket de `service`: CUIT del certificado, ambiente y servicio.
 
 ```go
 t, err := auth.Ticket(ctx, a4.Service)
@@ -79,15 +88,16 @@ if e := auth.CertExpiry(); e.DaysLeft < 30 { /* avisar */ }
 
 ### `*Error`
 
-Error que devolvió WSAA. Tiene tres campos:
+Error que devolvió WSAA. Campos:
 - `Code`: ej. `coe.notAuthorized`;
 - `Message`: el texto de ARCA;
-- `Hint`: qué hacer, si el código es conocido. `Error()` lo incluye después de `→`.
+- `Hint`: qué hacer, si el código es conocido. `Error()` lo incluye después de `→`;
+- `RetryAt`: con `coe.alreadyAuthenticated`, desde cuándo `Ticket` vuelve a intentar.
 
 | Código | Causa / qué hacer |
 |---|---|
 | `coe.notAuthorized` | El certificado no está autorizado para ese servicio. Autorizarlo en WSASS o en el Administrador de Relaciones. |
-| `coe.alreadyAuthenticated` | Ya hay un ticket vigente y se perdió el caché. Esperar a que venza (hasta 12 h). |
+| `coe.alreadyAuthenticated` | Ya hay un ticket vigente y no está en el `Store` (se perdió el caché, o lo pidió otro proceso que no comparte el `Store`). No hay forma de recuperarlo de WSAA: esperar a que venza (hasta 12 h). `Ticket` reintenta solo a partir de `RetryAt`. Para que no pase: `Store` persistente y compartido. |
 | `cms.cert.expired` | Certificado vencido |
 | `cms.cert.untrusted` | Certificado autofirmado o de otro ambiente |
 | `cms.sign.invalid`, `cms.bad` | El certificado y la clave no coinciden, o el ambiente es incorrecto |
@@ -115,15 +125,68 @@ if errors.As(err, &exp) { /* renovar: arca cert init */ }
 ## Store de tickets
 
 ```go
+type Key struct {
+	CUIT    int64            // la del certificado
+	Env     arca.Environment
+	Service string
+}
+func (k Key) String() string // "20436823658/testing/wsfe"
+
 type Store interface {
-	Load(ctx context.Context, service string) (*arca.Ticket, error)
-	Save(ctx context.Context, t *arca.Ticket) error
+	Load(ctx context.Context, k Key) (*arca.Ticket, error) // nil, nil si no hay
+	Save(ctx context.Context, k Key, t *arca.Ticket) error
+}
+
+// Opcional: serializa el login entre procesos o instancias que comparten el Store.
+type Locker interface {
+	Lock(ctx context.Context, k Key) (unlock func(), err error)
 }
 ```
 
+La clave lleva CUIT y ambiente: un mismo `Store` sirve para varios certificados (varias CUIT en un proceso, ver [genarca.md](genarca.md#varias-cuit)) y para homologación y producción a la vez, sin mezclar tickets. El `arca.Ticket` guardado trae `CUIT`, `Env` y `Service`.
+
 | Implementación | Uso |
 |---|---|
-| `NewMemoryStore()` | Default. Se pierde al reiniciar. |
-| `FileStore{Dir: "..."}` | Un JSON por servicio (`ta-<servicio>.json`, permisos 0600), escrito de forma atómica |
+| `NewMemoryStore()` | Default. Se pierde al reiniciar: **no usar en producción** (`genarca.New` lo rechaza salvo que se pase explícito). |
+| `FileStore{Dir: "..."}` | Un JSON por clave (`ta-<cuit>-<ambiente>-<servicio>.json`, permisos 0600), escrito de forma atómica. Implementa `Locker` con un archivo `.lock` (`O_EXCL`; uno de más de 2 minutos se considera de un proceso muerto): varios procesos pueden compartir la carpeta, por ejemplo el comando `arca` y un servidor. Lee también el nombre anterior (`ta-<servicio>.json`) si no existe el nuevo, así una actualización no pide un ticket que WSAA rechazaría. Un archivo corrupto se aparta como `.corrupt`. |
 
-Para guardar los tickets en una base de datos, implementar `Store`. Los tickets son credenciales: no exponerlos.
+### Store propio (base de datos)
+
+Para varias instancias del mismo sistema hace falta un `Store` compartido. Implementar `Store` (y `Locker` si la base lo permite) y verificarlo con el test de contrato `wsaa/storetest`:
+
+```go
+func TestSQLStore(t *testing.T) {
+	storetest.Run(t, func(t *testing.T) wsaa.Store { return &SQLStore{DB: dbDePrueba(t)} })
+}
+```
+
+Ejemplo con `database/sql` (tabla `arca_tickets(key TEXT PRIMARY KEY, ticket TEXT)`):
+
+```go
+type SQLStore struct{ DB *sql.DB }
+
+func (s *SQLStore) Load(ctx context.Context, k wsaa.Key) (*arca.Ticket, error) {
+	var raw []byte
+	err := s.DB.QueryRowContext(ctx, `SELECT ticket FROM arca_tickets WHERE key = $1`, k.String()).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var t arca.Ticket
+	return &t, json.Unmarshal(raw, &t)
+}
+
+func (s *SQLStore) Save(ctx context.Context, k wsaa.Key, t *arca.Ticket) error {
+	raw, err := json.Marshal(t)
+	if err != nil {
+		return err
+	}
+	_, err = s.DB.ExecContext(ctx, `INSERT INTO arca_tickets (key, ticket) VALUES ($1, $2)
+		ON CONFLICT (key) DO UPDATE SET ticket = EXCLUDED.ticket`, k.String(), raw)
+	return err
+}
+```
+
+Para `Locker` sirve un lock de la base (`pg_advisory_xact_lock`, `SELECT … FOR UPDATE` sobre la fila, `SET NX` con vencimiento en Redis). Los tickets son credenciales: proteger la tabla.

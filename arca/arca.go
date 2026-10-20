@@ -13,6 +13,7 @@ package arca
 
 import (
 	"context"
+	"strings"
 	"time"
 )
 
@@ -33,9 +34,26 @@ func (e Environment) String() string {
 	return "testing"
 }
 
+// IssuerEnvironment deduce el ambiente de un certificado por el CN de la autoridad que lo
+// emitió: "Computadores Test" es homologación y "Computadores" producción. ok es false si
+// el emisor no es una AC de ARCA (ej. un certificado autofirmado de prueba).
+func IssuerEnvironment(issuerCN string) (env Environment, ok bool) {
+	switch strings.ToLower(strings.TrimSpace(issuerCN)) {
+	case "computadores test":
+		return Testing, true
+	case "computadores":
+		return Production, true
+	}
+	return Testing, false
+}
+
 // Ticket es el Ticket de Acceso (TA) emitido por WSAA para un servicio.
 // Vale 12 horas y debe reutilizarse mientras esté vigente.
 type Ticket struct {
+	// CUIT y Env identifican el certificado y el ambiente con que se pidió: con Service
+	// forman la clave con que se guarda (wsaa.Key).
+	CUIT           int64
+	Env            Environment
 	Service        string
 	Token          string
 	Sign           string

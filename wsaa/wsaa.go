@@ -4,9 +4,10 @@
 // X.509 y la clave privada del contribuyente, se envía a LoginCms y se obtiene un
 // Ticket de Acceso (token + sign) válido por 12 horas para un servicio.
 //
-// Client cachea los tickets por servicio: WSAA rechaza pedir un TA nuevo mientras
-// haya uno vigente (coe.alreadyAuthenticated), así que hay que reutilizarlo. Para
-// sobrevivir reinicios del proceso, configurar un Store persistente.
+// Client cachea los tickets por certificado, ambiente y servicio (Key): WSAA rechaza
+// pedir un TA nuevo mientras haya uno vigente (coe.alreadyAuthenticated), así que hay que
+// reutilizarlo. Para sobrevivir reinicios del proceso, configurar un Store persistente;
+// para compartirlo entre instancias, uno que además implemente Locker.
 package wsaa
 
 import (
@@ -49,6 +50,12 @@ type Config struct {
 	Store Store
 	// RenewMargin: se pide un ticket nuevo cuando faltan menos que esto para que venza. Default 10m.
 	RenewMargin time.Duration
+	// AlreadyAuthenticatedRetry: después de un coe.alreadyAuthenticated no se vuelve a
+	// pedir ese servicio a WSAA hasta que pase este tiempo (Error.RetryAt). Default 5 min.
+	AlreadyAuthenticatedRetry time.Duration
+	// AllowUnknownIssuer acepta certificados que no emitió una AC de ARCA (autofirmados,
+	// para tests). Por defecto New exige que el emisor corresponda a Env.
+	AllowUnknownIssuer bool
 	// Now permite fijar el reloj en tests.
 	Now func() time.Time
 
@@ -74,48 +81,62 @@ func (e *CertExpiredError) Error() string {
 	return "wsaa: el certificado venció el " + e.NotAfter.Format(time.DateOnly) + ": generar uno nuevo (arca cert init)"
 }
 
-// Store persiste tickets por servicio.
-type Store interface {
-	Load(ctx context.Context, service string) (*arca.Ticket, error)
-	Save(ctx context.Context, t *arca.Ticket) error
-}
-
-// Client obtiene y cachea tickets de acceso. Es seguro para uso concurrente.
+// Client obtiene y cachea tickets de acceso. Es seguro para uso concurrente: el login
+// de un servicio no bloquea a los demás.
 type Client struct {
 	url    string
 	hc     *http.Client
 	cert   *x509.Certificate
 	key    crypto.PrivateKey
+	cuit   int64
+	env    arca.Environment
 	store  Store
 	margin time.Duration
+	retry  time.Duration
 	now    func() time.Time
 
 	warn       time.Duration
 	onExpiring func(CertExpiry)
 
-	mu         sync.Mutex
+	mu         sync.Mutex // protege lastNotice, locks y blocked; nunca se mantiene durante la red
 	lastNotice time.Time
+	locks      map[string]*sync.Mutex // un lock por servicio
+	blocked    map[string]time.Time   // servicio → hasta cuándo no reintentar (alreadyAuthenticated)
 }
 
 var _ arca.TicketProvider = (*Client)(nil)
 
-// New crea un cliente WSAA validando certificado y clave.
+// New crea un cliente WSAA validando certificado y clave, y que el certificado sea del
+// ambiente pedido (lo emitió "Computadores Test" para homologación o "Computadores" para
+// producción). Un certificado de otro emisor se rechaza salvo AllowUnknownIssuer.
 func New(cfg Config) (*Client, error) {
 	cert, key, err := parseCredentials(cfg.CertPEM, cfg.KeyPEM)
 	if err != nil {
 		return nil, err
+	}
+	if certEnv, ok := arca.IssuerEnvironment(cert.Issuer.CommonName); ok {
+		if certEnv != cfg.Env {
+			return nil, fmt.Errorf("wsaa: el certificado es de %s y se pidió %s", certEnv, cfg.Env)
+		}
+	} else if !cfg.AllowUnknownIssuer {
+		return nil, fmt.Errorf("wsaa: el certificado no fue emitido por ARCA (emisor %q); para certificados de prueba usar AllowUnknownIssuer", cert.Issuer.CommonName)
 	}
 	c := &Client{
 		url:    cfg.URL,
 		hc:     cfg.HTTPClient,
 		cert:   cert,
 		key:    key,
+		cuit:   certCUIT(cert),
+		env:    cfg.Env,
 		store:  cfg.Store,
 		margin: cfg.RenewMargin,
+		retry:  cfg.AlreadyAuthenticatedRetry,
 		now:    cfg.Now,
 
 		warn:       cfg.CertWarning,
 		onExpiring: cfg.OnCertExpiring,
+		locks:      map[string]*sync.Mutex{},
+		blocked:    map[string]time.Time{},
 	}
 	if c.url == "" {
 		c.url = URLTesting
@@ -132,6 +153,9 @@ func New(cfg Config) (*Client, error) {
 	if c.margin == 0 {
 		c.margin = 10 * time.Minute
 	}
+	if c.retry == 0 {
+		c.retry = 5 * time.Minute
+	}
 	if c.now == nil {
 		c.now = time.Now
 	}
@@ -141,32 +165,120 @@ func New(cfg Config) (*Client, error) {
 	return c, nil
 }
 
-// Ticket devuelve un ticket vigente para service, pidiéndolo a WSAA solo si no hay uno en el Store.
-func (c *Client) Ticket(ctx context.Context, service string) (*arca.Ticket, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+// Key es la clave con que se guarda el ticket de service: la CUIT del certificado, el
+// ambiente y el servicio.
+func (c *Client) Key(service string) Key { return Key{CUIT: c.cuit, Env: c.env, Service: service} }
 
+// Ticket devuelve un ticket vigente para service, pidiéndolo a WSAA solo si no hay uno
+// en el Store. Si el certificado vence pronto, avisa con OnCertExpiring (fuera de todo
+// lock). Dos llamadas concurrentes del mismo servicio hacen un solo login; servicios
+// distintos no se esperan. Tras un coe.alreadyAuthenticated no vuelve a WSAA por ese
+// servicio hasta Error.RetryAt (AlreadyAuthenticatedRetry).
+func (c *Client) Ticket(ctx context.Context, service string) (*arca.Ticket, error) {
 	now := c.now()
 	if err := c.checkCert(now); err != nil {
 		return nil, err
 	}
-	if c.onExpiring != nil && !now.Add(c.warn).Before(c.cert.NotAfter) && now.Sub(c.lastNotice) >= 24*time.Hour {
-		c.lastNotice = now
-		c.onExpiring(c.CertExpiry())
+	if notice := c.noticeDue(now); notice != nil {
+		c.onExpiring(*notice)
 	}
-	if t, err := c.store.Load(ctx, service); err != nil {
-		return nil, fmt.Errorf("wsaa: leyendo store: %w", err)
-	} else if t.Valid(c.now(), c.margin) {
-		return t, nil
+	k := c.Key(service)
+	if t, err := c.load(ctx, k); err != nil || t != nil {
+		return t, err
+	}
+
+	l := c.lock(service)
+	l.Lock()
+	defer l.Unlock()
+	if t, err := c.load(ctx, k); err != nil || t != nil { // otra goroutine lo pidió mientras esperábamos
+		return t, err
+	}
+	if until, ok := c.blockedUntil(service); ok {
+		return nil, alreadyAuthenticated(until)
+	}
+	if lk, ok := c.store.(Locker); ok {
+		unlock, err := lk.Lock(ctx, k)
+		if err != nil {
+			return nil, err
+		}
+		defer unlock()
+		if t, err := c.load(ctx, k); err != nil || t != nil { // otro proceso lo pidió mientras esperábamos
+			return t, err
+		}
 	}
 	t, err := c.Login(ctx, service)
 	if err != nil {
+		if IsAlreadyAuthenticated(err) {
+			// Otra instancia (sin Locker) pudo guardarlo mientras íbamos a WSAA.
+			if t, lerr := c.load(ctx, k); lerr == nil && t != nil {
+				return t, nil
+			}
+			until := c.now().Add(c.retry)
+			c.block(service, until)
+			err.(*Error).RetryAt = until
+		}
 		return nil, err
 	}
-	if err := c.store.Save(ctx, t); err != nil {
+	if err := c.store.Save(ctx, k, t); err != nil {
 		return nil, fmt.Errorf("wsaa: guardando ticket: %w", err)
 	}
 	return t, nil
+}
+
+// load lee el ticket del Store y lo devuelve solo si sigue vigente.
+func (c *Client) load(ctx context.Context, k Key) (*arca.Ticket, error) {
+	t, err := c.store.Load(ctx, k)
+	if err != nil {
+		return nil, fmt.Errorf("wsaa: leyendo store: %w", err)
+	}
+	if t.Valid(c.now(), c.margin) {
+		return t, nil
+	}
+	return nil, nil
+}
+
+func (c *Client) lock(service string) *sync.Mutex {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	l, ok := c.locks[service]
+	if !ok {
+		l = &sync.Mutex{}
+		c.locks[service] = l
+	}
+	return l
+}
+
+func (c *Client) blockedUntil(service string) (time.Time, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	until, ok := c.blocked[service]
+	if !ok || !c.now().Before(until) {
+		delete(c.blocked, service)
+		return time.Time{}, false
+	}
+	return until, true
+}
+
+func (c *Client) block(service string, until time.Time) {
+	c.mu.Lock()
+	c.blocked[service] = until
+	c.mu.Unlock()
+}
+
+// noticeDue decide, bajo lock, si corresponde avisar el vencimiento del certificado
+// (como mucho una vez cada 24 h) y devuelve el aviso para llamarlo fuera del lock.
+func (c *Client) noticeDue(now time.Time) *CertExpiry {
+	if c.onExpiring == nil || now.Add(c.warn).Before(c.cert.NotAfter) {
+		return nil
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if now.Sub(c.lastNotice) < 24*time.Hour {
+		return nil
+	}
+	c.lastNotice = now
+	e := c.CertExpiry()
+	return &e
 }
 
 // Login pide siempre un ticket nuevo a WSAA (sin caché). Preferir Ticket.
@@ -196,7 +308,7 @@ func (c *Client) Login(ctx context.Context, service string) (*arca.Ticket, error
 	if err != nil {
 		return nil, err
 	}
-	t.Service = service
+	t.CUIT, t.Env, t.Service = c.cuit, c.env, service
 	return t, nil
 }
 
@@ -222,6 +334,9 @@ type Error struct {
 	Message string
 	// Hint sugiere cómo resolverlo, si el código es conocido.
 	Hint string
+	// RetryAt, con coe.alreadyAuthenticated, es desde cuándo Ticket volverá a intentar
+	// ese servicio (antes devuelve este mismo error sin llamar a WSAA).
+	RetryAt time.Time
 }
 
 func (e *Error) Error() string {
@@ -229,7 +344,24 @@ func (e *Error) Error() string {
 	if e.Hint != "" {
 		s += " → " + e.Hint
 	}
+	if !e.RetryAt.IsZero() {
+		s += " (se reintenta a partir de las " + e.RetryAt.Format("15:04") + ")"
+	}
 	return s
+}
+
+func alreadyAuthenticated(until time.Time) *Error {
+	const code = "coe.alreadyAuthenticated"
+	return &Error{Code: code, Message: "ya hay un ticket vigente para este servicio", Hint: hints[code], RetryAt: until}
+}
+
+// certCUIT lee la CUIT del serialNumber del subject ("CUIT 20123456789"); 0 si no está.
+func certCUIT(cert *x509.Certificate) int64 {
+	if s, ok := strings.CutPrefix(cert.Subject.SerialNumber, "CUIT "); ok {
+		cuit, _ := arca.ParseCUIT(s)
+		return cuit
+	}
+	return 0
 }
 
 // hints traduce los códigos de error de WSAA (especificación técnica §10) a qué hacer.

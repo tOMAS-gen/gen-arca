@@ -66,7 +66,7 @@ Carpeta con las credenciales de **un** ambiente. Usar una por ambiente (`.arca/t
 | `csr.pem` | Último pedido de certificado |
 | `cert.pem` | Certificado vigente |
 | `cert.prev.pem` | Certificado anterior (se guarda al importar uno nuevo) |
-| `ta/` | Tickets de WSAA (`wsaa.FileStore`) |
+| `ta/` | Tickets de WSAA (`wsaa.FileStore`: `ta-<cuit>-<ambiente>-<servicio>.json`) |
 
 Nada de esto va a git (`.arca/` está en `.gitignore`).
 

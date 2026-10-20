@@ -16,6 +16,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
+	"github.com/tOMAS-gen/gen-arca/wsaa"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 
 	"gen-arca-homologacion/internal/devkit"
@@ -52,10 +53,46 @@ func Cert(k *devkit.Kit) {
 			if err != nil {
 				return nil, err
 			}
-			return map[string]any{"service": t.Service, "generationTime": t.GenerationTime, "expirationTime": t.ExpirationTime}, nil
+			return map[string]any{"key": auth.Key(svc).String(), "service": t.Service, "generationTime": t.GenerationTime, "expirationTime": t.ExpirationTime}, nil
 		})
 	}
+	// Otro cliente WSAA con el mismo certificado y la misma carpeta de tickets (otro
+	// proceso, otra instancia): encuentra el ticket en el Store y no llama a WSAA.
+	k.Expect("wsaa.Ticket", "compartido", map[string]string{"service": wsfe.Service}, "ticket del Store sin llamar a WSAA",
+		func(out any, err error) error {
+			if err != nil {
+				return err
+			}
+			if m, _ := out.(map[string]any); m == nil || m["http"] != 0 {
+				return fmt.Errorf("hubo llamadas a WSAA: %v", out)
+			}
+			return nil
+		},
+		func(ctx context.Context, hc *http.Client) (any, error) {
+			cfg, err := k.CertDir().WSAAConfig(k.Env)
+			if err != nil {
+				return nil, err
+			}
+			calls := 0
+			cfg.HTTPClient = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				calls++
+				return hc.Transport.RoundTrip(r)
+			})}
+			other, err := wsaa.New(cfg)
+			if err != nil {
+				return nil, err
+			}
+			t, err := other.Ticket(ctx, wsfe.Service)
+			if err != nil {
+				return nil, err
+			}
+			return map[string]any{"key": other.Key(wsfe.Service).String(), "expirationTime": t.ExpirationTime, "http": calls}, nil
+		})
 }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 // A4 consulta cada CUIT con padron/a4 GetPersona.
 func A4(k *devkit.Kit) {

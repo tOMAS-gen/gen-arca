@@ -20,7 +20,7 @@ import (
 //	csr.pem        último pedido de certificado generado.
 //	cert.pem       certificado vigente emitido por ARCA.
 //	cert.prev.pem  certificado anterior, guardado al importar uno nuevo.
-//	ta/            tickets de acceso de WSAA (wsaa.FileStore).
+//	ta/            tickets de acceso de WSAA (wsaa.FileStore, ta-<cuit>-<ambiente>-<servicio>.json).
 //
 // Nada de esto debe ir a git.
 type Dir string

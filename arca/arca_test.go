@@ -71,3 +71,20 @@ func TestTicketValid(t *testing.T) {
 		t.Error("ticket nil marcado como válido")
 	}
 }
+
+func TestIssuerEnvironment(t *testing.T) {
+	for cn, want := range map[string]struct {
+		env Environment
+		ok  bool
+	}{
+		"Computadores Test": {Testing, true},
+		"computadores test": {Testing, true},
+		"Computadores":      {Production, true},
+		"Otra AC":           {Testing, false},
+		"":                  {Testing, false},
+	} {
+		if env, ok := IssuerEnvironment(cn); env != want.env || ok != want.ok {
+			t.Errorf("IssuerEnvironment(%q) = %v, %v; quiero %v, %v", cn, env, ok, want.env, want.ok)
+		}
+	}
+}
