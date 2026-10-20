@@ -82,7 +82,7 @@ func (c *Client) Dummy(ctx context.Context) (*DummyResult, error) {
 	var resp struct {
 		Return DummyResult `xml:"return"`
 	}
-	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+	if err := soap.Do(ctx, c.hc, c.url, &req, &resp, soap.Options{Retries: 2}); err != nil {
 		return nil, fmt.Errorf("a4: dummy: %w", err)
 	}
 	return &resp.Return, nil
@@ -104,7 +104,7 @@ func (c *Client) GetPersona(ctx context.Context, idPersona int64) (*PersonaRetur
 	var resp struct {
 		Return PersonaReturn `xml:"personaReturn"`
 	}
-	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+	if err := soap.Do(ctx, c.hc, c.url, &req, &resp, soap.Options{Retries: 2}); err != nil {
 		return nil, fmt.Errorf("a4: getPersona %d: %w", idPersona, err)
 	}
 	return &resp.Return, nil

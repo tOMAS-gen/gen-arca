@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <FEParamGetTiposPaisesResponse xmlns="http://ar.gov.afip.dif.FEV1/">
+      <FEParamGetTiposPaisesResult>
+        <ResultGet>
+          <PaisTipo>
+            <Id>200</Id>
+            <Desc>ARGENTINA</Desc>
+          </PaisTipo>
+          <PaisTipo>
+            <Id>203</Id>
+            <Desc>BRASIL</Desc>
+          </PaisTipo>
+        </ResultGet>
+      </FEParamGetTiposPaisesResult>
+    </FEParamGetTiposPaisesResponse>
+  </soap:Body>
+</soap:Envelope>

@@ -11,8 +11,9 @@ import (
 	"gen-arca-homologacion/internal/devkit"
 )
 
-// Wsfe prueba el conector de factura electrónica sin emitir: estado, tablas de códigos,
-// puntos de venta y último número autorizado de factura A, B y C en el punto de venta -pos.
+// Wsfe prueba el conector de factura electrónica sin emitir: estado, todas las tablas de
+// códigos, puntos de venta, cantidad máxima por pedido y último número autorizado de
+// facturas y notas A, B y C en el punto de venta -pos.
 func Wsfe(k *devkit.Kit) {
 	k.Run("wsfe.FEDummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
 		return wsfe.New(nil, wsfe.Config{Env: k.Env, HTTPClient: hc}).FEDummy(ctx)
@@ -39,7 +40,11 @@ func Wsfe(k *devkit.Kit) {
 		{"FEParamGetTiposIva", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposIva(ctx) }},
 		{"FEParamGetTiposMonedas", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposMonedas(ctx) }},
 		{"FEParamGetTiposTributos", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposTributos(ctx) }},
+		{"FEParamGetTiposOpcional", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposOpcional(ctx) }},
+		{"FEParamGetTiposPaises", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetTiposPaises(ctx) }},
+		{"FEParamGetActividades", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetActividades(ctx) }},
 		{"FEParamGetPtosVenta", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FEParamGetPtosVenta(ctx) }},
+		{"FECompTotXRequest", func(ctx context.Context, c *wsfe.Client) (any, error) { return c.FECompTotXRequest(ctx) }},
 	}
 	for _, t := range tables {
 		fn := t.fn
@@ -58,8 +63,8 @@ func Wsfe(k *devkit.Kit) {
 	k.Run("wsfe.FEParamGetCotizacion", "DOL", map[string]string{"monId": "DOL"}, func(ctx context.Context, hc *http.Client) (any, error) {
 		return newClient(hc).FEParamGetCotizacion(ctx, "DOL", time.Time{})
 	})
-	// Último autorizado por tipo: 1 Factura A, 6 Factura B, 11 Factura C, 3/8/13 notas de crédito.
-	for _, tipo := range []int{1, 6, 11, 3, 8, 13} {
+	// Último autorizado por tipo: facturas 1/6/11, notas de crédito 3/8/13, notas de débito 2/7/12.
+	for _, tipo := range []int{1, 6, 11, 3, 8, 13, 2, 7, 12} {
 		key := fmt.Sprintf("%d-%d", k.Pos, tipo)
 		k.Run("wsfe.FECompUltimoAutorizado", key, map[string]int{"ptoVta": k.Pos, "cbteTipo": tipo}, func(ctx context.Context, hc *http.Client) (any, error) {
 			return newClient(hc).FECompUltimoAutorizado(ctx, k.Pos, tipo)

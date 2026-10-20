@@ -6,7 +6,7 @@ import "github.com/tOMAS-gen/gen-arca/wsfe"
 
 Conector del **Web Service de Factura Electrónica** (`wsfev1`): autoriza comprobantes por CAE (facturas, notas de crédito y débito A, B y C), consulta comprobantes emitidos, el último número autorizado y las tablas de códigos. Habla en los términos de ARCA (`FECAESolicitar`, `CbteTipo`, `ImpNeto`…). El adaptador de negocio, que calcula totales y elige códigos, es el paquete `invoices`.
 
-Fuente: manual wsfev1 v4.8, `docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`. Verificado en homologación el 2026-10-18 (`homologacion/wsfe`).
+Fuente: manual wsfev1 v4.8, `docs-afip-original/pdf-md/fe__ayuda__documentos__wsfev1-RG-4291/`. Verificado en homologación el 2026-10-20 (`homologacion/wsfe`): todos los métodos de CAE y de parámetros del manual; CAEA queda fuera.
 
 ```go
 c := wsfe.New(g.Auth, wsfe.Config{Env: g.Env, CUIT: g.CUIT})
@@ -35,8 +35,11 @@ El servicio es ASMX (.NET): exige el header `SOAPAction` con `Namespace + operac
 | `CUIT` | — | CUIT emisora (la del certificado, o la representada). Va en `Auth.Cuit` de cada pedido |
 | `URL` | según `Env` | Para tests |
 | `HTTPClient` | timeout 30 s | Cliente HTTP |
+| `OnEvents` | `nil` | Recibe los `Events` que ARCA agrega a una respuesta correcta (avisos de mantenimiento, cambios normativos): `func(op string, events []Message)`. Si no se configura se descartan; con una respuesta de error van en `*Error.Events`. |
 
 `auth` suele ser el `*wsaa.Client` (`g.Auth`). Pide el ticket del servicio `wsfe` en cada llamada autenticada; WSAA lo cachea.
+
+**Reintentos.** Las consultas (`FEDummy`, `FEParamGet*`, `FECompUltimoAutorizado`, `FECompConsultar`, `FECompTotXRequest`) reintentan hasta dos veces ante un `*arca.TransportError` temporario (red, timeout, HTTP 5xx), con espera de 0,5 s y 1 s. `FECAESolicitar` **nunca** se reintenta: podría emitir dos veces; el adaptador `invoices` resuelve ese caso consultando el comprobante.
 
 ---
 
@@ -50,7 +53,7 @@ Estado del servicio. No requiere autenticación. `DummyResult{AppServer, DbServe
 
 ### `FECAESolicitar(ctx, req CAERequest) (*CAEResponse, error)`
 
-Pide la autorización (CAE) de uno o más comprobantes del mismo tipo y punto de venta. Completa `FeCabReq.CantReg` si viene en 0. Falla sin llamar a ARCA si no hay comprobantes.
+Pide la autorización (CAE) de uno o más comprobantes del mismo tipo y punto de venta. Completa `FeCabReq.CantReg` si viene en 0 y falla sin llamar a ARCA si no hay comprobantes o si `CantReg` no coincide con la cantidad. El máximo por pedido lo da `FECompTotXRequest`.
 
 - **Aprobado:** `resp.Approved()` es `true` y cada `FeDetResp[i]` trae `CAE` y `CAEFchVto`. Puede traer `Observaciones` informativas (ej. 10217, leyenda a imprimir cuando se le factura A a un monotributista).
 - **Rechazado por comprobante:** `Resultado "R"` (o `"P"` si fue un lote con aprobados y rechazados), `CAE` vacío y los motivos en `FeDetResp[i].Observaciones` (ej. 10016 número no coincide con el próximo, 10030 CUIT no registrada). **No es error de Go**: la respuesta se devuelve para que quien llama decida.
@@ -82,13 +85,21 @@ Datos de un comprobante ya emitido: los importes y el receptor con que se pidió
 - Si no existe: `*Error` con código **602** («No existen datos en nuestros registros»). `err.(*wsfe.Error).Has(602)`.
 - `ErrNoData` si ARCA no devuelve ni datos ni error (no debería pasar).
 
+### `FECompTotXRequest(ctx) (int, error)`
+
+Cantidad máxima de comprobantes que admite un `FECAESolicitar` (`RegXReq`, hoy 250).
+
 ### `FEParamGetPtosVenta(ctx) ([]PtoVenta, error)`
 
 Puntos de venta habilitados para web services: `Nro`, `EmisionTipo` (`CAE`/`CAEA`), `Bloqueado` (`S`/`N`), `FchBaja`. **Lista vacía sin error** si ARCA responde 602 «Sin resultados». En homologación suele venir vacía y aun así los comprobantes se autorizan con el punto de venta 1.
 
-### Tablas de códigos: `FEParamGetTiposCbte`, `FEParamGetTiposConcepto`, `FEParamGetTiposDoc`, `FEParamGetTiposIva`, `FEParamGetTiposMonedas`, `FEParamGetTiposTributos`
+### Tablas de códigos: `FEParamGetTiposCbte`, `FEParamGetTiposConcepto`, `FEParamGetTiposDoc`, `FEParamGetTiposIva`, `FEParamGetTiposMonedas`, `FEParamGetTiposTributos`, `FEParamGetTiposOpcional`
 
-`(ctx) ([]Param, error)`. Cada fila es `Param{Id, Desc, FchDesde, FchHasta}`; `Id` es texto porque las monedas usan letras (`PES`, `DOL`). `FchHasta` trae `"NULL"` si sigue vigente. Lista vacía si ARCA responde 602.
+`(ctx) ([]Param, error)`. Cada fila es `Param{Id, Desc, FchDesde, FchHasta}`; `Id` es texto porque las monedas usan letras (`PES`, `DOL`). `FchHasta` trae `"NULL"` si sigue vigente. Lista vacía si ARCA responde 602. `FEParamGetTiposOpcional` son los datos opcionales de regímenes especiales (`Opcionales` del comprobante: CBU, alias, bienes usados…).
+
+### `FEParamGetTiposPaises(ctx) ([]Pais, error)` y `FEParamGetActividades(ctx) ([]ActividadTipo, error)`
+
+Países (`Pais{Id, Desc}`, para receptores del exterior) y actividades económicas del emisor registradas en ARCA (`ActividadTipo{Id, Orden, Desc}`; `Orden` 1 es la principal), que se informan en `Actividades` cuando el régimen lo exige.
 
 Valores vistos en homologación (2026-10-18):
 
@@ -100,6 +111,10 @@ Valores vistos en homologación (2026-10-18):
 | **Alícuotas de IVA** | **3 = 0 % · 4 = 10,5 % · 5 = 21 % · 6 = 27 % · 8 = 5 % · 9 = 2,5 %** |
 | Tributos | 1 Nacionales · 2 Provinciales · 3 Municipales · 4 Internos · 5 IIBB · 6 Percepción de IVA · 7 Percepción de IIBB · 8 Percepciones municipales · 9 Otras percepciones · 13 Percepción de IVA a no categorizado · 99 Otro |
 | Monedas | `PES` Pesos Argentinos · `DOL` Dólar · … |
+| Opcionales | 25 tipos (2 proyecto promovido, 91–99 bienes usados RG 3411, 2101 CBU, 2102 alias, 27 FCE…) |
+| Países | 296 (200 Argentina, 203 Brasil, …) |
+| Actividades | vacío en homologación para la CUIT de prueba (602); en producción trae las del emisor |
+| `FECompTotXRequest` | 250 comprobantes por pedido |
 
 ### `FEParamGetCondicionIvaReceptor(ctx, claseCmp string) ([]CondicionIva, error)`
 
@@ -180,7 +195,7 @@ Todos los tipos tienen tags JSON (los usa el banco de homologación para guardar
 
 | Error | Cuándo | Qué hacer |
 |---|---|---|
-| `*wsfe.Error{Op, Errors, Events}` | ARCA respondió con el array `Errors`: pedido rechazado entero o consulta sin datos | `Has(code)` para distinguir: 602 no existe/sin datos; 600/601 ticket; 1005/10005 punto de venta; 10002 cantidad de registros… |
+| `*wsfe.Error{Op, Errors, Events}` | ARCA respondió con el array `Errors`: pedido rechazado entero, consulta sin datos o error de infraestructura | `Has(code)` para distinguir; `Transient()` (500/501/502: infraestructura, reintentar más tarde; con 502 el pedido no se procesó, con 500/501 no se sabe), `AuthFailure()` (600/601: ticket o CUIT representada), `NoData()` (602) |
 | `ErrNoData` | La respuesta no trae datos ni errores | Reintentar la consulta |
 | `*arca.Fault` | Fault SOAP (ej. XML inválido, `SOAPAction` desconocido) | Error de programación o de ARCA |
 | `*arca.TransportError` | Sin respuesta SOAP: red, timeout, HTTP 5xx, página HTML de mantenimiento | `Temporary` dice si reintentar. Ver [arca.md](arca.md#errores) |
@@ -188,7 +203,7 @@ Todos los tipos tienen tags JSON (los usa el banco de homologación para guardar
 
 Un comprobante rechazado (`Resultado "R"`) **no** es error de Go: viene en `CAEResponse` con `Observaciones`.
 
-Códigos de validación de `FECAESolicitar` que conviene conocer (manual §FECAESolicitar, validaciones excluyentes):
+Códigos de validación de `FECAESolicitar` que conviene conocer (manual §FECAESolicitar, validaciones excluyentes). Los más usados tienen constante en `wsfe` (`CodeNumberNotNext`, `CodeClassARequiresCUIT`, `CodeIvaNotAllowedInC`, `CodeTotalMismatch`, `CodeReceiverConditionRequired`, `CodeMonotaxCreditNote`…; infraestructura `CodeInternalError`, `CodeDatabaseError`, `CodeActiveTransaction`; credenciales `CodeInvalidToken`, `CodeCUITNotInToken`, `CodeNoData`):
 
 | Código | Regla |
 |---|---|

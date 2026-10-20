@@ -39,19 +39,33 @@ type Config struct {
 	CUIT       int64
 	URL        string
 	HTTPClient *http.Client
+	// OnEvents recibe los Events que ARCA agrega a una respuesta correcta (avisos de
+	// mantenimiento, cambios normativos); si no se configura, se descartan. Con una
+	// respuesta de error los Events van en *Error.
+	OnEvents func(op string, events []Message)
 }
 
 // Client consume wsfev1.
 type Client struct {
-	auth arca.TicketProvider
-	cuit int64
-	url  string
-	hc   *http.Client
+	auth     arca.TicketProvider
+	cuit     int64
+	url      string
+	hc       *http.Client
+	onEvents func(op string, events []Message)
+}
+
+// retriable son las operaciones de consulta, que se pueden repetir sin efecto ante un
+// error de transporte temporario. FECAESolicitar nunca: podría emitir dos veces.
+var retriable = map[string]bool{
+	"FEDummy": true, "FECompConsultar": true, "FECompUltimoAutorizado": true, "FECompTotXRequest": true,
+	"FEParamGetPtosVenta": true, "FEParamGetTiposCbte": true, "FEParamGetTiposConcepto": true, "FEParamGetTiposDoc": true,
+	"FEParamGetTiposIva": true, "FEParamGetTiposMonedas": true, "FEParamGetTiposTributos": true, "FEParamGetTiposOpcional": true,
+	"FEParamGetTiposPaises": true, "FEParamGetActividades": true, "FEParamGetCondicionIvaReceptor": true, "FEParamGetCotizacion": true,
 }
 
 // New crea un cliente; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Client {
-	c := &Client{auth: auth, cuit: cfg.CUIT, url: cfg.URL, hc: cfg.HTTPClient}
+	c := &Client{auth: auth, cuit: cfg.CUIT, url: cfg.URL, hc: cfg.HTTPClient, onEvents: cfg.OnEvents}
 	if c.url == "" {
 		c.url = URLTesting
 		if cfg.Env == arca.Production {
@@ -108,17 +122,26 @@ func (c *Client) credentials(ctx context.Context) (Auth, error) {
 	return Auth{Token: t.Token, Sign: t.Sign, Cuit: c.cuit}, nil
 }
 
-// call hace la operación op con el header SOAPAction que exige ASMX.
+// call hace la operación op con el header SOAPAction que exige ASMX. Las consultas
+// (retriable) reintentan hasta dos veces ante un arca.TransportError temporario.
 func (c *Client) call(ctx context.Context, op string, req, resp any) error {
-	if err := soap.CallAction(ctx, c.hc, c.url, Namespace+op, req, resp); err != nil {
+	o := soap.Options{Action: Namespace + op}
+	if retriable[op] {
+		o.Retries = 2
+	}
+	if err := soap.Do(ctx, c.hc, c.url, req, resp, o); err != nil {
 		return fmt.Errorf("wsfe: %s: %w", op, err)
 	}
 	return nil
 }
 
-func checkErrors(op string, errs, events []Message) error {
+// checkErrors convierte el array Errors en *Error; sin errores, entrega los Events a OnEvents.
+func (c *Client) checkErrors(op string, errs, events []Message) error {
 	if len(errs) > 0 {
 		return &Error{Op: op, Errors: errs, Events: events}
+	}
+	if len(events) > 0 && c.onEvents != nil {
+		c.onEvents(op, events)
 	}
 	return nil
 }
@@ -144,6 +167,8 @@ func (c *Client) FECAESolicitar(ctx context.Context, r CAERequest) (*CAEResponse
 	}
 	if r.FeCabReq.CantReg == 0 {
 		r.FeCabReq.CantReg = len(r.FeDetReq)
+	} else if r.FeCabReq.CantReg != len(r.FeDetReq) {
+		return nil, fmt.Errorf("wsfe: FECAESolicitar: CantReg %d no coincide con los %d comprobantes", r.FeCabReq.CantReg, len(r.FeDetReq))
 	}
 	a, err := c.credentials(ctx)
 	if err != nil {
@@ -163,7 +188,7 @@ func (c *Client) FECAESolicitar(ctx context.Context, r CAERequest) (*CAEResponse
 	if err := c.call(ctx, "FECAESolicitar", &req, &resp); err != nil {
 		return nil, err
 	}
-	if err := checkErrors("FECAESolicitar", resp.Result.Errors, resp.Result.Events); err != nil {
+	if err := c.checkErrors("FECAESolicitar", resp.Result.Errors, resp.Result.Events); err != nil {
 		return nil, err
 	}
 	return &resp.Result.CAEResponse, nil
@@ -192,7 +217,7 @@ func (c *Client) FECompUltimoAutorizado(ctx context.Context, ptoVta, cbteTipo in
 	if err := c.call(ctx, "FECompUltimoAutorizado", &req, &resp); err != nil {
 		return nil, err
 	}
-	if err := checkErrors("FECompUltimoAutorizado", resp.Result.Errors, resp.Result.Events); err != nil {
+	if err := c.checkErrors("FECompUltimoAutorizado", resp.Result.Errors, resp.Result.Events); err != nil {
 		return nil, err
 	}
 	return &resp.Result.UltimoAutorizado, nil
@@ -225,7 +250,7 @@ func (c *Client) FECompConsultar(ctx context.Context, cbteTipo, ptoVta int, cbte
 	if err := c.call(ctx, "FECompConsultar", &req, &resp); err != nil {
 		return nil, err
 	}
-	if err := checkErrors("FECompConsultar", resp.Result.Errors, resp.Result.Events); err != nil {
+	if err := c.checkErrors("FECompConsultar", resp.Result.Errors, resp.Result.Events); err != nil {
 		return nil, err
 	}
 	if resp.Result.ResultGet == nil {

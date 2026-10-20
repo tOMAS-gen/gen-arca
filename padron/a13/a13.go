@@ -82,7 +82,7 @@ func (c *Client) Dummy(ctx context.Context) (*DummyResult, error) {
 	var resp struct {
 		Return DummyResult `xml:"return"`
 	}
-	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+	if err := soap.Do(ctx, c.hc, c.url, &req, &resp, soap.Options{Retries: 2}); err != nil {
 		return nil, fmt.Errorf("a13: dummy: %w", err)
 	}
 	return &resp.Return, nil
@@ -117,7 +117,7 @@ func (c *Client) getPersona(ctx context.Context, method string, idPersona int64)
 	var resp struct {
 		Return PersonaReturn `xml:"personaReturn"`
 	}
-	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+	if err := soap.Do(ctx, c.hc, c.url, &req, &resp, soap.Options{Retries: 2}); err != nil {
 		return nil, fmt.Errorf("a13: %s %d: %w", method[len("a13:"):], idPersona, err)
 	}
 	return &resp.Return, nil
@@ -140,7 +140,7 @@ func (c *Client) GetIDsByDocument(ctx context.Context, documento int64) (*IDList
 	var resp struct {
 		Return IDListReturn `xml:"idPersonaListReturn"`
 	}
-	if err := soap.Call(ctx, c.hc, c.url, &req, &resp); err != nil {
+	if err := soap.Do(ctx, c.hc, c.url, &req, &resp, soap.Options{Retries: 2}); err != nil {
 		return nil, fmt.Errorf("a13: getIdPersonaListByDocumento %d: %w", documento, err)
 	}
 	return &resp.Return, nil

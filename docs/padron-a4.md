@@ -23,6 +23,8 @@ Consulta a **Padrón Alcance 4** (`ws_sr_padron_a4`). Es el más completo: datos
 | `URL` | Reemplaza el endpoint |
 | `HTTPClient` | Cliente HTTP propio (timeout por defecto 30 s) |
 
+Todas las consultas reintentan hasta dos veces ante un `*arca.TransportError` temporario (red, timeout, HTTP 5xx); ver [arca.md](arca.md#errores).
+
 ## `New(auth arca.TicketProvider, cfg Config) *Client`
 
 Crea el cliente. `auth` suele ser un `*wsaa.Client`. Puede ser `nil` si solo se usa `Dummy`.

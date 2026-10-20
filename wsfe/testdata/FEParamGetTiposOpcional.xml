@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <FEParamGetTiposOpcionalResponse xmlns="http://ar.gov.afip.dif.FEV1/">
+      <FEParamGetTiposOpcionalResult>
+        <ResultGet>
+          <OpcionalTipo>
+            <Id>2</Id>
+            <Desc>Dato opcional 2</Desc>
+            <FchDesde>20110101</FchDesde>
+            <FchHasta>NULL</FchHasta>
+          </OpcionalTipo>
+          <OpcionalTipo>
+            <Id>2101</Id>
+            <Desc>CBU del emisor</Desc>
+            <FchDesde>20190101</FchDesde>
+            <FchHasta>NULL</FchHasta>
+          </OpcionalTipo>
+        </ResultGet>
+      </FEParamGetTiposOpcionalResult>
+    </FEParamGetTiposOpcionalResponse>
+  </soap:Body>
+</soap:Envelope>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <FEParamGetActividadesResponse xmlns="http://ar.gov.afip.dif.FEV1/">
+      <FEParamGetActividadesResult>
+        <ResultGet>
+          <ActividadesTipo>
+            <Id>620100</Id>
+            <Orden>1</Orden>
+            <Desc>SERVICIOS DE CONSULTORES EN INFORMÁTICA</Desc>
+          </ActividadesTipo>
+          <ActividadesTipo>
+            <Id>477310</Id>
+            <Orden>2</Orden>
+            <Desc>VENTA AL POR MENOR DE PRODUCTOS FARMACÉUTICOS</Desc>
+          </ActividadesTipo>
+        </ResultGet>
+      </FEParamGetActividadesResult>
+    </FEParamGetActividadesResponse>
+  </soap:Body>
+</soap:Envelope>

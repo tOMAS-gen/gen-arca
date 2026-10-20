@@ -346,6 +346,20 @@ type Param struct {
 	FchHasta string `xml:"FchHasta" json:"fchHasta"`
 }
 
+// Pais es una fila de FEParamGetTiposPaises.
+type Pais struct {
+	Id   int    `xml:"Id" json:"id"`
+	Desc string `xml:"Desc" json:"desc"`
+}
+
+// ActividadTipo es una actividad económica del emisor (FEParamGetActividades); Orden 1
+// es la principal.
+type ActividadTipo struct {
+	Id    int64  `xml:"Id" json:"id"`
+	Orden int    `xml:"Orden" json:"orden"`
+	Desc  string `xml:"Desc" json:"desc"`
+}
+
 // PtoVenta es un punto de venta habilitado para web services.
 type PtoVenta struct {
 	Nro         int    `xml:"Nro" json:"nro"`

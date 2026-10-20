@@ -383,3 +383,179 @@ func TestDate(t *testing.T) {
 		t.Error("ParseDate aceptó formato inválido")
 	}
 }
+
+func TestFEParamGetTablas(t *testing.T) {
+	for _, tc := range []struct {
+		op     string
+		call   func(*Client, context.Context) ([]Param, error)
+		wantID string
+		want   string
+	}{
+		{"FEParamGetTiposCbte", (*Client).FEParamGetTiposCbte, "11", "Factura C"},
+		{"FEParamGetTiposConcepto", (*Client).FEParamGetTiposConcepto, "2", "Servicios"},
+		{"FEParamGetTiposDoc", (*Client).FEParamGetTiposDoc, "96", "DNI"},
+		{"FEParamGetTiposMonedas", (*Client).FEParamGetTiposMonedas, "DOL", "Dólar"},
+		{"FEParamGetTiposTributos", (*Client).FEParamGetTiposTributos, "6", "Percepción de IVA"},
+		{"FEParamGetTiposOpcional", (*Client).FEParamGetTiposOpcional, "2101", "CBU"},
+	} {
+		t.Run(tc.op, func(t *testing.T) {
+			var got captured
+			c, auth := client(t, tc.op+".xml", &got)
+			rows, err := tc.call(c, context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.action != `"http://ar.gov.afip.dif.FEV1/`+tc.op+`"` || auth.service != Service {
+				t.Errorf("SOAPAction %q, ticket para %q", got.action, auth.service)
+			}
+			wantContains(t, got.body, "<"+tc.op+` xmlns="http://ar.gov.afip.dif.FEV1/">`, "<Auth><Token>TOKEN</Token><Sign>SIGN</Sign><Cuit>20436823658</Cuit></Auth>")
+			found := false
+			for _, r := range rows {
+				if r.Id == tc.wantID {
+					found = strings.Contains(r.Desc, tc.want) && r.FchDesde != ""
+				}
+			}
+			if !found || len(rows) < 2 {
+				t.Errorf("%s: %d filas, no encontré %s/%s: %+v", tc.op, len(rows), tc.wantID, tc.want, rows)
+			}
+		})
+	}
+}
+
+func TestFEParamGetTiposPaises(t *testing.T) {
+	var got captured
+	c, _ := client(t, "FEParamGetTiposPaises.xml", &got)
+	rows, err := c.FEParamGetTiposPaises(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || rows[0].Id != 200 || rows[0].Desc != "ARGENTINA" || rows[1].Id != 203 {
+		t.Errorf("países: %+v", rows)
+	}
+	if got.action != `"http://ar.gov.afip.dif.FEV1/FEParamGetTiposPaises"` {
+		t.Errorf("SOAPAction = %q", got.action)
+	}
+}
+
+func TestFEParamGetActividades(t *testing.T) {
+	var got captured
+	c, _ := client(t, "FEParamGetActividades.xml", &got)
+	rows, err := c.FEParamGetActividades(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || rows[0].Id != 620100 || rows[0].Orden != 1 || !strings.Contains(rows[0].Desc, "CONSULTORES") || rows[1].Orden != 2 {
+		t.Errorf("actividades: %+v", rows)
+	}
+	if got.action != `"http://ar.gov.afip.dif.FEV1/FEParamGetActividades"` {
+		t.Errorf("SOAPAction = %q", got.action)
+	}
+}
+
+func TestFECompTotXRequest(t *testing.T) {
+	var got captured
+	c, _ := client(t, "FECompTotXRequest.xml", &got)
+	n, err := c.FECompTotXRequest(context.Background())
+	if err != nil || n != 250 {
+		t.Fatalf("RegXReq = %d, %v", n, err)
+	}
+	if got.action != `"http://ar.gov.afip.dif.FEV1/FECompTotXRequest"` {
+		t.Errorf("SOAPAction = %q", got.action)
+	}
+	wantContains(t, got.body, `<FECompTotXRequest xmlns="http://ar.gov.afip.dif.FEV1/"><Auth>`)
+}
+
+func TestOnEvents(t *testing.T) {
+	var events []Message
+	var op string
+	auth := &fakeAuth{}
+	c := New(auth, Config{CUIT: 20436823658, URL: server(t, "FECompUltimoAutorizado_events.xml", nil).URL,
+		OnEvents: func(o string, ev []Message) { op, events = o, ev }})
+	u, err := c.FECompUltimoAutorizado(context.Background(), 1, 11)
+	if err != nil || u.CbteNro != 7 {
+		t.Fatalf("último: %+v %v", u, err)
+	}
+	if op != "FECompUltimoAutorizado" || len(events) != 1 || events[0].Code != 1 || !strings.Contains(events[0].Msg, "mantenimiento") {
+		t.Errorf("eventos: %q %+v", op, events)
+	}
+}
+
+func TestErrorTransientYAuth(t *testing.T) {
+	c, _ := client(t, "FECAESolicitar_502.xml", nil)
+	_, err := c.FECAESolicitar(context.Background(), CAERequest{FeCabReq: CabRequest{PtoVta: 1, CbteTipo: 11}, FeDetReq: []DetRequest{{}}})
+	var we *Error
+	if !errors.As(err, &we) || !we.Transient() || we.AuthFailure() || !we.Has(CodeActiveTransaction) {
+		t.Fatalf("esperaba Error transitorio 502: %v", err)
+	}
+	for _, tc := range []struct {
+		codes     []int
+		transient bool
+		auth      bool
+	}{
+		{[]int{500}, true, false}, {[]int{501}, true, false}, {[]int{600}, false, true}, {[]int{601}, false, true},
+		{[]int{602}, false, false}, {[]int{10016}, false, false}, {[]int{1005, 500}, true, false},
+	} {
+		e := &Error{Op: "x"}
+		for _, code := range tc.codes {
+			e.Errors = append(e.Errors, Message{Code: code})
+		}
+		if e.Transient() != tc.transient || e.AuthFailure() != tc.auth {
+			t.Errorf("%v: Transient %v, AuthFailure %v", tc.codes, e.Transient(), e.AuthFailure())
+		}
+	}
+}
+
+func TestFECAESolicitarCantRegInconsistente(t *testing.T) {
+	c, _ := client(t, "FECAESolicitar_aprobada.xml", nil)
+	_, err := c.FECAESolicitar(context.Background(), CAERequest{FeCabReq: CabRequest{CantReg: 2, PtoVta: 1, CbteTipo: 11}, FeDetReq: []DetRequest{{}}})
+	if err == nil || !strings.Contains(err.Error(), "CantReg") {
+		t.Fatalf("esperaba error local por CantReg: %v", err)
+	}
+}
+
+// flaky responde HTTP 503 las primeras n veces y después el fixture.
+func flaky(t *testing.T, n int, fixture string) (*httptest.Server, *int) {
+	t.Helper()
+	b, err := os.ReadFile("testdata/" + fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if calls <= n {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			io.WriteString(w, "<html>caído</html>")
+			return
+		}
+		w.Write(b)
+	}))
+	t.Cleanup(srv.Close)
+	return srv, &calls
+}
+
+func TestCallReintentaSoloConsultas(t *testing.T) {
+	t.Run("FECompConsultar reintenta", func(t *testing.T) {
+		srv, calls := flaky(t, 1, "FECompConsultar.xml")
+		c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: srv.URL})
+		if _, err := c.FECompConsultar(context.Background(), 11, 1, 1); err != nil || *calls != 2 {
+			t.Fatalf("err=%v llamadas=%d", err, *calls)
+		}
+	})
+	t.Run("FEParamGetTiposIva reintenta", func(t *testing.T) {
+		srv, calls := flaky(t, 2, "FEParamGetTiposIva.xml")
+		c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: srv.URL})
+		if _, err := c.FEParamGetTiposIva(context.Background()); err != nil || *calls != 3 {
+			t.Fatalf("err=%v llamadas=%d", err, *calls)
+		}
+	})
+	t.Run("FECAESolicitar nunca reintenta", func(t *testing.T) {
+		srv, calls := flaky(t, 1, "FECAESolicitar_aprobada.xml")
+		c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: srv.URL})
+		_, err := c.FECAESolicitar(context.Background(), CAERequest{FeCabReq: CabRequest{PtoVta: 1, CbteTipo: 11}, FeDetReq: []DetRequest{{}}})
+		var te *arca.TransportError
+		if !errors.As(err, &te) || !te.Temporary || *calls != 1 {
+			t.Fatalf("err=%v llamadas=%d", err, *calls)
+		}
+	})
+}

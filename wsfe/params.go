@@ -19,9 +19,6 @@ type paramResult struct {
 	} `xml:",any"`
 }
 
-// codeNoData es el código con que ARCA responde una consulta sin resultados.
-const codeNoData = 602
-
 // list hace una operación FEParamGet* y devuelve las filas de ResultGet como T. Si ARCA
 // responde solo con 602 «Sin resultados», la lista está vacía y no es error.
 func list[T any](ctx context.Context, c *Client, op string, req any) ([]T, error) {
@@ -29,10 +26,10 @@ func list[T any](ctx context.Context, c *Client, op string, req any) ([]T, error
 	if err := c.call(ctx, op, req, &resp); err != nil {
 		return nil, err
 	}
-	if len(resp.Result.Errors) == 1 && resp.Result.Errors[0].Code == codeNoData {
+	if len(resp.Result.Errors) == 1 && resp.Result.Errors[0].Code == CodeNoData {
 		return nil, nil
 	}
-	if err := checkErrors(op, resp.Result.Errors, resp.Result.Events); err != nil {
+	if err := c.checkErrors(op, resp.Result.Errors, resp.Result.Events); err != nil {
 		return nil, err
 	}
 	var rows struct {
@@ -109,6 +106,55 @@ func (c *Client) FEParamGetTiposTributos(ctx context.Context) ([]Param, error) {
 	return c.table(ctx, "FEParamGetTiposTributos")
 }
 
+// FEParamGetTiposOpcional lista los tipos de datos opcionales (Opcionales del comprobante:
+// CBU, alias, régimen de bienes usados…).
+func (c *Client) FEParamGetTiposOpcional(ctx context.Context) ([]Param, error) {
+	return c.table(ctx, "FEParamGetTiposOpcional")
+}
+
+// FEParamGetTiposPaises lista los países (para receptores del exterior).
+func (c *Client) FEParamGetTiposPaises(ctx context.Context) ([]Pais, error) {
+	req, err := c.authReq(ctx, "FEParamGetTiposPaises")
+	if err != nil {
+		return nil, err
+	}
+	return list[Pais](ctx, c, "FEParamGetTiposPaises", req)
+}
+
+// FEParamGetActividades lista las actividades económicas del emisor registradas en ARCA
+// (Orden 1 es la principal). Se informan en Actividades cuando el régimen lo exige.
+func (c *Client) FEParamGetActividades(ctx context.Context) ([]ActividadTipo, error) {
+	req, err := c.authReq(ctx, "FEParamGetActividades")
+	if err != nil {
+		return nil, err
+	}
+	return list[ActividadTipo](ctx, c, "FEParamGetActividades", req)
+}
+
+// FECompTotXRequest devuelve cuántos comprobantes admite ARCA por pedido en
+// FECAESolicitar (RegXReq, hoy 250).
+func (c *Client) FECompTotXRequest(ctx context.Context) (int, error) {
+	const op = "FECompTotXRequest"
+	req, err := c.authReq(ctx, op)
+	if err != nil {
+		return 0, err
+	}
+	var resp struct {
+		Result struct {
+			RegXReq int       `xml:"RegXReq"`
+			Errors  []Message `xml:"Errors>Err"`
+			Events  []Message `xml:"Events>Evt"`
+		} `xml:"FECompTotXRequestResult"`
+	}
+	if err := c.call(ctx, op, req, &resp); err != nil {
+		return 0, err
+	}
+	if err := c.checkErrors(op, resp.Result.Errors, resp.Result.Events); err != nil {
+		return 0, err
+	}
+	return resp.Result.RegXReq, nil
+}
+
 // FEParamGetCondicionIvaReceptor lista las condiciones frente al IVA del receptor y la
 // clase de comprobante en que se admiten. claseCmp filtra por clase ("A", "ALEY", "B",
 // "C" o "49"); vacío lista todas las combinaciones.
@@ -150,7 +196,7 @@ func (c *Client) FEParamGetCotizacion(ctx context.Context, monId string, fecha t
 	if err := c.call(ctx, op, &req, &resp); err != nil {
 		return nil, err
 	}
-	if err := checkErrors(op, resp.Result.Errors, resp.Result.Events); err != nil {
+	if err := c.checkErrors(op, resp.Result.Errors, resp.Result.Events); err != nil {
 		return nil, err
 	}
 	if resp.Result.ResultGet == nil {
