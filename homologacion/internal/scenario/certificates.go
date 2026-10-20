@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 
@@ -73,6 +74,33 @@ func Certificates(k *devkit.Kit) {
 		}
 		return map[string]any{"name": cust.Name, "category": cust.Tax.Category.String()}, nil
 	})
+	// CUIT representada sin delegación en el Administrador de Relaciones: ARCA debe
+	// rechazar la consulta (documenta qué devuelve).
+	k.Expect("genarca.New/representada", "20002460123", map[string]int64{"cuit": cuitRIPrueba}, "rechazo de ARCA por falta de delegación",
+		func(_ any, err error) error {
+			var f *arca.Fault
+			if errors.As(err, &f) {
+				return nil
+			}
+			if err != nil {
+				return fmt.Errorf("error que no es *arca.Fault: %w", err)
+			}
+			return errors.New("ARCA aceptó la CUIT representada sin delegación")
+		},
+		func(ctx context.Context, hc *http.Client) (any, error) {
+			g, err := genarca.New(genarca.Config{
+				Certificate: c.Certificate, PrivateKey: key, Production: k.Env == arca.Production,
+				TicketStore: d.TicketStore(), HTTPClient: hc, CUIT: cuitRIPrueba,
+			})
+			if err != nil {
+				return nil, err
+			}
+			cust, err := g.Customers.ByTaxID(ctx, 20188192514)
+			if err != nil {
+				return nil, err
+			}
+			return map[string]any{"name": cust.Name}, nil
+		})
 }
 
 func csrSubject(r *certificates.CertRequest) (any, error) {

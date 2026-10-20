@@ -19,7 +19,7 @@ Consulta a **Padrón Alcance 4** (`ws_sr_padron_a4`). Es el más completo: datos
 | Campo | Descripción |
 |---|---|
 | `Env` | Ambiente (elige la URL) |
-| `CUITRepresentada` | CUIT en nombre de la que se consulta. Normalmente la del certificado (`cert.Info.CUIT`). |
+| `CUITRepresentada` | **Obligatoria.** CUIT en nombre de la que se consulta: la del certificado (`cert.Info.CUIT`) o una representada por delegación. Sin ella (o inválida) las consultas fallan antes de llamar a ARCA. |
 | `URL` | Reemplaza el endpoint |
 | `HTTPClient` | Cliente HTTP propio (timeout por defecto 30 s) |
 

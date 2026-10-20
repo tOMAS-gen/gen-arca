@@ -101,7 +101,7 @@ func TestGetPersonaFault(t *testing.T) {
 }
 
 func TestGetPersonaCUITInvalida(t *testing.T) {
-	c := New(&fakeAuth{}, Config{URL: "http://127.0.0.1:0"})
+	c := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: "http://127.0.0.1:0"})
 	if _, err := c.GetPersona(context.Background(), 20002307555); err == nil {
 		t.Fatal("esperaba error por CUIT inválida")
 	}
@@ -124,5 +124,14 @@ func TestDummy(t *testing.T) {
 func TestDefaultURL(t *testing.T) {
 	if New(nil, Config{}).url != URLTesting || New(nil, Config{Env: arca.Production}).url != URLProduction {
 		t.Fatal("URLs por ambiente incorrectas")
+	}
+}
+
+func TestGetPersonaSinCUITRepresentada(t *testing.T) {
+	calls := 0
+	srv := server(t, 200, "", func(string) { calls++ })
+	c := New(&fakeAuth{}, Config{URL: srv.URL})
+	if _, err := c.GetPersona(context.Background(), 20002307554); err == nil || !strings.Contains(err.Error(), "CUITRepresentada") || calls != 0 {
+		t.Fatalf("esperaba error por CUITRepresentada sin llamar a ARCA: %v (llamadas %d)", err, calls)
 	}
 }

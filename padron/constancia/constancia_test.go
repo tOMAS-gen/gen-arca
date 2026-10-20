@@ -102,7 +102,7 @@ func TestGetPersonaList(t *testing.T) {
 }
 
 func TestGetPersonaListLimites(t *testing.T) {
-	c := New(&fakeAuth{}, Config{URL: "http://127.0.0.1:0"})
+	c := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: "http://127.0.0.1:0"})
 	if _, err := c.GetPersonaList(context.Background(), nil); err == nil {
 		t.Error("esperaba error con lista vacía")
 	}
@@ -111,5 +111,20 @@ func TestGetPersonaListLimites(t *testing.T) {
 	}
 	if _, err := c.GetPersonaList(context.Background(), []int64{20002307555}); err == nil {
 		t.Error("esperaba error por CUIT inválida")
+	}
+}
+
+func TestSinCUITRepresentada(t *testing.T) {
+	calls := 0
+	srv := server(t, "", func(string) { calls++ })
+	c := New(&fakeAuth{}, Config{URL: srv.URL})
+	if _, err := c.GetPersona(context.Background(), 20002307554); err == nil || !strings.Contains(err.Error(), "CUITRepresentada") {
+		t.Errorf("GetPersona: %v", err)
+	}
+	if _, err := c.GetPersonaList(context.Background(), []int64{20002307554}); err == nil || !strings.Contains(err.Error(), "CUITRepresentada") {
+		t.Errorf("GetPersonaList: %v", err)
+	}
+	if calls != 0 {
+		t.Errorf("no debía llamar a ARCA: %d llamadas", calls)
 	}
 }

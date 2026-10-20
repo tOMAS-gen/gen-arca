@@ -36,6 +36,13 @@ type Config struct {
 	TicketStore wsaa.Store
 	// Production opera contra el ambiente productivo; por defecto homologación.
 	Production bool
+	// CUIT en nombre de la cual se consulta y se factura (la «CUIT representada»), cuando
+	// el certificado pertenece a otra persona autorizada en el Administrador de Relaciones
+	// (delegación). Vacía: la del certificado. El ticket de WSAA sigue siendo del certificado.
+	CUIT int64
+	// FinalConsumerIDThreshold es el monto desde el cual hay que identificar al consumidor
+	// final (invoices.DefaultFinalConsumerIDThreshold si es 0).
+	FinalConsumerIDThreshold float64
 	// OnCertExpiring recibe el aviso cuando el certificado está por vencer
 	// (30 días antes por defecto). Opcional.
 	OnCertExpiring func(wsaa.CertExpiry)
@@ -58,7 +65,8 @@ type Client struct {
 	Auth *wsaa.Client
 	// Env es el ambiente en uso.
 	Env arca.Environment
-	// CUIT es la del certificado: con ella se hacen las consultas.
+	// CUIT con la que se consulta y se factura: Config.CUIT (representada) o, si no, la
+	// del certificado (Cert.CUIT).
 	CUIT int64
 	// Cert son los datos del certificado en uso (vencimiento, alias…).
 	Cert *cert.Info
@@ -81,6 +89,13 @@ func New(cfg Config) (*Client, error) {
 	if cfg.Production && cfg.Credentials == "" && store == nil {
 		return nil, fmt.Errorf("genarca: en producción hace falta un TicketStore persistente (wsaa.FileStore, base de datos…): sin él, cada reinicio deja el servicio sin acceso hasta 12 h; para usar memoria a propósito pasar wsaa.NewMemoryStore()")
 	}
+	cuit := creds.Info.CUIT
+	if cfg.CUIT != 0 {
+		if !arca.ValidCUIT(cfg.CUIT) {
+			return nil, fmt.Errorf("genarca: CUIT representada inválida %d", cfg.CUIT)
+		}
+		cuit = cfg.CUIT
+	}
 	auth, err := wsaa.New(wsaa.Config{
 		Env: env, CertPEM: creds.CertPEM, KeyPEM: creds.KeyPEM,
 		Store: store, HTTPClient: cfg.HTTPClient, OnCertExpiring: cfg.OnCertExpiring,
@@ -88,15 +103,16 @@ func New(cfg Config) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("genarca: %w", err)
 	}
-	cust := customers.New(auth, customers.Config{Env: env, CUIT: creds.Info.CUIT, HTTPClient: cfg.HTTPClient})
+	cust := customers.New(auth, customers.Config{Env: env, CUIT: cuit, HTTPClient: cfg.HTTPClient})
 	return &Client{
 		Customers: cust,
 		Invoices: invoices.New(auth, invoices.Config{
-			Env: env, CUIT: creds.Info.CUIT, HTTPClient: cfg.HTTPClient, Customers: cust, IssuerCategory: cfg.IssuerCategory,
+			Env: env, CUIT: cuit, HTTPClient: cfg.HTTPClient, Customers: cust, IssuerCategory: cfg.IssuerCategory,
+			FinalConsumerIDThreshold: cfg.FinalConsumerIDThreshold,
 		}),
 		Auth: auth,
 		Env:  env,
-		CUIT: creds.Info.CUIT,
+		CUIT: cuit,
 		Cert: creds.Info,
 	}, nil
 }

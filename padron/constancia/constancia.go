@@ -59,6 +59,15 @@ func New(auth arca.TicketProvider, cfg Config) *Client {
 	return c
 }
 
+// requireCUIT rechaza consultar sin CUITRepresentada: ARCA respondería con un error
+// menos claro, y 0 nunca es una consulta válida.
+func (c *Client) requireCUIT() error {
+	if !arca.ValidCUIT(c.cuit) {
+		return fmt.Errorf("constancia: falta CUITRepresentada válida en Config (la CUIT del certificado o la representada), tiene %d", c.cuit)
+	}
+	return nil
+}
+
 // DummyResult es el estado de los servidores del servicio ("OK" si funcionan).
 type DummyResult struct {
 	AppServer  string `xml:"appserver" json:"appServer"`
@@ -88,6 +97,9 @@ func (c *Client) GetPersona(ctx context.Context, idPersona int64) (*PersonaRetur
 	if !arca.ValidCUIT(idPersona) {
 		return nil, fmt.Errorf("constancia: CUIT inválida %d", idPersona)
 	}
+	if err := c.requireCUIT(); err != nil {
+		return nil, err
+	}
 	t, err := c.auth.Ticket(ctx, Service)
 	if err != nil {
 		return nil, err
@@ -111,6 +123,9 @@ func (c *Client) GetPersonaList(ctx context.Context, ids []int64) (*PersonaListR
 		if !arca.ValidCUIT(id) {
 			return nil, fmt.Errorf("constancia: CUIT inválida %d", id)
 		}
+	}
+	if err := c.requireCUIT(); err != nil {
+		return nil, err
 	}
 	t, err := c.auth.Ticket(ctx, Service)
 	if err != nil {

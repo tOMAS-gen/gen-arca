@@ -55,10 +55,10 @@ func wants(t *testing.T, req string, want ...string) {
 func TestGetPersona(t *testing.T) {
 	srv := server(t, 200, fixture(t, "getPersona.xml"), func(req string) {
 		wants(t, req, "<a13:getPersona ", `xmlns:a13="http://a13.soap.ws.server.puc.sr/"`,
-			"<token>TOKEN</token>", "<sign>SIGN</sign>", "<cuitRepresentada>20140453605</cuitRepresentada>", "<idPersona>27015942210</idPersona>")
+			"<token>TOKEN</token>", "<sign>SIGN</sign>", "<cuitRepresentada>20188192514</cuitRepresentada>", "<idPersona>27015942210</idPersona>")
 	})
 	auth := &fakeAuth{}
-	r, err := New(auth, Config{CUITRepresentada: 20140453605, URL: srv.URL}).GetPersona(context.Background(), 27015942210)
+	r, err := New(auth, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 27015942210)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +88,7 @@ func TestGetPersonaV2(t *testing.T) {
 	srv := server(t, 200, fixture(t, "getPersonaV2.xml"), func(req string) {
 		wants(t, req, "<a13:getPersonaV2 ", "<idPersona>20002444233</idPersona>")
 	})
-	r, err := New(&fakeAuth{}, Config{CUITRepresentada: 20140453605, URL: srv.URL}).GetPersonaV2(context.Background(), 20002444233)
+	r, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersonaV2(context.Background(), 20002444233)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,16 +99,16 @@ func TestGetPersonaV2(t *testing.T) {
 
 func TestGetIDsByDocument(t *testing.T) {
 	srv := server(t, 200, fixture(t, "getIdPersonaListByDocumento.xml"), func(req string) {
-		wants(t, req, "<a13:getIdPersonaListByDocumento ", "<cuitRepresentada>20140453605</cuitRepresentada>", "<documento>11709676</documento>")
+		wants(t, req, "<a13:getIdPersonaListByDocumento ", "<cuitRepresentada>20188192514</cuitRepresentada>", "<documento>11709676</documento>")
 	})
-	r, err := New(&fakeAuth{}, Config{CUITRepresentada: 20140453605, URL: srv.URL}).GetIDsByDocument(context.Background(), 11709676)
+	r, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetIDsByDocument(context.Background(), 11709676)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(r.IDPersona) != 2 || r.IDPersona[0] != 23117096769 || r.IDPersona[1] != 27117096764 || r.Metadata.Servidor == "" {
 		t.Fatalf("lista: %+v", r)
 	}
-	if _, err := New(&fakeAuth{}, Config{URL: srv.URL}).GetIDsByDocument(context.Background(), 0); err == nil {
+	if _, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetIDsByDocument(context.Background(), 0); err == nil {
 		t.Error("esperaba error con documento 0")
 	}
 }
@@ -116,12 +116,12 @@ func TestGetIDsByDocument(t *testing.T) {
 func TestFaultYValidaciones(t *testing.T) {
 	srv := server(t, 500, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault>`+
 		`<faultcode>soap:Server</faultcode><faultstring>La Clave (CUIT/CUIL) consultada es inexistente</faultstring></soap:Fault></soap:Body></soap:Envelope>`, nil)
-	_, err := New(&fakeAuth{}, Config{URL: srv.URL}).GetPersona(context.Background(), 20002460123)
+	_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 20002460123)
 	var f *arca.Fault
 	if !errors.As(err, &f) || !strings.Contains(f.Message, "inexistente") {
 		t.Fatalf("esperaba arca.Fault, got %v", err)
 	}
-	if _, err := New(&fakeAuth{}, Config{URL: srv.URL}).GetPersona(context.Background(), 20002460124); err == nil {
+	if _, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 20002460124); err == nil {
 		t.Error("esperaba error por CUIT inválida")
 	}
 }
@@ -134,5 +134,20 @@ func TestDummyYURLs(t *testing.T) {
 	}
 	if New(nil, Config{}).url != URLTesting || New(nil, Config{Env: arca.Production}).url != URLProduction {
 		t.Error("URLs por ambiente")
+	}
+}
+
+func TestSinCUITRepresentada(t *testing.T) {
+	calls := 0
+	srv := server(t, 200, "", func(string) { calls++ })
+	c := New(&fakeAuth{}, Config{URL: srv.URL})
+	if _, err := c.GetPersonaV2(context.Background(), 20002307554); err == nil || !strings.Contains(err.Error(), "CUITRepresentada") {
+		t.Errorf("GetPersonaV2: %v", err)
+	}
+	if _, err := c.GetIDsByDocument(context.Background(), 11709676); err == nil || !strings.Contains(err.Error(), "CUITRepresentada") {
+		t.Errorf("GetIDsByDocument: %v", err)
+	}
+	if calls != 0 {
+		t.Errorf("no debía llamar a ARCA: %d llamadas", calls)
 	}
 }

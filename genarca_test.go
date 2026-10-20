@@ -1,12 +1,20 @@
 package genarca_test
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
+	"errors"
+	"fmt"
+	"html"
+	"io"
 	"math/big"
+	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +22,8 @@ import (
 	genarca "github.com/tOMAS-gen/gen-arca"
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
+	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
 )
 
@@ -134,5 +144,100 @@ func TestNewEnMemoriaInvalido(t *testing.T) {
 		if _, err := genarca.New(cfg); err == nil {
 			t.Errorf("%s: esperaba error", name)
 		}
+	}
+}
+
+// loginCmsOK es una respuesta de WSAA con un ticket vigente por 12 h.
+func loginCmsOK() string {
+	exp := time.Now().Add(12 * time.Hour).Format(time.RFC3339)
+	ticket := `<loginTicketResponse version="1.0"><header><uniqueId>1</uniqueId><generationTime>` + time.Now().Format(time.RFC3339) +
+		`</generationTime><expirationTime>` + exp + `</expirationTime></header><credentials><token>TOK</token><sign>SIG</sign></credentials></loginTicketResponse>`
+	return `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body>` +
+		`<loginCmsResponse xmlns="http://wsaa.view.sua.dvadac.desein.afip.gov"><loginCmsReturn>` + html.EscapeString(ticket) +
+		`</loginCmsReturn></loginCmsResponse></soapenv:Body></soapenv:Envelope>`
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// arcaFalsa responde a WSAA, al padrón y a wsfe con fixtures según el host, y guarda
+// los pedidos. Así se prueba el cableado de genarca.New sin red.
+func arcaFalsa(t *testing.T) (*http.Client, *[]string) {
+	t.Helper()
+	fixture := func(path string) string {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	var bodies []string
+	hc := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		b, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, r.URL.Host+" "+string(b))
+		var body string
+		switch {
+		case strings.Contains(r.URL.Host, "wsaa"):
+			body = loginCmsOK()
+		case strings.Contains(r.URL.Path, "constancia"):
+			body = fixture("padron/constancia/testdata/getPersona_v2.xml")
+		case strings.Contains(r.URL.Path, "wsfev1"):
+			body = fixture("wsfe/testdata/FEParamGetPtosVenta.xml")
+		default:
+			return nil, fmt.Errorf("host inesperado %s", r.URL)
+		}
+		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})}
+	return hc, &bodies
+}
+
+func TestNewCUITRepresentada(t *testing.T) {
+	d := credentials(t, "Computadores Test")
+	hc, bodies := arcaFalsa(t)
+	g, err := genarca.New(genarca.Config{Credentials: string(d), CUIT: 20002460123, HTTPClient: hc})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.CUIT != 20002460123 || g.Cert.CUIT != 20436823658 {
+		t.Fatalf("CUIT representada %d, del certificado %d", g.CUIT, g.Cert.CUIT)
+	}
+	g.Customers.ByTaxID(context.Background(), 20188192514)
+	var padron string
+	for _, b := range *bodies {
+		if strings.Contains(b, "getPersona_v2") {
+			padron = b
+		}
+	}
+	if !strings.Contains(padron, "<cuitRepresentada>20002460123</cuitRepresentada>") {
+		t.Errorf("el padrón debe consultarse con la CUIT representada:\n%s", padron)
+	}
+	// El ticket se guarda bajo la CUIT del certificado, que es quien firma.
+	if _, err := os.Stat(filepath.Join(string(d), "ta", "ta-20436823658-testing-ws_sr_constancia_inscripcion.json")); err != nil {
+		t.Errorf("ticket: %v", err)
+	}
+}
+
+func TestNewCUITInvalida(t *testing.T) {
+	d := credentials(t, "Computadores Test")
+	if _, err := genarca.New(genarca.Config{Credentials: string(d), CUIT: 123}); err == nil || !strings.Contains(err.Error(), "CUIT") {
+		t.Fatalf("esperaba error de CUIT inválida: %v", err)
+	}
+}
+
+func TestNewUmbral(t *testing.T) {
+	d := credentials(t, "Computadores Test")
+	hc, _ := arcaFalsa(t)
+	g, err := genarca.New(genarca.Config{Credentials: string(d), HTTPClient: hc, IssuerCategory: customers.Monotax, FinalConsumerIDThreshold: 1000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = g.Invoices.Preview(context.Background(), invoices.Invoice{
+		PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""),
+		Items: []invoices.Item{{Description: "x", Quantity: 1, UnitPrice: 1500}},
+	})
+	var val *invoices.ValidationError
+	if !errors.As(err, &val) || !strings.Contains(err.Error(), "1000") {
+		t.Fatalf("esperaba validación por el umbral de 1000: %v", err)
 	}
 }
