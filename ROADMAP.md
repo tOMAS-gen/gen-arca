@@ -85,11 +85,11 @@ Auditoría del conector y del adaptador, y lo que faltaba para operar en producc
 - [x] Docs por paquete, tabla única de errores en `docs/arca.md`, checklist «Antes de la primera factura real» en el README
 - [x] Revisión final independiente y cierre de todos sus hallazgos (crítico, importantes y menores): ticket de WSAA que no se pierde, `Retry` sin duplicados, lock de `FileStore` seguro, numeración con plazo, Fault de servidor recuperable, `OnEvents` en la puerta, windows-1252/latin9, 408/425
 
-## Etapa 4 — v0.2.0: lista para genstock ✅ (2026-11-11)
+## Etapa 4 — v0.2.0: para el primer sistema que la importa ✅ (2026-11-11)
 
-Lo que pidió el primer sistema que importa la librería (genstock), agregado como capacidad general:
+Lo que pidió ese sistema, agregado como capacidad general:
 
-- [x] Go 1.25.0 en `go.mod` (la versión de genstock)
+- [x] Go 1.25.0 en `go.mod` (la que usa ese sistema)
 - [x] Tests portables a Windows: la aserción de permisos 0600 se saltea solo donde el sistema no la informa
 - [x] **Direcciones de ARCA fijas**: fuera los campos `URL` de todas las `Config`; las direcciones salen del ambiente y ningún programa que importe la librería las puede cambiar (los tests usan `internal/testhook`, que desde afuera no se puede importar)
 - [x] **Sin cliente HTTP de afuera**: fuera `HTTPClient`; la librería arma su único cliente (TLS verificado, proxy del entorno) y solo acepta `Timeout`. El banco `homologacion/` pasa a ser parte del módulo
