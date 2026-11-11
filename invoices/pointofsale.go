@@ -3,7 +3,6 @@ package invoices
 import (
 	"context"
 	"strings"
-	"time"
 
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
@@ -72,9 +71,19 @@ func pointOfSale(p wsfe.PtoVenta) PointOfSale {
 // RefreshIssuer vuelve a leer el emisor y sus puntos de venta en ARCA, sin esperar la
 // hora que Issuer los recuerda: para un punto de venta recién creado, bloqueado,
 // desbloqueado o dado de baja en el portal. Las emisiones siguientes usan lo nuevo.
+//
+// La caché se reemplaza solo si la relectura sale bien: si ARCA falla, se devuelve el
+// error y sigue valiendo el emisor que había. Una lectura de Issuer que empezó antes
+// del refresh y termina después no pisa el resultado nuevo.
 func (s *Service) RefreshIssuer(ctx context.Context) (*Issuer, error) {
 	s.mu.Lock()
-	s.issuer, s.issuerAt = nil, time.Time{}
+	s.issuerGen++
+	gen := s.issuerGen
 	s.mu.Unlock()
-	return s.Issuer(ctx)
+	iss, err := s.loadIssuer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.store(iss, gen)
+	return iss, nil
 }

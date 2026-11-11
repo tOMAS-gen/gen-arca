@@ -41,10 +41,11 @@ type fakeARCA struct {
 	slow        map[string]time.Duration
 	fault       bool // FECAESolicitar responde un SOAP Fault (faultCode, default soap:Server)
 	faultCode   string
-	onConsult   func()            // gancho antes de responder FECompConsultar
-	onIssue     func(n int)       // gancho al recibir el FECAESolicitar número n (1, 2…)
-	calls       map[string]int    // llamadas por operación
-	requests    map[string]string // último request por operación
+	onConsult   func()             // gancho antes de responder FECompConsultar
+	onIssue     func(n int)        // gancho al recibir el FECAESolicitar número n (1, 2…)
+	ptosFor     func(n int) string // si está, elige el fixture del FEParamGetPtosVenta número n (pisa ptos)
+	calls       map[string]int     // llamadas por operación
+	requests    map[string]string  // último request por operación
 }
 
 const envelope602 = `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><%[1]sResponse xmlns="http://ar.gov.afip.dif.FEV1/"><%[1]sResult><Errors><Err><Code>602</Code><Msg>No existen datos en nuestros registros.</Msg></Err></Errors></%[1]sResult></%[1]sResponse></soap:Body></soap:Envelope>`
@@ -80,11 +81,17 @@ func (f *fakeARCA) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	switch op {
 	case "FEParamGetPtosVenta":
-		if f.ptos == "602" || f.ptos == "" {
+		f.mu.Lock()
+		ptos := f.ptos
+		f.mu.Unlock()
+		if f.ptosFor != nil {
+			ptos = f.ptosFor(n)
+		}
+		if ptos == "602" || ptos == "" {
 			fmt.Fprintf(w, envelope602, op)
 			return
 		}
-		fixture(f.ptos)
+		fixture(ptos)
 	case "FECompUltimoAutorizado":
 		f.mu.Lock()
 		last := f.last

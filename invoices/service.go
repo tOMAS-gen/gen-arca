@@ -68,9 +68,10 @@ type Service struct {
 	now       func() time.Time
 	sleep     func(ctx context.Context, d time.Duration) error
 
-	mu       sync.Mutex // protege issuer e issuerAt; no se mantiene durante la red
-	issuer   *Issuer
-	issuerAt time.Time
+	mu        sync.Mutex // protege issuer, issuerAt e issuerGen; no se mantiene durante la red
+	issuer    *Issuer
+	issuerAt  time.Time
+	issuerGen uint64 // sube con cada RefreshIssuer: una lectura de antes no pisa la caché
 
 	seqMu sync.Mutex
 	seq   map[[2]int]chan struct{} // (punto de venta, tipo) → semáforo de numeración
@@ -106,11 +107,31 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 // según ARCA. Se recuerda una hora; RefreshIssuer lo vuelve a leer antes.
 func (s *Service) Issuer(ctx context.Context) (*Issuer, error) {
 	s.mu.Lock()
-	cached, at := s.issuer, s.issuerAt
+	cached, at, gen := s.issuer, s.issuerAt, s.issuerGen
 	s.mu.Unlock()
 	if cached != nil && s.now().Sub(at) < issuerTTL {
 		return cached, nil
 	}
+	iss, err := s.loadIssuer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.store(iss, gen)
+	return iss, nil
+}
+
+// store guarda el emisor leído si desde que empezó la lectura no hubo un RefreshIssuer;
+// si lo hubo, la lectura es vieja y la caché queda con lo del refresh.
+func (s *Service) store(iss *Issuer, gen uint64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.issuerGen == gen {
+		s.issuer, s.issuerAt = iss, s.now()
+	}
+}
+
+// loadIssuer lee el emisor y sus puntos de venta en ARCA (y en el padrón), sin caché.
+func (s *Service) loadIssuer(ctx context.Context) (*Issuer, error) {
 	cat := s.issuerCat
 	if cat == customers.Unknown {
 		if s.customers == nil {
@@ -140,9 +161,6 @@ func (s *Service) Issuer(ctx context.Context) (*Issuer, error) {
 	for _, p := range pts {
 		iss.PointsOfSale = append(iss.PointsOfSale, pointOfSale(p))
 	}
-	s.mu.Lock()
-	s.issuer, s.issuerAt = iss, s.now()
-	s.mu.Unlock()
 	return iss, nil
 }
 
