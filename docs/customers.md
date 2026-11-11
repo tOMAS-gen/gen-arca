@@ -75,7 +75,7 @@ if !c.Tax.Category.AllowedClass("A") {
 
 ## `New(auth arca.TicketProvider, cfg Config) *Service`
 
-`Config`: `Env`, `CUIT` (la del certificado) y `Timeout` opcional (plazo de cada consulta; 0 = 30 s). Las direcciones de los servicios del padrón son fijas y salen de `Env`: ningún campo las cambia.
+`Config`: `Env`, `CUIT` (la del certificado) y `Timeout` opcional (plazo de cada consulta; 0 = 30 s). `TestHook` es de uso interno de los tests de la librería: desde afuera del módulo solo puede quedar en `nil`. Las direcciones de los servicios del padrón son fijas y salen de `Env`: ningún campo las cambia.
 
 ## `(*Service) Find(ctx, id string) (*Customer, error)`
 

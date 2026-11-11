@@ -173,4 +173,4 @@ Todas las llamadas usan un cliente HTTP con timeout de 30 s si no se configura o
 
 ## `Version` y `UserAgent`
 
-`arca.Version` es la versión de la librería (`"0.1.0"`) y `arca.UserAgent` (`gen-arca/0.1.0`) el `User-Agent` de cada pedido.
+`arca.Version` es la versión de la librería (`"0.2.0"`) y `arca.UserAgent` (`gen-arca/0.2.0`) el `User-Agent` de cada pedido.

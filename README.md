@@ -22,9 +22,15 @@ gen-arca resuelve eso en dos capas:
 **Principio:** ARCA ofrece muchos web services, cada uno con una parte de la información. La librería los reduce a **una sola puerta inteligente**. Según qué dato se tenga y qué falte, elige qué servicio consultar y combina los resultados. Quien la usa no necesita saber qué servicio existe ni cuál conviene.
 
 **Alcance:**
-- Comprobantes: facturas **A, B y C**, y **notas de crédito y de débito**.
+- Comprobantes: facturas **A, B y C**, y **notas de crédito y de débito**, en pesos.
 - Usuarios: sistemas en **Go** que importan la librería.
 - El padrón se usa como apoyo para obtener los datos del cliente al facturar.
+
+**Qué es y qué no:**
+- **Una librería genérica, nunca un servicio.** Trae las formas de hablar con ARCA; no levanta ningún servidor ni API para otros lenguajes. Cada sistema que la importa arma su propia comunicación con ella. Nada específico de un sistema en particular entra en la librería: si un sistema necesita algo, se agrega como capacidad general.
+- **Direcciones de ARCA fijas.** Las direcciones de los servicios viven en la librería y salen del ambiente, que se deduce del certificado. Ningún campo de configuración, función ni variable de entorno las cambia, y la librería no acepta un cliente HTTP de afuera: arma el suyo, con TLS verificado. Así, quien toque el código o la configuración del sistema no puede mandar el ticket firmado ni las facturas a otro servidor. Detalle: [docs/genarca.md](docs/genarca.md#a-dónde-se-conecta).
+
+**Estado (2026-11-11, v0.2.0):** sobre lo de la v0.1.0, direcciones fijas sin cliente HTTP de afuera, elegir la clase («B como consumidor final»), puntos de venta con baja y CAEA, establecimientos y QR. Lo que todavía no se corrió contra ARCA por falta del certificado de homologación está listado en el [ROADMAP](ROADMAP.md#etapa-4--v020-lista-para-genstock--2026-11-11).
 
 **Estado (2026-10-20):**
 - Conector: certificado, autenticación (tickets por certificado, ambiente y servicio; store compartible), padrón (A4, Constancia, A13) y factura electrónica (todos los métodos de CAE y parámetros de wsfev1) verificados en homologación. Errores tipados y reintentos en las consultas.
@@ -152,8 +158,11 @@ Los paquetes `cert`, `wsaa`, `padron/a4`, `padron/constancia`, `padron/a13` y `w
 
 ## Instalación
 
+Requiere **Go 1.25** o posterior. El repositorio es privado: Go tiene que saber que no lo busque en el proxy público.
+
 ```sh
-go get github.com/tOMAS-gen/gen-arca
+go env -w GOPRIVATE=github.com/tOMAS-gen/*
+go get github.com/tOMAS-gen/gen-arca@v0.2.0
 ```
 
 | Paquete | Para qué | Documentación |
@@ -202,6 +211,7 @@ Detalle: [docs/certificates.md](docs/certificates.md).
 ```go
 g, err := genarca.New(genarca.Config{
 	Credentials: ".arca/testing", // Production: true para producción
+	Timeout:     30 * time.Second, // opcional: plazo de cada llamada a ARCA
 	OnCertExpiring: func(e wsaa.CertExpiry) {
 		log.Printf("certificado ARCA vence el %s (%d días)", e.NotAfter.Format(time.DateOnly), e.DaysLeft)
 	},
@@ -214,8 +224,9 @@ if errors.As(err, &und) {
 }
 fmt.Println(c.Name, c.Tax.Category, c.Tax.Category.Code(), c.TaxID.DocType())
 
+opts, err := g.Invoices.Options(ctx, *c) // clases posibles; la primera es la de la norma
 res, err := g.Invoices.Issue(ctx, invoices.Invoice{
-	PointOfSale: 1, Customer: *c, PricesIncludeVAT: true,
+	PointOfSale: 1, Class: opts[0].Class, Customer: opts[0].Customer, PricesIncludeVAT: true,
 	Items: []invoices.Item{{Description: "Mouse", Quantity: 2, UnitPrice: 12100, VAT: 21}},
 })
 var unc *invoices.UnconfirmedError
@@ -224,6 +235,7 @@ if errors.As(err, &unc) {
 	// Retry(ctx, unc, inv) para reemitir con el mismo número. No volver a llamar a Issue.
 }
 fmt.Println(res.Ref, res.CAE, res.Totals.Total) // Factura C 0001-00000003 86421005416589 24200
+q, err := res.QR()                              // QR de la RG 4892: q.URL es el texto a dibujar
 ```
 
 Varias CUIT en un proceso (un certificado por CUIT, o una CUIT representada por delegación): [docs/genarca.md](docs/genarca.md#varias-cuit).
@@ -251,7 +263,7 @@ Para renovar: `arca cert init` (reutiliza la clave), el portal y `arca cert impo
 ## 4. Homologación → producción
 
 1. Desarrollar y probar en **homologación**: `Credentials: ".arca/testing"`, con `IssuerCategory` fijada.
-2. Verificar con el banco [`homologacion/`](homologacion/README.md): `cd homologacion && go run ./all` (consultas) y `go run ./invoices -issuer C|RI` (emite comprobantes de prueba).
+2. Verificar con el banco [`homologacion/`](homologacion/README.md): `go run ./homologacion/all` (consultas) y `go run ./homologacion/invoices -issuer C|RI` (emite comprobantes de prueba).
 3. Producción: sacar el certificado de producción y usar `Credentials: ".arca/production", Production: true`. El código no cambia.
 
 **Antes de la primera factura real:**
@@ -261,16 +273,19 @@ Para renovar: `arca cert init` (reutiliza la clave), el portal y `arca cert impo
 - `OnCertExpiring` conectado a un aviso (log, mail, métrica) y `Auth.CertExpiry()` en el health check.
 - Una instancia por punto de venta, o manejar `*RejectedError` 10016 y `*UnconfirmedError` con `Resolve`.
 - No adelantar fechas: ARCA no acepta después fechas anteriores en ese punto de venta y tipo.
-- Consultas en producción sin emitir: `cd homologacion && go run ./all -prod <CUIT>`; `go run ./invoices -prod` no emite salvo `-yes-emit`.
+- Consultas en producción sin emitir: `go run ./homologacion/all -prod <CUIT>`; `go run ./homologacion/invoices -prod` no emite salvo `-yes-emit`.
+- Puntos de venta: `arca -prod invoice issuer` muestra cuáles sirven (`usable`) y por qué no (bloqueado, dado de baja, CAEA). Si se crea o desbloquea uno en el portal, `RefreshIssuer` lo relee sin esperar la hora.
+- Si la red solo sale por un proxy, configurar `HTTPS_PROXY` en el entorno del proceso: la librería lo respeta (con TLS verificado).
 - Primera factura real controlada: `arca -prod invoice issue factura.json` (pide confirmación) y su anulación con `arca -prod invoice cancel …`.
 
 ## Tests
 
 ```sh
-go test -race ./...                 # unitarios (sin red)
+go test ./...                       # unitarios, sin red (incluye los tests del banco homologacion/)
+go test -race ./...                 # con detector de carreras (en Windows pide un compilador de C: correrlo en Linux o en un contenedor golang:1.25)
 go test -tags integration .         # contra homologación (usa .arca/testing), solo consultas
-cd homologacion && go run ./all     # banco de verificación con historial, solo consultas
-cd homologacion && go run ./invoices -issuer C   # emite la matriz de comprobantes de prueba (y -issuer RI)
+go run ./homologacion/all           # banco de verificación con historial, solo consultas
+go run ./homologacion/invoices -issuer C   # emite la matriz de comprobantes de prueba (y -issuer RI)
 ```
 
 ## Camino

@@ -6,7 +6,7 @@ import (
 )
 
 // Version es la versión de la librería; viaja en el User-Agent de cada pedido a ARCA.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // UserAgent es el User-Agent de los pedidos HTTP a ARCA.
 const UserAgent = "gen-arca/" + Version

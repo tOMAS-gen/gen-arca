@@ -119,6 +119,7 @@ Todos reciben `context.Context`.
 | Campo de `Config` | Descripción |
 |---|---|
 | `Env`, `CUIT`, `Timeout` | Ambiente (elige la dirección de wsfe, que es fija), CUIT emisora (la del certificado), plazo de cada llamada (0 = 30 s) |
+| `TestHook` | De uso interno de los tests de la librería: desde afuera del módulo solo puede quedar en `nil` (ver [genarca.md](genarca.md#a-dónde-se-conecta)) |
 | `Customers` | Para la condición del emisor y la del receptor en `Cancel`. Opcional si se da `IssuerCategory` |
 | `IssuerCategory` | Condición del emisor fija (ver arriba) |
 | `FinalConsumerIDThreshold` | Monto desde el cual hay que identificar al consumidor final. 0 usa `DefaultFinalConsumerIDThreshold` (10.000.000, RG 5700/2025) |
@@ -214,7 +215,7 @@ Sigue la especificación técnica de ARCA ([QRespecificaciones](../docs-afip-ori
 
 | Campo de `QRData` (JSON) | Sale de |
 |---|---|
-| `ver` | 1 |
+| `ver` | `QRVersion` (1) |
 | `fecha` | `Date`, `AAAA-MM-DD` (día en hora argentina) |
 | `cuit` | `IssuerCUIT` |
 | `ptoVta`, `nroCmp` | `Ref.PointOfSale`, `Ref.Number` |
@@ -245,6 +246,8 @@ Aritmética exacta (`math/big`); se redondea una sola vez por alícuota, a centa
 3. Por alícuota: `Base = round(Σ neto)` y `IVA = round(Σ bruto) − Base`, así el total coincide con lo que suma el sistema. Si eso se aparta de `Base × alícuota` más que la tolerancia de ARCA (0,01), se usa `round(Base × alícuota)`.
 4. Exentos y no gravados van a sus importes. Tributos: `Amount`, o `round(Base × Rate)`.
 5. `Total = NotTaxed + Subtotal + Exempt + OtherTaxes + VAT`.
+
+**Montos como `float64`.** Los importes (`UnitPrice`, `Quantity`, `Discount`, `Tax.*`, `ExpectedTotal`) son `float64`. La librería no opera con ellos en binario: cada uno se pasa a decimal exacto por su representación más corta (`strconv.FormatFloat(v, 'f', -1, 64)`: `1234.56` es exactamente 1234,56) y desde ahí todo es aritmética exacta. Con importes de hasta centavos y hasta 15 dígitos significativos (billones de pesos con centavos) no se pierde nada. Más dígitos que eso no entran exactos en un `float64`: es el límite de la API.
 
 **Fechas.** Toda fecha (`Date`, `Service.*`, `Related.Date`, `RelatedPeriod.*`) sin hora (medianoche en su zona) es ese día tal cual; con hora, se toma el día calendario en hora argentina. La validación y lo que se envía usan el mismo día.
 
