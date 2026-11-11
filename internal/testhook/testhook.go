@@ -9,6 +9,13 @@
 // valor cero (o nil) no cambia nada: aunque alguien obtenga uno por reflexión, la
 // librería sigue llamando a las direcciones oficiales.
 //
+// Alcance: protege frente a programas que importan la librería, que es el caso a
+// cubrir. Go decide qué puede importar un paquete internal por la ruta, no por el
+// módulo: un módulo cuya ruta empiece con github.com/tOMAS-gen/gen-arca/ sí podría
+// importarlo, y quien forkea la librería o la compila con replace o go.work ya controla
+// su código (podría cambiar las direcciones directamente). Un sistema que importa la
+// librería no debe usar ese prefijo para su propio módulo.
+//
 // Es por instancia, no global: cada Config lleva el suyo y los tests corren en paralelo.
 // Una build tag no alcanzaría: la puede prender quien compila el sistema que importa la
 // librería.

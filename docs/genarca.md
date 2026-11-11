@@ -44,7 +44,9 @@ res, err := g.Invoices.Issue(ctx, invoices.Invoice{PointOfSale: 1, Customer: *c,
 - **Sin redirecciones.** El cliente no sigue un 301/302/307/308: el pedido (con el login firmado) nunca se reenvía a otro host. Una redirección vuelve como `*arca.TransportError` con el estado y la dirección a la que quería mandar, sin reintento.
 - **Proxy del entorno.** Respeta `HTTPS_PROXY` y `NO_PROXY` (`http.ProxyFromEnvironment`): una red que obliga a salir por un proxy puede facturar. Con TLS verificado, el proxy ve un túnel cifrado; no puede leer ni cambiar lo que viaja sin un certificado de confianza instalado en el equipo.
 
-`TestHook` es de uso interno de los tests de la librería y del banco de homologación: su tipo es de un paquete interno, así que desde afuera del módulo solo puede quedar en `nil`.
+- **Lo que fija el entorno del proceso.** El proxy (`HTTPS_PROXY`, `NO_PROXY`) y las raíces de confianza del sistema los decide el entorno donde corre el programa, no la librería: en Linux, por ejemplo, Go lee `SSL_CERT_FILE` y `SSL_CERT_DIR`, y una variable así puede sumar una autoridad de certificación. Quien controla el entorno del proceso (variables, certificados instalados en el equipo) puede, junto con un proxy, interceptar el tráfico; protegerlo es responsabilidad de quien despliega el sistema.
+
+`TestHook` es de uso interno de los tests de la librería y del banco de homologación: su tipo es de un paquete interno, así que un programa que importa la librería solo puede dejarlo en `nil`. El alcance es ese: Go decide qué puede importar un paquete `internal` por la ruta, así que un módulo cuya ruta empiece con `github.com/tOMAS-gen/gen-arca/` podría importarlo, y quien forkea la librería o la compila con `replace` o `go.work` ya controla su código. Un sistema que importa la librería no debe usar ese prefijo para su propio módulo.
 
 ## `New(cfg Config) (*Client, error)`
 
