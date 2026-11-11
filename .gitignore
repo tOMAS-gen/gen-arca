@@ -8,3 +8,7 @@ homologacion/history/
 *.key
 *.pem
 .DS_Store
+
+# Binarios compilados al probar cmd/ (nunca se versionan)
+/arca.exe
+*.exe
