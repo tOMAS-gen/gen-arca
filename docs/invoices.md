@@ -187,6 +187,30 @@ Aritmética exacta (`math/big`); se redondea una sola vez por alícuota, a centa
 
 Para ARCA: una fila por alícuota (`Id` 3 = 0 %, 4 = 10,5 %, 5 = 21 %, 6 = 27 %, 8 = 5 %, 9 = 2,5 %); si el IVA total es 0, solo la alícuota 3; sin `Tributos` si no hay; importes con 2 decimales.
 
+### Si el sistema ya redondea cada línea
+
+Hay sistemas que calculan «línea primero»: redondean a centavos el total (o el neto) de cada renglón y recién después totalizan por alícuota. La librería, en cambio, suma los importes exactos y redondea una sola vez. Con cantidades con decimales eso puede dar centavos distintos: dos renglones de 1,5 × $0,33 son $0,495 cada uno; el sistema cobra 0,50 + 0,50 = $1,00 y la librería calcula $0,99.
+
+**Receta:** pasar cada renglón como **un ítem con `Quantity: 1` y `UnitPrice:` el total del renglón ya redondeado** (o su neto, si los precios son netos: `PricesIncludeVAT: false`), con su alícuota. Así la librería llega a los mismos totales que el sistema:
+
+```go
+for _, l := range lineas { // l.Total ya está en centavos, como lo cobró el sistema
+	inv.Items = append(inv.Items, invoices.Item{Description: l.Nombre, Quantity: 1, UnitPrice: l.Total, VAT: l.Alicuota})
+}
+inv.ExpectedTotal = totalDelSistema // control: si no coincide, Preview e Issue fallan
+```
+
+ARCA no recibe los ítems, solo los totales por alícuota (neto e IVA), exento, no gravado y total. Pasar cada renglón como 1 × su total no cambia nada de lo que se informa ni de lo que se imprime en el comprobante, que arma el sistema con sus propios renglones.
+
+Lo prueba `invoices/external_totals_test.go`, contra una implementación de referencia del criterio «línea primero» (base con IVA incluido: neto por alícuota redondeado una vez sobre la suma de los totales, IVA = suma − neto; base neta: IVA redondeado una vez sobre la suma de los netos; exento y no gravado aparte; half even en todo). Resultado (11-11-2026), con 10.000 documentos aleatorios de semilla fija (de 1 a 12 renglones, 1 a 3 alícuotas entre 0 y 27 %, cantidades enteras y con decimales, renglones exentos y no gravados, emisor RI con A y B y monotributista con C, las dos bases):
+
+| Forma de pasar los ítems | Documentos con alguna diferencia | Diferencia máxima en el total |
+|---|---|---|
+| Un ítem por renglón con su cantidad y precio | ≈ la mitad (760 a 1.081 de cada 2.000) | 4 centavos |
+| **Receta: 1 × total del renglón redondeado** | **0** | — |
+
+Con la receta no queda ninguna diferencia: el ajuste del punto 3 (usar `Base × alícuota` si el IVA se aparta más de 0,01) no se dispara, porque con renglones en centavos la diferencia máxima es 0,005 × 1,27 ≈ 0,0064. `ExpectedTotal` queda como control de que los dos lados coinciden.
+
 ## Cómo decide la clase
 
 La primera clase que el emisor emite y el cliente admite (tabla `FEParamGetCondicionIvaReceptor`, la misma de [customers.md](customers.md#category-condición-frente-al-iva)):
