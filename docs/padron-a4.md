@@ -18,10 +18,12 @@ Consulta a **Padrón Alcance 4** (`ws_sr_padron_a4`). Es el más completo: datos
 
 | Campo | Descripción |
 |---|---|
-| `Env` | Ambiente (elige la URL) |
+| `Env` | Ambiente: elige la dirección del servicio, que es fija |
 | `CUITRepresentada` | **Obligatoria.** CUIT en nombre de la que se consulta: la del certificado (`cert.Info.CUIT`) o una representada por delegación. Sin ella (o inválida) las consultas fallan antes de llamar a ARCA. |
-| `URL` | Reemplaza el endpoint |
 | `HTTPClient` | Cliente HTTP propio (timeout por defecto 30 s) |
+
+
+La dirección del servicio es **fija** y sale de `Env` (`URLTesting` o `URLProduction`): ningún campo, función ni variable de entorno la cambia, así un sistema que importa la librería no puede apuntarla a otro servidor. (`TestHook` es de uso interno de los tests de la librería; desde afuera del módulo solo puede quedar en `nil`.)
 
 Todas las consultas reintentan hasta dos veces ante un `*arca.TransportError` temporario (red, timeout, HTTP 5xx); ver [arca.md](arca.md#errores).
 

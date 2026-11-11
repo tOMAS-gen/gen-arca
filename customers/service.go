@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
@@ -20,8 +21,10 @@ type Config struct {
 	CUIT int64
 	// HTTPClient opcional, compartido por todas las consultas.
 	HTTPClient *http.Client
-	// URLs opcionales para tests; vacías usan las del ambiente.
-	ConstanciaURL, A4URL, A13URL string
+	// TestHook es de uso interno de la librería (sus tests): el tipo es de un paquete
+	// interno, así que desde afuera del módulo solo puede quedar en nil. La dirección de
+	// cada servicio es fija y sale de Env.
+	TestHook *testhook.Hook
 }
 
 // Service busca clientes en ARCA.
@@ -34,9 +37,9 @@ type Service struct {
 // New crea el servicio; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Service {
 	return &Service{
-		constancia: constancia.New(auth, constancia.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, URL: cfg.ConstanciaURL, HTTPClient: cfg.HTTPClient}),
-		a4:         a4.New(auth, a4.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, URL: cfg.A4URL, HTTPClient: cfg.HTTPClient}),
-		a13:        a13.New(auth, a13.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, URL: cfg.A13URL, HTTPClient: cfg.HTTPClient}),
+		constancia: constancia.New(auth, constancia.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, HTTPClient: cfg.HTTPClient}),
+		a4:         a4.New(auth, a4.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, HTTPClient: cfg.HTTPClient}),
+		a13:        a13.New(auth, a13.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, HTTPClient: cfg.HTTPClient}),
 	}
 }
 

@@ -26,6 +26,7 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/internal/soap"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 )
 
 // URLs de LoginCms por ambiente.
@@ -42,8 +43,6 @@ type Config struct {
 	// CertPEM y KeyPEM son el certificado X.509 y la clave privada (PKCS#1 o PKCS#8) en PEM.
 	CertPEM []byte
 	KeyPEM  []byte
-	// URL reemplaza el endpoint por defecto del ambiente.
-	URL string
 	// HTTPClient opcional; por defecto uno con timeout de 30s.
 	HTTPClient *http.Client
 	// Store opcional para persistir tickets entre ejecuciones; por defecto en memoria.
@@ -62,6 +61,10 @@ type Config struct {
 	AllowUnknownIssuer bool
 	// Now permite fijar el reloj en tests.
 	Now func() time.Time
+	// TestHook es de uso interno de la librería (sus tests): el tipo es de un paquete
+	// interno, así que desde afuera del módulo solo puede quedar en nil. La dirección del
+	// servicio es fija y sale de Env.
+	TestHook *testhook.Hook
 
 	// CertWarning: con cuánta anticipación avisar que el certificado vence. Default 30 días.
 	CertWarning time.Duration
@@ -132,7 +135,6 @@ func New(cfg Config) (*Client, error) {
 		return nil, fmt.Errorf("wsaa: el certificado no tiene la CUIT en el subject (serialNumber «CUIT …»): los de ARCA siempre la tienen")
 	}
 	c := &Client{
-		url:    cfg.URL,
 		hc:     cfg.HTTPClient,
 		cert:   cert,
 		key:    key,
@@ -150,12 +152,11 @@ func New(cfg Config) (*Client, error) {
 		locks:      map[string]*sync.Mutex{},
 		blocked:    map[string]time.Time{},
 	}
-	if c.url == "" {
-		c.url = URLTesting
-		if cfg.Env == arca.Production {
-			c.url = URLProduction
-		}
+	c.url = URLTesting
+	if cfg.Env == arca.Production {
+		c.url = URLProduction
 	}
+	c.url = testhook.Endpoint(cfg.TestHook, testhook.WSAA, c.url)
 	if c.hc == nil {
 		c.hc = &http.Client{Timeout: 30 * time.Second}
 	}

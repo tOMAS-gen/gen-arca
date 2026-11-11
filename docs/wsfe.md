@@ -33,9 +33,10 @@ El servicio es ASMX (.NET): exige el header `SOAPAction` con `Namespace + operac
 |---|---|---|
 | `Env` | `arca.Testing` | Ambiente |
 | `CUIT` | — | CUIT emisora (la del certificado, o la representada). Va en `Auth.Cuit` de cada pedido |
-| `URL` | según `Env` | Para tests |
 | `HTTPClient` | timeout 30 s | Cliente HTTP |
 | `OnEvents` | `nil` | Recibe los `Events` que ARCA agrega a una respuesta correcta (avisos de mantenimiento, cambios normativos): `func(op string, events []Message)`. Si no se configura se descartan; con una respuesta de error van en `*Error.Events`. También se entregan cuando la consulta no tiene resultados (602). Desde la puerta única: `genarca.Config.OnEvents`. |
+
+La dirección del servicio es **fija** y sale de `Env` (`URLTesting` o `URLProduction`): ningún campo, función ni variable de entorno la cambia, así un sistema que importa la librería no puede apuntarla a otro servidor. (`TestHook` es de uso interno de los tests de la librería; desde afuera del módulo solo puede quedar en `nil`.)
 
 `auth` suele ser el `*wsaa.Client` (`g.Auth`). Pide el ticket del servicio `wsfe` en cada llamada autenticada; WSAA lo cachea.
 

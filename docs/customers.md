@@ -75,7 +75,7 @@ if !c.Tax.Category.AllowedClass("A") {
 
 ## `New(auth arca.TicketProvider, cfg Config) *Service`
 
-`Config`: `Env`, `CUIT` (la del certificado), `HTTPClient` opcional, y URLs opcionales para tests (`ConstanciaURL`, `A4URL`, `A13URL`).
+`Config`: `Env`, `CUIT` (la del certificado) y `HTTPClient` opcional. Las direcciones de los servicios del padrón son fijas y salen de `Env`: ningún campo las cambia.
 
 ## `(*Service) Find(ctx, id string) (*Customer, error)`
 

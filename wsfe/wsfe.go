@@ -18,6 +18,7 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/internal/soap"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 )
 
 // Service es el ID del servicio a pedir en WSAA.
@@ -37,8 +38,11 @@ type Config struct {
 	Env arca.Environment
 	// CUIT emisora: la del certificado (o la representada).
 	CUIT       int64
-	URL        string
 	HTTPClient *http.Client
+	// TestHook es de uso interno de la librería (sus tests): el tipo es de un paquete
+	// interno, así que desde afuera del módulo solo puede quedar en nil. La dirección del
+	// servicio es fija y sale de Env.
+	TestHook *testhook.Hook
 	// OnEvents recibe los Events que ARCA agrega a una respuesta correcta (avisos de
 	// mantenimiento, cambios normativos); si no se configura, se descartan. Con una
 	// respuesta de error los Events van en *Error.
@@ -65,13 +69,11 @@ var retriable = map[string]bool{
 
 // New crea un cliente; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Client {
-	c := &Client{auth: auth, cuit: cfg.CUIT, url: cfg.URL, hc: cfg.HTTPClient, onEvents: cfg.OnEvents}
-	if c.url == "" {
-		c.url = URLTesting
-		if cfg.Env == arca.Production {
-			c.url = URLProduction
-		}
+	official := URLTesting
+	if cfg.Env == arca.Production {
+		official = URLProduction
 	}
+	c := &Client{auth: auth, cuit: cfg.CUIT, url: testhook.Endpoint(cfg.TestHook, testhook.WSFE, official), hc: cfg.HTTPClient, onEvents: cfg.OnEvents}
 	if c.hc == nil {
 		c.hc = &http.Client{Timeout: 30 * time.Second}
 	}

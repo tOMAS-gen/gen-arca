@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 )
 
 type fakeAuth struct{ service string }
@@ -50,7 +51,7 @@ func server(t *testing.T, fixture string, got *captured) *httptest.Server {
 func client(t *testing.T, fixture string, got *captured) (*Client, *fakeAuth) {
 	t.Helper()
 	auth := &fakeAuth{}
-	return New(auth, Config{CUIT: 20436823658, URL: server(t, fixture, got).URL}), auth
+	return New(auth, Config{CUIT: 20436823658, TestHook: testhook.URL(nil, testhook.WSFE, server(t, fixture, got).URL)}), auth
 }
 
 func wantContains(t *testing.T, body string, parts ...string) {
@@ -327,7 +328,7 @@ func TestFault(t *testing.T) {
 }
 
 func TestSinAuth(t *testing.T) {
-	c := New(nil, Config{URL: "http://127.0.0.1:0"})
+	c := New(nil, Config{TestHook: testhook.URL(nil, testhook.WSFE, "http://127.0.0.1:0")})
 	if _, err := c.FECompUltimoAutorizado(context.Background(), 1, 11); err == nil {
 		t.Fatal("esperaba error sin TicketProvider")
 	}
@@ -469,7 +470,7 @@ func TestOnEvents(t *testing.T) {
 	var events []Message
 	var op string
 	auth := &fakeAuth{}
-	c := New(auth, Config{CUIT: 20436823658, URL: server(t, "FECompUltimoAutorizado_events.xml", nil).URL,
+	c := New(auth, Config{CUIT: 20436823658, TestHook: testhook.URL(nil, testhook.WSFE, server(t, "FECompUltimoAutorizado_events.xml", nil).URL),
 		OnEvents: func(o string, ev []Message) { op, events = o, ev }})
 	u, err := c.FECompUltimoAutorizado(context.Background(), 1, 11)
 	if err != nil || u.CbteNro != 7 {
@@ -537,21 +538,21 @@ func flaky(t *testing.T, n int, fixture string) (*httptest.Server, *int) {
 func TestCallReintentaSoloConsultas(t *testing.T) {
 	t.Run("FECompConsultar reintenta", func(t *testing.T) {
 		srv, calls := flaky(t, 1, "FECompConsultar.xml")
-		c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: srv.URL})
+		c := New(&fakeAuth{}, Config{CUIT: 20436823658, TestHook: testhook.URL(nil, testhook.WSFE, srv.URL)})
 		if _, err := c.FECompConsultar(context.Background(), 11, 1, 1); err != nil || *calls != 2 {
 			t.Fatalf("err=%v llamadas=%d", err, *calls)
 		}
 	})
 	t.Run("FEParamGetTiposIva reintenta", func(t *testing.T) {
 		srv, calls := flaky(t, 2, "FEParamGetTiposIva.xml")
-		c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: srv.URL})
+		c := New(&fakeAuth{}, Config{CUIT: 20436823658, TestHook: testhook.URL(nil, testhook.WSFE, srv.URL)})
 		if _, err := c.FEParamGetTiposIva(context.Background()); err != nil || *calls != 3 {
 			t.Fatalf("err=%v llamadas=%d", err, *calls)
 		}
 	})
 	t.Run("FECAESolicitar nunca reintenta", func(t *testing.T) {
 		srv, calls := flaky(t, 1, "FECAESolicitar_aprobada.xml")
-		c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: srv.URL})
+		c := New(&fakeAuth{}, Config{CUIT: 20436823658, TestHook: testhook.URL(nil, testhook.WSFE, srv.URL)})
 		_, err := c.FECAESolicitar(context.Background(), CAERequest{FeCabReq: CabRequest{PtoVta: 1, CbteTipo: 11}, FeDetReq: []DetRequest{{}}})
 		var te *arca.TransportError
 		if !errors.As(err, &te) || !te.Temporary || *calls != 1 {
@@ -562,7 +563,7 @@ func TestCallReintentaSoloConsultas(t *testing.T) {
 
 func TestOnEventsConSinResultados(t *testing.T) {
 	var events []Message
-	c := New(&fakeAuth{}, Config{CUIT: 20436823658, URL: server(t, "FEParamGetPtosVenta_602_events.xml", nil).URL,
+	c := New(&fakeAuth{}, Config{CUIT: 20436823658, TestHook: testhook.URL(nil, testhook.WSFE, server(t, "FEParamGetPtosVenta_602_events.xml", nil).URL),
 		OnEvents: func(_ string, ev []Message) { events = ev }})
 	rows, err := c.FEParamGetPtosVenta(context.Background())
 	if err != nil || len(rows) != 0 || len(events) != 1 || events[0].Code != 2 {

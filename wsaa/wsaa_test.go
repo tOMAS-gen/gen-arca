@@ -24,6 +24,7 @@ import (
 	"github.com/digitorus/pkcs7"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 )
 
 func testCredentials(t *testing.T) (certPEM, keyPEM []byte) {
@@ -152,7 +153,7 @@ func TestTicketLoginAndCache(t *testing.T) {
 
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
-	c, err := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Now: func() time.Time { return now }})
+	c, err := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Now: func() time.Time { return now }})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -192,7 +193,7 @@ func TestLoginFault(t *testing.T) {
 	}))
 	defer srv.Close()
 	certPEM, keyPEM := testCredentials(t)
-	c, err := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL})
+	c, err := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -219,7 +220,7 @@ func TestCertExpiry(t *testing.T) {
 	notAfter := now.Add(10 * 24 * time.Hour)
 	certPEM, keyPEM := credentialsUntil(t, notAfter)
 	var notices []CertExpiry
-	c, err := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Now: func() time.Time { return now },
+	c, err := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Now: func() time.Time { return now },
 		OnCertExpiring: func(e CertExpiry) { notices = append(notices, e) }})
 	if err != nil {
 		t.Fatal(err)
@@ -254,7 +255,7 @@ func TestCertExpiry(t *testing.T) {
 	// Lejos del vencimiento: sin aviso.
 	far, farKey := credentialsUntil(t, time.Now().Add(365*24*time.Hour))
 	called := false
-	c2, _ := New(Config{AllowUnknownIssuer: true, CertPEM: far, KeyPEM: farKey, URL: srv.URL, OnCertExpiring: func(CertExpiry) { called = true }})
+	c2, _ := New(Config{AllowUnknownIssuer: true, CertPEM: far, KeyPEM: farKey, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), OnCertExpiring: func(CertExpiry) { called = true }})
 	c2.Ticket(ctx, "x")
 	if called {
 		t.Error("no debería avisar con un año de validez")
@@ -342,7 +343,7 @@ func TestTicketLockPorServicio(t *testing.T) {
 	srv := slowWSAA(t, &hits, release)
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Now: func() time.Time { return now }})
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Now: func() time.Time { return now }})
 	ctx := context.Background()
 
 	wsfeDone := make(chan error, 1)
@@ -374,7 +375,7 @@ func TestTicketDoubleCheck(t *testing.T) {
 	srv := slowWSAA(t, &hits, release)
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Now: func() time.Time { return now }})
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Now: func() time.Time { return now }})
 	ctx := context.Background()
 	done := make(chan error, 2)
 	for i := 0; i < 2; i++ {
@@ -410,7 +411,7 @@ func TestAlreadyAuthenticatedNoMartilla(t *testing.T) {
 	srv := alreadyAuthenticatedServer(t, &hits)
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Now: func() time.Time { return now }})
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Now: func() time.Time { return now }})
 	ctx := context.Background()
 	_, err := c.Ticket(ctx, "wsfe")
 	var e *Error
@@ -444,7 +445,7 @@ func TestAlreadyAuthenticatedRecuperaDelStore(t *testing.T) {
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
 	store := &racingStore{Store: NewMemoryStore()}
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Store: store, Now: func() time.Time { return now }})
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Store: store, Now: func() time.Time { return now }})
 	store.onLoad = func(k Key) {
 		if store.loads == 2 { // justo después del double-check, antes del login
 			store.Store.Save(context.Background(), k, &arca.Ticket{CUIT: k.CUIT, Env: k.Env, Service: k.Service, Token: "de-otra-instancia", ExpirationTime: now.Add(11 * time.Hour)})
@@ -477,7 +478,7 @@ func TestOnCertExpiringFueraDelLock(t *testing.T) {
 	certPEM, keyPEM := credentialsUntil(t, notAfter)
 	var c *Client
 	called := make(chan error, 1)
-	cfg := Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL,
+	cfg := Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL),
 		OnCertExpiring: func(CertExpiry) {
 			// Un callback que pide un ticket (ej. para un health check) no debe trabarse.
 			_, err := c.Ticket(context.Background(), "ws_sr_padron_a4")
@@ -502,7 +503,7 @@ func TestTicketGuardaCUITYAmbiente(t *testing.T) {
 	certPEM, keyPEM := testCredentials(t)
 	store := NewMemoryStore()
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Store: store, Now: func() time.Time { return now }})
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Store: store, Now: func() time.Time { return now }})
 	tk, err := c.Ticket(context.Background(), "wsfe")
 	if err != nil {
 		t.Fatal(err)
@@ -523,7 +524,7 @@ func TestLoginSobreviveCtxCancelado(t *testing.T) {
 	srv := slowWSAA(t, &hits, release)
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Now: func() time.Time { return now }})
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Now: func() time.Time { return now }})
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() { _, err := c.Ticket(ctx, "wsfe"); done <- err }()
@@ -547,7 +548,7 @@ func TestSaveFallaNoPierdeElTicket(t *testing.T) {
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
 	var saveErr error
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Store: failingStore{NewMemoryStore()},
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Store: failingStore{NewMemoryStore()},
 		Now: func() time.Time { return now }, OnStoreError: func(_ Key, err error) { saveErr = err }})
 	for i := 0; i < 2; i++ {
 		if tk, err := c.Ticket(context.Background(), "wsfe"); err != nil || tk.Token != "TOKEN123" {
@@ -578,7 +579,7 @@ func TestLoginGuardaEnElStore(t *testing.T) {
 	certPEM, keyPEM := testCredentials(t)
 	now := time.Date(2026, 10, 17, 12, 0, 0, 0, time.FixedZone("ART", -3*3600))
 	store := NewMemoryStore()
-	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, URL: srv.URL, Store: store, Now: func() time.Time { return now }})
+	c, _ := New(Config{AllowUnknownIssuer: true, CertPEM: certPEM, KeyPEM: keyPEM, TestHook: testhook.URL(nil, testhook.WSAA, srv.URL), Store: store, Now: func() time.Time { return now }})
 	if _, err := c.Login(context.Background(), "wsfe"); err != nil {
 		t.Fatal(err)
 	}

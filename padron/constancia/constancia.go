@@ -14,6 +14,7 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/internal/soap"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 )
 
 // Service es el ID del servicio a pedir en WSAA.
@@ -34,8 +35,11 @@ const namespace = "http://a5.soap.ws.server.puc.sr/"
 type Config struct {
 	Env              arca.Environment
 	CUITRepresentada int64
-	URL              string
 	HTTPClient       *http.Client
+	// TestHook es de uso interno de la librería (sus tests): el tipo es de un paquete
+	// interno, así que desde afuera del módulo solo puede quedar en nil. La dirección del
+	// servicio es fija y sale de Env.
+	TestHook *testhook.Hook
 }
 
 // Client consulta la constancia de inscripción.
@@ -48,13 +52,11 @@ type Client struct {
 
 // New crea un cliente; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Client {
-	c := &Client{auth: auth, cuit: cfg.CUITRepresentada, url: cfg.URL, hc: cfg.HTTPClient}
-	if c.url == "" {
-		c.url = URLTesting
-		if cfg.Env == arca.Production {
-			c.url = URLProduction
-		}
+	official := URLTesting
+	if cfg.Env == arca.Production {
+		official = URLProduction
 	}
+	c := &Client{auth: auth, cuit: cfg.CUITRepresentada, url: testhook.Endpoint(cfg.TestHook, testhook.Constancia, official), hc: cfg.HTTPClient}
 	if c.hc == nil {
 		c.hc = &http.Client{Timeout: 30 * time.Second}
 	}

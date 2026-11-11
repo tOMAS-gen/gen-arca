@@ -19,9 +19,8 @@ WSAA **rechaza** pedir un ticket nuevo mientras haya uno vigente (`coe.alreadyAu
 
 | Campo | Default | Descripción |
 |---|---|---|
-| `Env` | `arca.Testing` | Ambiente; elige la URL |
+| `Env` | `arca.Testing` | Ambiente: elige la dirección de LoginCms, que es fija |
 | `CertPEM`, `KeyPEM` | — (obligatorios) | Certificado y clave privada en PEM (clave PKCS#1 o PKCS#8) |
-| `URL` | según `Env` | Reemplaza el endpoint |
 | `HTTPClient` | timeout 30 s | Cliente HTTP propio |
 | `Store` | en memoria | Dónde se guardan los tickets |
 | `OnStoreError` | `nil` | Aviso si no se pudo guardar un ticket. El ticket se usa igual (queda en memoria del cliente) |
@@ -31,6 +30,8 @@ WSAA **rechaza** pedir un ticket nuevo mientras haya uno vigente (`coe.alreadyAu
 | `Now` | `time.Now` | Reloj (para tests) |
 | `CertWarning` | 30 días | Anticipación del aviso de vencimiento del certificado |
 | `OnCertExpiring` | `nil` | Función que se llama cuando el certificado vence dentro de `CertWarning`. Como mucho una vez cada 24 h por cliente. |
+
+La dirección de LoginCms es **fija** y sale de `Env` (`URLTesting` o `URLProduction`): ningún campo, función ni variable de entorno la cambia, así un sistema que importa la librería no puede apuntarla a otro servidor. (`TestHook` es de uso interno de los tests de la librería; desde afuera del módulo solo puede quedar en `nil`.)
 
 `OnCertExpiring` es el gancho para que **el sistema se entere** antes de que el certificado venza: log, mail, métrica, alerta.
 

@@ -17,6 +17,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 )
 
@@ -68,7 +69,7 @@ func testApp(t *testing.T, env arca.Environment, in string) (*app, *bytes.Buffer
 		return fakeAuth{}, &cert.Info{CUIT: 20436823658, CommonName: "test"}, nil
 	}
 	a.newInvoices = func(auth arca.TicketProvider, cfg invoices.Config) *invoices.Service {
-		cfg.URL = srv.URL
+		cfg.TestHook = testhook.URL(cfg.TestHook, testhook.WSFE, srv.URL)
 		return invoices.New(auth, cfg)
 	}
 	return a, out, fw

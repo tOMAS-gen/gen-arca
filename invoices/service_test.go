@@ -16,6 +16,7 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
 
@@ -159,7 +160,7 @@ func newService(t *testing.T, f *fakeARCA, cfg Config) *Service {
 	}
 	srv := httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(srv.Close)
-	cfg.URL = srv.URL
+	cfg.TestHook = testhook.URL(cfg.TestHook, testhook.WSFE, srv.URL)
 	if cfg.CUIT == 0 {
 		cfg.CUIT = 20436823658
 	}
@@ -831,7 +832,7 @@ func TestIssuerViaPadron(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := &fakeARCA{}
-	cust := customers.New(fakeAuth{}, customers.Config{CUIT: 20436823658, ConstanciaURL: constancia(t, string(fixture), 200), A4URL: "http://127.0.0.1:0", A13URL: "http://127.0.0.1:0"})
+	cust := customers.New(fakeAuth{}, customers.Config{CUIT: 20436823658, TestHook: testhook.URLs(nil, map[testhook.Service]string{testhook.Constancia: constancia(t, string(fixture), 200), testhook.A4: "http://127.0.0.1:0", testhook.A13: "http://127.0.0.1:0"})})
 	s := newService(t, f, Config{Customers: cust})
 	iss, err := s.Issuer(context.Background())
 	if err != nil || iss.Category != customers.Monotax || !iss.CanIssue(ClassC) || iss.CanIssue(ClassA) {
@@ -839,7 +840,7 @@ func TestIssuerViaPadron(t *testing.T) {
 	}
 	// CUIT que no está en el padrón (homologación): mensaje que pide IssuerCategory.
 	notFound := `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>ns1:Server</faultcode><faultstring>No existe persona con ese Id</faultstring></soap:Fault></soap:Body></soap:Envelope>`
-	cust2 := customers.New(fakeAuth{}, customers.Config{CUIT: 20436823658, ConstanciaURL: constancia(t, notFound, 500), A4URL: constancia(t, notFound, 500), A13URL: "http://127.0.0.1:0"})
+	cust2 := customers.New(fakeAuth{}, customers.Config{CUIT: 20436823658, TestHook: testhook.URLs(nil, map[testhook.Service]string{testhook.Constancia: constancia(t, notFound, 500), testhook.A4: constancia(t, notFound, 500), testhook.A13: "http://127.0.0.1:0"})})
 	s2 := newService(t, &fakeARCA{}, Config{Customers: cust2})
 	if _, err := s2.Issuer(context.Background()); err == nil || !strings.Contains(err.Error(), "IssuerCategory") {
 		t.Errorf("fuera del padrón: %v", err)
@@ -1025,7 +1026,7 @@ func TestIssueErrorDeCredencialesNoEsSinConfirmar(t *testing.T) {
 	f := &fakeARCA{last: 0, calls: map[string]int{}, requests: map[string]string{}}
 	srv := httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(srv.Close)
-	s := New(&flakyAuth{failFrom: 3}, Config{CUIT: 20436823658, URL: srv.URL, IssuerCategory: customers.Monotax}) // 1 ptos venta, 2 último, 3 emitir
+	s := New(&flakyAuth{failFrom: 3}, Config{CUIT: 20436823658, TestHook: testhook.URL(nil, testhook.WSFE, srv.URL), IssuerCategory: customers.Monotax}) // 1 ptos venta, 2 último, 3 emitir
 	s.now = func() time.Time { return time.Date(2026, 10, 18, 15, 0, 0, 0, arca.ART) }
 	s.sleep = func(context.Context, time.Duration) error { return nil }
 	_, err := s.Issue(context.Background(), Invoice{PointOfSale: 1, Customer: customers.NewFinalConsumer(0, ""), Items: []Item{{Quantity: 1, UnitPrice: 10}}})

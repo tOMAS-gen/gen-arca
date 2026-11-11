@@ -12,6 +12,7 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
 
@@ -50,8 +51,10 @@ type Config struct {
 	// OnEvents recibe los avisos que ARCA agrega a las respuestas de wsfe (mantenimientos,
 	// cambios normativos). Opcional; ver wsfe.Config.OnEvents.
 	OnEvents func(op string, events []wsfe.Message)
-	// URL del servicio wsfe, para tests.
-	URL string
+	// TestHook es de uso interno de la librería (sus tests): el tipo es de un paquete
+	// interno, así que desde afuera del módulo solo puede quedar en nil. La dirección del
+	// servicio es fija y sale de Env.
+	TestHook *testhook.Hook
 }
 
 // Service emite y consulta comprobantes. Es seguro para uso concurrente: las emisiones
@@ -76,7 +79,7 @@ type Service struct {
 // New crea el servicio; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Service {
 	s := &Service{
-		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, URL: cfg.URL, HTTPClient: cfg.HTTPClient, OnEvents: cfg.OnEvents}),
+		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, HTTPClient: cfg.HTTPClient, TestHook: cfg.TestHook, OnEvents: cfg.OnEvents}),
 		customers: cfg.Customers, cuit: cfg.CUIT, issuerCat: cfg.IssuerCategory,
 		threshold: cfg.FinalConsumerIDThreshold, now: time.Now, sleep: sleepCtx,
 		seq: map[[2]int]chan struct{}{},

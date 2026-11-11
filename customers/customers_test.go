@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
@@ -241,10 +242,8 @@ func fileServer(t *testing.T, path string, check func(string)) string {
 func TestServiceFindPorDNI(t *testing.T) {
 	var asked []string
 	svc := New(fakeAuth{}, Config{
-		CUIT:          20436823658,
-		A13URL:        fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil),
-		ConstanciaURL: fileServer(t, "../padron/constancia/testdata/getPersona_v2.xml", func(req string) { asked = append(asked, req) }),
-		A4URL:         fileServer(t, "../padron/a4/testdata/getPersona.xml", nil),
+		CUIT:     20436823658,
+		TestHook: testhook.URLs(nil, map[testhook.Service]string{testhook.A13: fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil), testhook.Constancia: fileServer(t, "../padron/constancia/testdata/getPersona_v2.xml", func(req string) { asked = append(asked, req) }), testhook.A4: fileServer(t, "../padron/a4/testdata/getPersona.xml", nil)}),
 	})
 	list, err := svc.ByDNI(context.Background(), 11709676)
 	if err != nil || len(list) != 2 || len(asked) != 2 {
@@ -266,7 +265,7 @@ func TestServiceFindPorDNI(t *testing.T) {
 }
 
 func TestFindValidaciones(t *testing.T) {
-	svc := New(fakeAuth{}, Config{ConstanciaURL: "http://127.0.0.1:0", A4URL: "http://127.0.0.1:0", A13URL: "http://127.0.0.1:0"})
+	svc := New(fakeAuth{}, Config{TestHook: testhook.URLs(nil, map[testhook.Service]string{testhook.Constancia: "http://127.0.0.1:0", testhook.A4: "http://127.0.0.1:0", testhook.A13: "http://127.0.0.1:0"})})
 	for _, in := range []string{"", "abc", "123", "20-00246012-4", "1234567890"} {
 		if _, err := svc.Find(context.Background(), in); err == nil {
 			t.Errorf("Find(%q) debería fallar", in)
@@ -327,10 +326,8 @@ func TestFindDNIConDudoso(t *testing.T) {
 	ok := mustRead(t, "../padron/constancia/testdata/getPersona_v2.xml")
 	dudoso := strings.Replace(ok, "<errorRegimenGeneral>", "<errorMonotributo><error>Inconsistencia en categoría</error><mensaje>x</mensaje></errorMonotributo><errorRegimenGeneral>", 1)
 	svc := New(fakeAuth{}, Config{
-		CUIT:          20436823658,
-		A13URL:        fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil),
-		ConstanciaURL: routeServer(t, map[string]string{"23117096769": ok, "27117096764": dudoso}, nil),
-		A4URL:         "http://127.0.0.1:0",
+		CUIT:     20436823658,
+		TestHook: testhook.URLs(nil, map[testhook.Service]string{testhook.A13: fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil), testhook.Constancia: routeServer(t, map[string]string{"23117096769": ok, "27117096764": dudoso}, nil), testhook.A4: "http://127.0.0.1:0"}),
 	})
 	_, err := svc.Find(context.Background(), "11709676")
 	var multi *MultipleError
@@ -352,10 +349,8 @@ func TestFindDNIErrorDuro(t *testing.T) {
 	ok := mustRead(t, "../padron/constancia/testdata/getPersona_v2.xml")
 	fault := `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>No es posible calcular el id AT</faultstring></soap:Fault></soap:Body></soap:Envelope>`
 	svc := New(fakeAuth{}, Config{
-		CUIT:          20436823658,
-		A13URL:        fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil),
-		ConstanciaURL: routeServer(t, map[string]string{"23117096769": ok, "27117096764": fault}, map[string]int{"27117096764": 500}),
-		A4URL:         routeServer(t, map[string]string{"27117096764": fault}, map[string]int{"27117096764": 500}),
+		CUIT:     20436823658,
+		TestHook: testhook.URLs(nil, map[testhook.Service]string{testhook.A13: fileServer(t, "../padron/a13/testdata/getIdPersonaListByDocumento.xml", nil), testhook.Constancia: routeServer(t, map[string]string{"23117096769": ok, "27117096764": fault}, map[string]int{"27117096764": 500}), testhook.A4: routeServer(t, map[string]string{"27117096764": fault}, map[string]int{"27117096764": 500})}),
 	})
 	_, err := svc.Find(context.Background(), "11709676")
 	var multi *MultipleError

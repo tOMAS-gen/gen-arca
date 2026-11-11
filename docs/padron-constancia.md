@@ -24,7 +24,7 @@ Permite consultar **hasta 250 CUITs en una llamada**.
 
 ## `Config` y `New(auth, cfg) *Client`
 
-Igual que en [padron-a4.md](padron-a4.md#config): `Env`, `CUITRepresentada`, `URL`, `HTTPClient`.
+Igual que en [padron-a4.md](padron-a4.md#config): `Env`, `CUITRepresentada`, `HTTPClient`. La dirección es fija y sale de `Env`.
 
 ```go
 c := constancia.New(auth, constancia.Config{Env: arca.Testing, CUITRepresentada: creds.Info.CUIT})

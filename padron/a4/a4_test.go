@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 )
 
 type fakeAuth struct{ service string }
@@ -48,7 +49,7 @@ func TestGetPersona(t *testing.T) {
 		}
 	})
 	auth := &fakeAuth{}
-	c := New(auth, Config{CUITRepresentada: 20188192514, URL: srv.URL})
+	c := New(auth, Config{CUITRepresentada: 20188192514, TestHook: testhook.URL(nil, testhook.A4, srv.URL)})
 	r, err := c.GetPersona(context.Background(), 20002307554)
 	if err != nil {
 		t.Fatal(err)
@@ -92,7 +93,7 @@ func TestGetPersona(t *testing.T) {
 func TestGetPersonaFault(t *testing.T) {
 	srv := server(t, 500, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault>`+
 		`<faultcode>soap:Server</faultcode><faultstring>No existe persona con ese Id</faultstring></soap:Fault></soap:Body></soap:Envelope>`, nil)
-	c := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL})
+	c := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, TestHook: testhook.URL(nil, testhook.A4, srv.URL)})
 	_, err := c.GetPersona(context.Background(), 20002307554)
 	var f *arca.Fault
 	if !errors.As(err, &f) || f.Message != "No existe persona con ese Id" {
@@ -101,7 +102,7 @@ func TestGetPersonaFault(t *testing.T) {
 }
 
 func TestGetPersonaCUITInvalida(t *testing.T) {
-	c := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: "http://127.0.0.1:0"})
+	c := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, TestHook: testhook.URL(nil, testhook.A4, "http://127.0.0.1:0")})
 	if _, err := c.GetPersona(context.Background(), 20002307555); err == nil {
 		t.Fatal("esperaba error por CUIT inválida")
 	}
@@ -115,7 +116,7 @@ func TestDummy(t *testing.T) {
 			t.Errorf("request: %s", req)
 		}
 	})
-	r, err := New(&fakeAuth{}, Config{URL: srv.URL}).Dummy(context.Background())
+	r, err := New(&fakeAuth{}, Config{TestHook: testhook.URL(nil, testhook.A4, srv.URL)}).Dummy(context.Background())
 	if err != nil || r.AppServer != "OK" || r.AuthServer != "OK" || r.DBServer != "OK" {
 		t.Fatalf("dummy: %+v %v", r, err)
 	}
@@ -130,7 +131,7 @@ func TestDefaultURL(t *testing.T) {
 func TestGetPersonaSinCUITRepresentada(t *testing.T) {
 	calls := 0
 	srv := server(t, 200, "", func(string) { calls++ })
-	c := New(&fakeAuth{}, Config{URL: srv.URL})
+	c := New(&fakeAuth{}, Config{TestHook: testhook.URL(nil, testhook.A4, srv.URL)})
 	if _, err := c.GetPersona(context.Background(), 20002307554); err == nil || !strings.Contains(err.Error(), "CUITRepresentada") || calls != 0 {
 		t.Fatalf("esperaba error por CUITRepresentada sin llamar a ARCA: %v (llamadas %d)", err, calls)
 	}
@@ -143,7 +144,7 @@ func TestTransporte(t *testing.T) {
 			io.WriteString(w, "<html>mantenimiento</html>")
 		}))
 		t.Cleanup(srv.Close)
-		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 20002307554)
+		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, TestHook: testhook.URL(nil, testhook.A4, srv.URL)}).GetPersona(context.Background(), 20002307554)
 		var te *arca.TransportError
 		if !errors.As(err, &te) || !te.Temporary || te.Status != 503 {
 			t.Fatalf("esperaba TransportError temporario: %v", err)
@@ -153,7 +154,7 @@ func TestTransporte(t *testing.T) {
 		calls := 0
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++ }))
 		t.Cleanup(srv.Close)
-		_, err := New(failAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(context.Background(), 20002307554)
+		_, err := New(failAuth{}, Config{CUITRepresentada: 20188192514, TestHook: testhook.URL(nil, testhook.A4, srv.URL)}).GetPersona(context.Background(), 20002307554)
 		if err == nil || !strings.Contains(err.Error(), "sin ticket") || calls != 0 {
 			t.Fatalf("esperaba el error del ticket sin llamar: %v (%d llamadas)", err, calls)
 		}
@@ -163,7 +164,7 @@ func TestTransporte(t *testing.T) {
 		t.Cleanup(srv.Close)
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
-		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, URL: srv.URL}).GetPersona(ctx, 20002307554)
+		_, err := New(&fakeAuth{}, Config{CUITRepresentada: 20188192514, TestHook: testhook.URL(nil, testhook.A4, srv.URL)}).GetPersona(ctx, 20002307554)
 		if !errors.Is(err, context.Canceled) {
 			t.Fatalf("esperaba context.Canceled: %v", err)
 		}
