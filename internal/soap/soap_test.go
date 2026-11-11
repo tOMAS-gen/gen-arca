@@ -2,6 +2,7 @@ package soap
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/xml"
 	"errors"
 	"io"
@@ -290,7 +291,7 @@ func TestSinDefaultClientYUserAgent(t *testing.T) {
 		t.Errorf("User-Agent = %q", ua)
 	}
 	if defaultClient().Timeout == 0 || defaultClient() == http.DefaultClient {
-		t.Error("sin HTTPClient hay que usar uno con timeout, nunca http.DefaultClient")
+		t.Error("sin cliente hay que usar uno con timeout, nunca http.DefaultClient")
 	}
 }
 
@@ -322,5 +323,29 @@ func TestTemporary408y425(t *testing.T) {
 		if !errors.As(err, &te) || !te.Temporary {
 			t.Errorf("HTTP %d debería ser temporario: %v", st, err)
 		}
+	}
+}
+
+// El cliente lo arma la librería: transporte propio (no http.DefaultTransport, que un
+// programa puede reemplazar), TLS verificado, proxy del entorno y plazo por defecto.
+func TestNewClient(t *testing.T) {
+	c := NewClient(0, nil)
+	if c.Timeout != DefaultTimeout || c.Transport != Transport() || c.Transport == http.DefaultTransport {
+		t.Fatalf("cliente por defecto: timeout %v, transporte %T", c.Timeout, c.Transport)
+	}
+	tr := Transport().(*http.Transport)
+	if tr.Proxy == nil {
+		t.Error("el transporte tiene que respetar HTTPS_PROXY (http.ProxyFromEnvironment)")
+	}
+	if tr.TLSClientConfig == nil || tr.TLSClientConfig.InsecureSkipVerify || tr.TLSClientConfig.MinVersion < tls.VersionTLS12 {
+		t.Errorf("TLS: %+v", tr.TLSClientConfig)
+	}
+	if NewClient(5*time.Second, nil).Timeout != 5*time.Second {
+		t.Error("Timeout no se respeta")
+	}
+	var got http.RoundTripper
+	w := NewClient(0, func(base http.RoundTripper) http.RoundTripper { got = base; return base })
+	if got != Transport() || w.Transport != Transport() {
+		t.Error("wrap tiene que recibir el transporte de la librería")
 	}
 }

@@ -570,3 +570,27 @@ func TestOnEventsConSinResultados(t *testing.T) {
 		t.Fatalf("602 con eventos: %v %v %+v", rows, err, events)
 	}
 }
+
+// Timeout corta una llamada a un servidor que no responde en el plazo pedido y devuelve
+// *arca.TransportError. FECAESolicitar no se reintenta, así que el plazo es uno solo.
+func TestTimeout(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-release:
+		case <-r.Context().Done():
+		}
+	}))
+	t.Cleanup(func() { close(release); srv.Close() })
+	c := New(&fakeAuth{}, Config{CUIT: 20436823658, Timeout: 200 * time.Millisecond, TestHook: testhook.URL(nil, testhook.WSFE, srv.URL)})
+	start := time.Now()
+	_, err := c.FECAESolicitar(context.Background(), facturaA())
+	elapsed := time.Since(start)
+	var te *arca.TransportError
+	if !errors.As(err, &te) {
+		t.Fatalf("esperaba *arca.TransportError: %v", err)
+	}
+	if elapsed < 200*time.Millisecond || elapsed > 3*time.Second {
+		t.Errorf("cortó a los %v; el plazo era 200 ms", elapsed)
+	}
+}

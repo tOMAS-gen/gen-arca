@@ -4,15 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 	"strings"
 	"time"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 // CUIT de prueba de homologación, responsable inscripto (datos-prueba-padron-a4.txt).
@@ -52,10 +52,10 @@ func invoiceRun(res *invoices.Issued, err error) (any, error) {
 }
 
 // newInvoices arma el servicio de facturación del banco para una corrida.
-func newInvoices(k *devkit.Kit, auth arca.TicketProvider, rep int64, cat customers.Category, hc *http.Client) *invoices.Service {
+func newInvoices(k *devkit.Kit, auth arca.TicketProvider, rep int64, cat customers.Category, hook *testhook.Hook) *invoices.Service {
 	return invoices.New(auth, invoices.Config{
-		Env: k.Env, CUIT: rep, HTTPClient: hc, IssuerCategory: cat,
-		Customers: customers.New(auth, customers.Config{Env: k.Env, CUIT: rep, HTTPClient: hc}),
+		Env: k.Env, CUIT: rep, TestHook: hook, IssuerCategory: cat,
+		Customers: customers.New(auth, customers.Config{Env: k.Env, CUIT: rep, TestHook: hook}),
 	})
 }
 
@@ -77,13 +77,13 @@ func Invoices(k *devkit.Kit) {
 		k.Skip("invoices.*", "", err)
 		return
 	}
-	newSvc := func(hc *http.Client) *invoices.Service { return newInvoices(k, auth, rep, cat, hc) }
+	newSvc := func(hook *testhook.Hook) *invoices.Service { return newInvoices(k, auth, rep, cat, hook) }
 	key := fmt.Sprintf("%s-%d", k.Issuer, k.Pos)
 
 	var iss *invoices.Issuer
-	k.Run("invoices.Issuer", key, map[string]any{"issuer": cat.String()}, func(ctx context.Context, hc *http.Client) (any, error) {
+	k.Run("invoices.Issuer", key, map[string]any{"issuer": cat.String()}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
 		var err error
-		iss, err = newSvc(hc).Issuer(ctx)
+		iss, err = newSvc(hook).Issuer(ctx)
 		return iss, err
 	})
 	if iss == nil {
@@ -91,11 +91,11 @@ func Invoices(k *devkit.Kit) {
 		return
 	}
 	class := iss.Classes[len(iss.Classes)-1] // C para monotributista, B para RI
-	k.Run("invoices.NextNumber", key, map[string]any{"pos": k.Pos, "class": class}, func(ctx context.Context, hc *http.Client) (any, error) {
-		return newSvc(hc).NextNumber(ctx, k.Pos, class, invoices.Regular)
+	k.Run("invoices.NextNumber", key, map[string]any{"pos": k.Pos, "class": class}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return newSvc(hook).NextNumber(ctx, k.Pos, class, invoices.Regular)
 	})
-	k.Run("invoices.Preview", key, cfProductos(k.Pos), func(ctx context.Context, hc *http.Client) (any, error) {
-		return newSvc(hc).Preview(ctx, *cfProductos(k.Pos))
+	k.Run("invoices.Preview", key, cfProductos(k.Pos), func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return newSvc(hook).Preview(ctx, *cfProductos(k.Pos))
 	})
 
 	prev := map[string]*invoices.Issued{}
@@ -111,8 +111,8 @@ func Invoices(k *devkit.Kit) {
 				k.Skip("invoices.Cancel", ckey, fmt.Errorf("depende de %q, que no emitió", c.Cancel))
 				continue
 			}
-			k.Run("invoices.Cancel", ckey, orig.Ref, func(ctx context.Context, hc *http.Client) (any, error) {
-				res, err := newSvc(hc).Cancel(ctx, orig.Ref)
+			k.Run("invoices.Cancel", ckey, orig.Ref, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+				res, err := newSvc(hook).Cancel(ctx, orig.Ref)
 				if err == nil {
 					prev[c.Name] = res
 				}
@@ -124,8 +124,8 @@ func Invoices(k *devkit.Kit) {
 				k.Skip("invoices.Get", ckey, fmt.Errorf("depende de %q, que no emitió", c.Get))
 				continue
 			}
-			k.Run("invoices.Get", ckey, orig.Ref, func(ctx context.Context, hc *http.Client) (any, error) {
-				got, err := newSvc(hc).Get(ctx, orig.Ref)
+			k.Run("invoices.Get", ckey, orig.Ref, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+				got, err := newSvc(hook).Get(ctx, orig.Ref)
 				if err == nil && (got.CAE != orig.CAE || got.Totals.Total != orig.Totals.Total) {
 					return invoiceResult{Issued: got}, fmt.Errorf("lo consultado no coincide con lo emitido: CAE %s/%s total %.2f/%.2f", got.CAE, orig.CAE, got.Totals.Total, orig.Totals.Total)
 				}
@@ -138,13 +138,13 @@ func Invoices(k *devkit.Kit) {
 				continue
 			}
 			if c.Want != "" {
-				k.Expect("invoices.Issue", ckey, inv, c.Want, c.Check, func(ctx context.Context, hc *http.Client) (any, error) {
-					return invoiceRun(newSvc(hc).Issue(ctx, *inv))
+				k.Expect("invoices.Issue", ckey, inv, c.Want, c.Check, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+					return invoiceRun(newSvc(hook).Issue(ctx, *inv))
 				})
 				continue
 			}
-			k.Run("invoices.Issue", ckey, inv, func(ctx context.Context, hc *http.Client) (any, error) {
-				res, err := newSvc(hc).Issue(ctx, *inv)
+			k.Run("invoices.Issue", ckey, inv, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+				res, err := newSvc(hook).Issue(ctx, *inv)
 				if err != nil {
 					return nil, err
 				}

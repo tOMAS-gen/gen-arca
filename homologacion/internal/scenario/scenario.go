@@ -13,32 +13,33 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 // Dummy verifica el estado de los servicios (no requiere certificado).
 func Dummy(k *devkit.Kit) {
-	k.Run("a4.Dummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
-		return a4.New(nil, a4.Config{Env: k.Env, HTTPClient: hc}).Dummy(ctx)
+	k.Run("a4.Dummy", "", nil, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return a4.New(nil, a4.Config{Env: k.Env, TestHook: hook}).Dummy(ctx)
 	})
-	k.Run("constancia.Dummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
-		return constancia.New(nil, constancia.Config{Env: k.Env, HTTPClient: hc}).Dummy(ctx)
+	k.Run("constancia.Dummy", "", nil, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return constancia.New(nil, constancia.Config{Env: k.Env, TestHook: hook}).Dummy(ctx)
 	})
-	k.Run("a13.Dummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
-		return a13.New(nil, a13.Config{Env: k.Env, HTTPClient: hc}).Dummy(ctx)
+	k.Run("a13.Dummy", "", nil, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return a13.New(nil, a13.Config{Env: k.Env, TestHook: hook}).Dummy(ctx)
 	})
 }
 
 // Cert revisa el certificado local y pide (o reutiliza) un ticket WSAA por servicio.
 // Guarda solo vencimientos, nunca token/sign.
 func Cert(k *devkit.Kit) {
-	k.Run("cert.Status", "", nil, func(context.Context, *http.Client) (any, error) {
+	k.Run("cert.Status", "", nil, func(context.Context, *testhook.Hook) (any, error) {
 		st, info, err := k.CertDir().Status(time.Now())
 		return map[string]any{"state": st.String(), "info": info}, err
 	})
@@ -48,7 +49,7 @@ func Cert(k *devkit.Kit) {
 		return
 	}
 	for _, svc := range []string{a4.Service, constancia.Service, a13.Service, wsfe.Service} {
-		k.Run("wsaa.Ticket", svc, map[string]string{"service": svc}, func(ctx context.Context, _ *http.Client) (any, error) {
+		k.Run("wsaa.Ticket", svc, map[string]string{"service": svc}, func(ctx context.Context, _ *testhook.Hook) (any, error) {
 			t, err := auth.Ticket(ctx, svc)
 			if err != nil {
 				return nil, err
@@ -68,16 +69,18 @@ func Cert(k *devkit.Kit) {
 			}
 			return nil
 		},
-		func(ctx context.Context, hc *http.Client) (any, error) {
+		func(ctx context.Context, hook *testhook.Hook) (any, error) {
 			cfg, err := k.CertDir().WSAAConfig(k.Env)
 			if err != nil {
 				return nil, err
 			}
 			calls := 0
-			cfg.HTTPClient = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-				calls++
-				return hc.Transport.RoundTrip(r)
-			})}
+			cfg.TestHook = testhook.Wrap(hook, func(base http.RoundTripper) http.RoundTripper {
+				return roundTripFunc(func(r *http.Request) (*http.Response, error) {
+					calls++
+					return base.RoundTrip(r)
+				})
+			})
 			other, err := wsaa.New(cfg)
 			if err != nil {
 				return nil, err
@@ -111,8 +114,8 @@ func A4(k *devkit.Kit) {
 		return
 	}
 	for _, id := range ids {
-		k.Run("a4.GetPersona", strconv.FormatInt(id, 10), map[string]int64{"idPersona": id, "cuitRepresentada": rep}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return a4.New(auth, a4.Config{Env: k.Env, CUITRepresentada: rep, HTTPClient: hc}).GetPersona(ctx, id)
+		k.Run("a4.GetPersona", strconv.FormatInt(id, 10), map[string]int64{"idPersona": id, "cuitRepresentada": rep}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return a4.New(auth, a4.Config{Env: k.Env, CUITRepresentada: rep, TestHook: hook}).GetPersona(ctx, id)
 		})
 	}
 }
@@ -133,17 +136,17 @@ func Constancia(k *devkit.Kit) {
 		k.Fail("constancia.*", fmt.Sprintf("%d CUITs", len(ids)), err)
 		return
 	}
-	newClient := func(hc *http.Client) *constancia.Client {
-		return constancia.New(auth, constancia.Config{Env: k.Env, CUITRepresentada: rep, HTTPClient: hc})
+	newClient := func(hook *testhook.Hook) *constancia.Client {
+		return constancia.New(auth, constancia.Config{Env: k.Env, CUITRepresentada: rep, TestHook: hook})
 	}
 	for _, id := range ids {
-		k.Run("constancia.GetPersona", strconv.FormatInt(id, 10), map[string]int64{"idPersona": id, "cuitRepresentada": rep}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return newClient(hc).GetPersona(ctx, id)
+		k.Run("constancia.GetPersona", strconv.FormatInt(id, 10), map[string]int64{"idPersona": id, "cuitRepresentada": rep}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newClient(hook).GetPersona(ctx, id)
 		})
 	}
 	if len(ids) > 1 {
-		k.Run("constancia.GetPersonaList", fmt.Sprintf("%s-%d", k.Set, len(ids)), map[string]any{"idPersona": ids, "cuitRepresentada": rep}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return newClient(hc).GetPersonaList(ctx, ids)
+		k.Run("constancia.GetPersonaList", fmt.Sprintf("%s-%d", k.Set, len(ids)), map[string]any{"idPersona": ids, "cuitRepresentada": rep}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newClient(hook).GetPersonaList(ctx, ids)
 		})
 	}
 }
@@ -199,16 +202,16 @@ func A13(k *devkit.Kit) {
 		k.Fail("a13.*", fmt.Sprintf("%d CUITs", len(ids)), err)
 		return
 	}
-	newClient := func(hc *http.Client) *a13.Client {
-		return a13.New(auth, a13.Config{Env: k.Env, CUITRepresentada: rep, HTTPClient: hc})
+	newClient := func(hook *testhook.Hook) *a13.Client {
+		return a13.New(auth, a13.Config{Env: k.Env, CUITRepresentada: rep, TestHook: hook})
 	}
 	for _, id := range ids {
-		k.Run("a13.GetPersonaV2", strconv.FormatInt(id, 10), map[string]int64{"idPersona": id, "cuitRepresentada": rep}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return newClient(hc).GetPersonaV2(ctx, id)
+		k.Run("a13.GetPersonaV2", strconv.FormatInt(id, 10), map[string]int64{"idPersona": id, "cuitRepresentada": rep}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newClient(hook).GetPersonaV2(ctx, id)
 		})
 	}
-	k.Run("a13.GetIDsByDocument", strconv.Itoa(dniPrueba), map[string]int{"documento": dniPrueba}, func(ctx context.Context, hc *http.Client) (any, error) {
-		return newClient(hc).GetIDsByDocument(ctx, dniPrueba)
+	k.Run("a13.GetIDsByDocument", strconv.Itoa(dniPrueba), map[string]int{"documento": dniPrueba}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return newClient(hook).GetIDsByDocument(ctx, dniPrueba)
 	})
 }
 
@@ -242,12 +245,12 @@ func Customers(k *devkit.Kit) {
 		k.Skip("customers.*", fmt.Sprintf("%d CUITs", len(ids)), err)
 		return
 	}
-	newSvc := func(hc *http.Client) *customers.Service {
-		return customers.New(auth, customers.Config{Env: k.Env, CUIT: rep, HTTPClient: hc})
+	newSvc := func(hook *testhook.Hook) *customers.Service {
+		return customers.New(auth, customers.Config{Env: k.Env, CUIT: rep, TestHook: hook})
 	}
 	for _, id := range ids {
-		k.Run("customers.ByTaxID", strconv.FormatInt(id, 10), map[string]int64{"cuit": id}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return customerRun(newSvc(hc).ByTaxID(ctx, id))
+		k.Run("customers.ByTaxID", strconv.FormatInt(id, 10), map[string]int64{"cuit": id}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return customerRun(newSvc(hook).ByTaxID(ctx, id))
 		})
 	}
 	if err := ticket(auth, a13.Service); err != nil {
@@ -258,8 +261,8 @@ func Customers(k *devkit.Kit) {
 	// DNI de prueba con dos claves (MultipleError); en homologación resuelve a una sola.
 	// Se aceptan las dos cosas.
 	for _, id := range []string{"20-00246012-3", "20187908303"} {
-		k.Run("customers.Find", id, map[string]string{"id": id}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return customerRun(newSvc(hc).Find(ctx, id))
+		k.Run("customers.Find", id, map[string]string{"id": id}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return customerRun(newSvc(hook).Find(ctx, id))
 		})
 	}
 	k.Expect("customers.Find", strconv.Itoa(dniPrueba), map[string]int{"dni": dniPrueba}, "un cliente, o *customers.MultipleError si el DNI tiene varias claves",
@@ -270,16 +273,16 @@ func Customers(k *devkit.Kit) {
 			}
 			return err
 		},
-		func(ctx context.Context, hc *http.Client) (any, error) {
-			c, err := newSvc(hc).Find(ctx, strconv.Itoa(dniPrueba))
+		func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			c, err := newSvc(hook).Find(ctx, strconv.Itoa(dniPrueba))
 			var me *customers.MultipleError
 			if errors.As(err, &me) {
 				return map[string]any{"multiple": me.Customers, "undetermined": me.Undetermined}, err
 			}
 			return customerRun(c, err)
 		})
-	k.Run("customers.ByDNI", strconv.Itoa(dniPrueba), map[string]int{"dni": dniPrueba}, func(ctx context.Context, hc *http.Client) (any, error) {
-		list, err := newSvc(hc).ByDNI(ctx, dniPrueba)
+	k.Run("customers.ByDNI", strconv.Itoa(dniPrueba), map[string]int{"dni": dniPrueba}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		list, err := newSvc(hook).ByDNI(ctx, dniPrueba)
 		var out []customerResult
 		for _, c := range list {
 			out = append(out, customerResult{Customer: c})

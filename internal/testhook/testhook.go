@@ -14,6 +14,8 @@
 // librería.
 package testhook
 
+import "net/http"
+
 // Service identifica a qué servicio de ARCA se le cambia la dirección.
 type Service string
 
@@ -30,6 +32,7 @@ const (
 // funciones de este paquete.
 type Hook struct {
 	urls map[Service]string
+	wrap func(http.RoundTripper) http.RoundTripper
 }
 
 // URL devuelve un Hook que manda svc a url (además de lo que ya tuviera h, que no se
@@ -49,6 +52,28 @@ func URLs(h *Hook, urls map[Service]string) *Hook {
 	return out
 }
 
+// Wrap devuelve un Hook cuyo transporte HTTP pasa por f: f recibe el transporte de la
+// librería (TLS verificado) y devuelve el que se usa. Sirve para grabar el tráfico,
+// descartar una respuesta o interceptar un pedido. Si h ya envolvía el transporte, f
+// envuelve a ese. h no se modifica y puede ser nil.
+func Wrap(h *Hook, f func(http.RoundTripper) http.RoundTripper) *Hook {
+	out := clone(h)
+	if prev := out.wrap; prev != nil {
+		out.wrap = func(base http.RoundTripper) http.RoundTripper { return f(prev(base)) }
+	} else {
+		out.wrap = f
+	}
+	return out
+}
+
+// Wrapper devuelve la función que envuelve el transporte, o nil si h no la tiene.
+func Wrapper(h *Hook) func(http.RoundTripper) http.RoundTripper {
+	if h == nil {
+		return nil
+	}
+	return h.wrap
+}
+
 // Endpoint devuelve la dirección que tiene que usar svc: la del Hook si un test la
 // fijó, o la oficial. Con h nil devuelve siempre la oficial.
 func Endpoint(h *Hook, svc Service, official string) string {
@@ -63,6 +88,7 @@ func Endpoint(h *Hook, svc Service, official string) string {
 func clone(h *Hook) *Hook {
 	out := &Hook{urls: map[Service]string{}}
 	if h != nil {
+		out.wrap = h.wrap
 		for k, v := range h.urls {
 			out.urls[k] = v
 		}

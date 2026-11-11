@@ -4,14 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 	"time"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 // rejectedWith acepta que ARCA haya rechazado el pedido (Errors) o el comprobante
@@ -55,8 +55,8 @@ func WsfeRejections(k *devkit.Kit) {
 		k.Skip("wsfe.FECAESolicitar", "", err)
 		return
 	}
-	newClient := func(hc *http.Client) *wsfe.Client {
-		return wsfe.New(auth, wsfe.Config{Env: k.Env, CUIT: rep, HTTPClient: hc})
+	newClient := func(hook *testhook.Hook) *wsfe.Client {
+		return wsfe.New(auth, wsfe.Config{Env: k.Env, CUIT: rep, TestHook: hook})
 	}
 	// last devuelve el último número y la fecha a usar: hoy, o la del último comprobante
 	// si es posterior (ARCA exige fechas no decrecientes por punto de venta y tipo).
@@ -101,8 +101,8 @@ func WsfeRejections(k *devkit.Kit) {
 		}},
 	} {
 		c := c
-		k.Expect("wsfe.FECAESolicitar", fmt.Sprintf("%d-%s", k.Pos, c.key), nil, c.want, rejectedWith(c.code), func(ctx context.Context, hc *http.Client) (any, error) {
-			cl := newClient(hc)
+		k.Expect("wsfe.FECAESolicitar", fmt.Sprintf("%d-%s", k.Pos, c.key), nil, c.want, rejectedWith(c.code), func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			cl := newClient(hook)
 			n, fch, err := last(ctx, cl, c.tipo)
 			if err != nil {
 				return nil, err
@@ -119,8 +119,8 @@ func WsfeRejections(k *devkit.Kit) {
 			}
 			return fmt.Errorf("ni 10246 ni 10245: %v %+v", err, out)
 		},
-		func(ctx context.Context, hc *http.Client) (any, error) {
-			cl := newClient(hc)
+		func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			cl := newClient(hook)
 			n, fch, err := last(ctx, cl, 11)
 			if err != nil {
 				return nil, err
@@ -138,8 +138,8 @@ func WsfeRejections(k *devkit.Kit) {
 			}
 			return fmt.Errorf("esperaba *wsfe.Error 602: %v", err)
 		},
-		func(ctx context.Context, hc *http.Client) (any, error) {
-			return newClient(hc).FECompConsultar(ctx, 11, k.Pos, 999999)
+		func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newClient(hook).FECompConsultar(ctx, 11, k.Pos, 999999)
 		})
 	cat, _ := issuerCategory(k)
 	k.Expect("invoices.Get", fmt.Sprintf("%d-inexistente", k.Pos), invoices.Ref{Class: invoices.ClassC, PointOfSale: k.Pos, Number: 999999}, "invoices.ErrNotFound",
@@ -149,7 +149,7 @@ func WsfeRejections(k *devkit.Kit) {
 			}
 			return fmt.Errorf("esperaba ErrNotFound: %v", err)
 		},
-		func(ctx context.Context, hc *http.Client) (any, error) {
-			return newInvoices(k, auth, rep, cat, hc).Get(ctx, invoices.Ref{Class: invoices.ClassC, PointOfSale: k.Pos, Number: 999999})
+		func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newInvoices(k, auth, rep, cat, hook).Get(ctx, invoices.Ref{Class: invoices.ClassC, PointOfSale: k.Pos, Number: 999999})
 		})
 }

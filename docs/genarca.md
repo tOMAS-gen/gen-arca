@@ -32,9 +32,18 @@ res, err := g.Invoices.Issue(ctx, invoices.Invoice{PointOfSale: 1, Customer: *c,
 | `CUIT` | la del certificado | CUIT **representada**: en nombre de quién se consulta y se factura, cuando el certificado es de otra persona autorizada por delegación en el Administrador de Relaciones. Ver [Varias CUIT](#varias-cuit). |
 | `FinalConsumerIDThreshold` | `invoices.DefaultFinalConsumerIDThreshold` (RG 5700: $10.000.000) | Monto desde el cual hay que identificar al consumidor final. |
 | `OnCertExpiring` | `nil` | Aviso cuando el certificado está por vencer, 30 días antes. Ver [wsaa.md](wsaa.md#config). |
-| `HTTPClient` | timeout 30 s | Cliente HTTP para todas las llamadas. |
+| `Timeout` | 30 s | Plazo de cada llamada a ARCA. La librería arma su propio cliente HTTP (ver [A dónde se conecta](#a-dónde-se-conecta)): no acepta uno de afuera. |
 | `OnEvents` | `nil` | Avisos que ARCA agrega a las respuestas de factura electrónica (mantenimientos, cambios normativos): `func(op string, events []wsfe.Message)`. |
 | `IssuerCategory` | se consulta al padrón | Condición frente al IVA del emisor para facturar (`customers.Monotax`, `customers.RegisteredVAT`…). **Obligatoria en homologación**: el padrón de prueba no tiene la CUIT real. Ver [invoices.md](invoices.md#el-emisor-manda). |
+
+## A dónde se conecta
+
+- **Direcciones fijas.** Cada servicio de ARCA (WSAA, factura electrónica, padrón A4, constancia y A13) tiene sus dos direcciones oficiales escritas en la librería (`URLTesting` y `URLProduction` de cada paquete, hosts `*.afip.gov.ar`). Ningún campo de configuración, función ni variable de entorno las cambia: un sistema que importa la librería no puede apuntarla a otro servidor, que recibiría el ticket firmado con el certificado y las facturas.
+- **Ambiente deducido del certificado.** `Production` elige la dirección, y `New` rechaza un certificado de homologación en producción (y al revés).
+- **Sin cliente HTTP propio.** La librería arma su cliente en un solo lugar, con TLS verificado contra las raíces del sistema, y no usa `http.DefaultTransport` (un programa lo podría reemplazar). Solo se configura el plazo (`Timeout`).
+- **Proxy del entorno.** Respeta `HTTPS_PROXY` y `NO_PROXY` (`http.ProxyFromEnvironment`): una red que obliga a salir por un proxy puede facturar. Con TLS verificado, el proxy ve un túnel cifrado; no puede leer ni cambiar lo que viaja sin un certificado de confianza instalado en el equipo.
+
+`TestHook` es de uso interno de los tests de la librería y del banco de homologación: su tipo es de un paquete interno, así que desde afuera del módulo solo puede quedar en `nil`.
 
 ## `New(cfg Config) (*Client, error)`
 

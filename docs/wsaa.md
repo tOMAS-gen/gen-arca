@@ -21,7 +21,7 @@ WSAA **rechaza** pedir un ticket nuevo mientras haya uno vigente (`coe.alreadyAu
 |---|---|---|
 | `Env` | `arca.Testing` | Ambiente: elige la dirección de LoginCms, que es fija |
 | `CertPEM`, `KeyPEM` | — (obligatorios) | Certificado y clave privada en PEM (clave PKCS#1 o PKCS#8) |
-| `HTTPClient` | timeout 30 s | Cliente HTTP propio |
+| `Timeout` | 30 s | Plazo de cada llamada a LoginCms. La librería arma su propio cliente HTTP (TLS verificado, proxy del entorno): no acepta uno de afuera |
 | `Store` | en memoria | Dónde se guardan los tickets |
 | `OnStoreError` | `nil` | Aviso si no se pudo guardar un ticket. El ticket se usa igual (queda en memoria del cliente) |
 | `RenewMargin` | 10 min | Pide ticket nuevo cuando falta menos que esto para que venza |

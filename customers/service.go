@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 	"strings"
+	"time"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/internal/testhook"
@@ -19,8 +19,9 @@ type Config struct {
 	Env arca.Environment
 	// CUIT con la que se consulta (la del certificado).
 	CUIT int64
-	// HTTPClient opcional, compartido por todas las consultas.
-	HTTPClient *http.Client
+	// Timeout es el plazo de cada llamada a ARCA; 0 = 30 s. La librería arma su propio
+	// cliente HTTP (TLS verificado, proxy del entorno): no acepta uno de afuera.
+	Timeout time.Duration
 	// TestHook es de uso interno de la librería (sus tests): el tipo es de un paquete
 	// interno, así que desde afuera del módulo solo puede quedar en nil. La dirección de
 	// cada servicio es fija y sale de Env.
@@ -37,9 +38,9 @@ type Service struct {
 // New crea el servicio; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Service {
 	return &Service{
-		constancia: constancia.New(auth, constancia.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, HTTPClient: cfg.HTTPClient}),
-		a4:         a4.New(auth, a4.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, HTTPClient: cfg.HTTPClient}),
-		a13:        a13.New(auth, a13.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, HTTPClient: cfg.HTTPClient}),
+		constancia: constancia.New(auth, constancia.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, Timeout: cfg.Timeout}),
+		a4:         a4.New(auth, a4.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, Timeout: cfg.Timeout}),
+		a13:        a13.New(auth, a13.Config{Env: cfg.Env, CUITRepresentada: cfg.CUIT, TestHook: cfg.TestHook, Timeout: cfg.Timeout}),
 	}
 }
 

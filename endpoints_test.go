@@ -11,6 +11,7 @@ import (
 	genarca "github.com/tOMAS-gen/gen-arca"
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
@@ -18,10 +19,10 @@ import (
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 )
 
-// Las direcciones de ARCA son fijas y salen del ambiente: ningún servicio armado sin el
-// mecanismo de tests (internal/testhook) puede llamar a otro lado. Este test arma cada
-// servicio como lo haría un sistema que importa la librería y mira a qué dirección sale
-// cada pedido, sin red: el transporte graba la dirección y no envía nada.
+// Las direcciones de ARCA son fijas y salen del ambiente: ningún servicio armado sin
+// testhook.URL puede llamar a otro lado. Este test arma cada servicio como lo haría un
+// sistema que importa la librería (sin cambiar direcciones) y mira a qué dirección sale
+// cada pedido, sin red: el transporte (testhook.Wrap) graba la dirección y no envía nada.
 func TestServiciosLlamanAlHostOficial(t *testing.T) {
 	envs := []struct {
 		env    arca.Environment
@@ -44,21 +45,23 @@ func TestServiciosLlamanAlHostOficial(t *testing.T) {
 			}
 			var mu sync.Mutex
 			seen := map[string]bool{}
-			hc := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-				u := r.URL.String()
-				mu.Lock()
-				seen[u] = true
-				mu.Unlock()
-				if strings.Contains(r.URL.Host, "wsaa") {
-					return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(loginCmsOK()))}, nil
-				}
-				// 400 no es temporario: sin reintentos, el test no espera.
-				return &http.Response{StatusCode: 400, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("sin red en este test"))}, nil
-			})}
+			hook := testhook.Wrap(nil, func(http.RoundTripper) http.RoundTripper {
+				return roundTripFunc(func(r *http.Request) (*http.Response, error) {
+					u := r.URL.String()
+					mu.Lock()
+					seen[u] = true
+					mu.Unlock()
+					if strings.Contains(r.URL.Host, "wsaa") {
+						return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(loginCmsOK()))}, nil
+					}
+					// 400 no es temporario: sin reintentos, el test no espera.
+					return &http.Response{StatusCode: 400, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("sin red en este test"))}, nil
+				})
+			})
 			ctx := context.Background()
 			g, err := genarca.New(genarca.Config{
 				Credentials: string(credentials(t, e.issuer)), Production: e.env == arca.Production,
-				HTTPClient: hc, IssuerCategory: customers.Monotax,
+				TestHook: hook, IssuerCategory: customers.Monotax,
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -67,10 +70,10 @@ func TestServiciosLlamanAlHostOficial(t *testing.T) {
 			g.Customers.ByTaxID(ctx, 20002460123)
 			g.Invoices.Issuer(ctx)
 			// Los conectores armados directo, con la misma autenticación.
-			a4.New(g.Auth, a4.Config{Env: g.Env, CUITRepresentada: g.CUIT, HTTPClient: hc}).GetPersona(ctx, 20002460123)
-			a13.New(g.Auth, a13.Config{Env: g.Env, CUITRepresentada: g.CUIT, HTTPClient: hc}).GetIDsByDocument(ctx, 11709676)
-			constancia.New(g.Auth, constancia.Config{Env: g.Env, CUITRepresentada: g.CUIT, HTTPClient: hc}).Dummy(ctx)
-			wsfe.New(g.Auth, wsfe.Config{Env: g.Env, CUIT: g.CUIT, HTTPClient: hc}).FEDummy(ctx)
+			a4.New(g.Auth, a4.Config{Env: g.Env, CUITRepresentada: g.CUIT, TestHook: hook}).GetPersona(ctx, 20002460123)
+			a13.New(g.Auth, a13.Config{Env: g.Env, CUITRepresentada: g.CUIT, TestHook: hook}).GetIDsByDocument(ctx, 11709676)
+			constancia.New(g.Auth, constancia.Config{Env: g.Env, CUITRepresentada: g.CUIT, TestHook: hook}).Dummy(ctx)
+			wsfe.New(g.Auth, wsfe.Config{Env: g.Env, CUIT: g.CUIT, TestHook: hook}).FEDummy(ctx)
 
 			for name, url := range e.want {
 				if !seen[url] {

@@ -7,8 +7,8 @@
 package main
 
 import (
-	"gen-arca-homologacion/internal/devkit"
-	"gen-arca-homologacion/internal/scenario"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/scenario"
 )
 
 func main() {

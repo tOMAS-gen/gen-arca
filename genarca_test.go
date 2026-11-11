@@ -23,6 +23,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
@@ -167,7 +168,7 @@ var wsfeFixture = "FEParamGetPtosVenta.xml"
 
 // arcaFalsa responde a WSAA, al padrón y a wsfe con fixtures según el host, y guarda
 // los pedidos. Así se prueba el cableado de genarca.New sin red.
-func arcaFalsa(t *testing.T) (*http.Client, *[]string) {
+func arcaFalsa(t *testing.T) (*testhook.Hook, *[]string) {
 	t.Helper()
 	fixture := func(path string) string {
 		b, err := os.ReadFile(path)
@@ -177,7 +178,7 @@ func arcaFalsa(t *testing.T) (*http.Client, *[]string) {
 		return string(b)
 	}
 	var bodies []string
-	hc := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+	fake := roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		b, _ := io.ReadAll(r.Body)
 		bodies = append(bodies, r.URL.Host+" "+string(b))
 		var body string
@@ -192,14 +193,14 @@ func arcaFalsa(t *testing.T) (*http.Client, *[]string) {
 			return nil, fmt.Errorf("host inesperado %s", r.URL)
 		}
 		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(body))}, nil
-	})}
-	return hc, &bodies
+	})
+	return testhook.Wrap(nil, func(http.RoundTripper) http.RoundTripper { return fake }), &bodies
 }
 
 func TestNewCUITRepresentada(t *testing.T) {
 	d := credentials(t, "Computadores Test")
-	hc, bodies := arcaFalsa(t)
-	g, err := genarca.New(genarca.Config{Credentials: string(d), CUIT: 20002460123, HTTPClient: hc})
+	hook, bodies := arcaFalsa(t)
+	g, err := genarca.New(genarca.Config{Credentials: string(d), CUIT: 20002460123, TestHook: hook})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -231,8 +232,8 @@ func TestNewCUITInvalida(t *testing.T) {
 
 func TestNewUmbral(t *testing.T) {
 	d := credentials(t, "Computadores Test")
-	hc, _ := arcaFalsa(t)
-	g, err := genarca.New(genarca.Config{Credentials: string(d), HTTPClient: hc, IssuerCategory: customers.Monotax, FinalConsumerIDThreshold: 1000})
+	hook, _ := arcaFalsa(t)
+	g, err := genarca.New(genarca.Config{Credentials: string(d), TestHook: hook, IssuerCategory: customers.Monotax, FinalConsumerIDThreshold: 1000})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,9 +261,9 @@ func TestNewCredentialsRespetaTicketStore(t *testing.T) {
 	// Con carpeta de credenciales y un TicketStore propio (ej. compartido en una base),
 	// manda el propio: no se ignora en silencio.
 	d := credentials(t, "Computadores Test")
-	hc, _ := arcaFalsa(t)
+	hook, _ := arcaFalsa(t)
 	store := &recordingStore{MemoryStore: wsaa.NewMemoryStore()}
-	g, err := genarca.New(genarca.Config{Credentials: string(d), HTTPClient: hc, TicketStore: store})
+	g, err := genarca.New(genarca.Config{Credentials: string(d), TestHook: hook, TicketStore: store})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -279,9 +280,9 @@ func TestNewOnEvents(t *testing.T) {
 	wsfeFixture = "FEParamGetPtosVenta_602_events.xml"
 	defer func() { wsfeFixture = "FEParamGetPtosVenta.xml" }()
 	d := credentials(t, "Computadores Test")
-	hc, _ := arcaFalsa(t)
+	hook, _ := arcaFalsa(t)
 	var got []string
-	g, err := genarca.New(genarca.Config{Credentials: string(d), HTTPClient: hc, IssuerCategory: customers.Monotax,
+	g, err := genarca.New(genarca.Config{Credentials: string(d), TestHook: hook, IssuerCategory: customers.Monotax,
 		OnEvents: func(op string, ev []wsfe.Message) { got = append(got, op) }})
 	if err != nil {
 		t.Fatal(err)

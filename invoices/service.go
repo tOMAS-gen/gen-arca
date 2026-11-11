@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -38,8 +37,9 @@ type Config struct {
 	Env arca.Environment
 	// CUIT emisora: la del certificado, o la representada.
 	CUIT int64
-	// HTTPClient opcional para las llamadas a ARCA.
-	HTTPClient *http.Client
+	// Timeout es el plazo de cada llamada a ARCA; 0 = 30 s. La librería arma su propio
+	// cliente HTTP (TLS verificado, proxy del entorno): no acepta uno de afuera.
+	Timeout time.Duration
 	// Customers resuelve la condición frente al IVA del emisor (su propia CUIT) y la del
 	// receptor en Cancel. Opcional si se da IssuerCategory.
 	Customers *customers.Service
@@ -79,7 +79,7 @@ type Service struct {
 // New crea el servicio; auth suele ser un *wsaa.Client.
 func New(auth arca.TicketProvider, cfg Config) *Service {
 	s := &Service{
-		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, HTTPClient: cfg.HTTPClient, TestHook: cfg.TestHook, OnEvents: cfg.OnEvents}),
+		fe:        wsfe.New(auth, wsfe.Config{Env: cfg.Env, CUIT: cfg.CUIT, Timeout: cfg.Timeout, TestHook: cfg.TestHook, OnEvents: cfg.OnEvents}),
 		customers: cfg.Customers, cuit: cfg.CUIT, issuerCat: cfg.IssuerCategory,
 		threshold: cfg.FinalConsumerIDThreshold, now: time.Now, sleep: sleepCtx,
 		seq: map[[2]int]chan struct{}{},

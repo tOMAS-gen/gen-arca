@@ -5,6 +5,8 @@ import (
 
 	"errors"
 	"github.com/tOMAS-gen/gen-arca/arca"
+	"github.com/tOMAS-gen/gen-arca/internal/soap"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -16,7 +18,7 @@ func TestRunHistorialYCambios(t *testing.T) {
 	k := &Kit{Root: t.TempDir()}
 	out := map[string]any{"nombre": "JUAN", "metadata": map[string]string{"fechaHora": "1"}}
 	run := func() *Result {
-		return k.Run("a4.GetPersona", "20002307554", nil, func(context.Context, *http.Client) (any, error) { return out, nil })
+		return k.Run("a4.GetPersona", "20002307554", nil, func(context.Context, *testhook.Hook) (any, error) { return out, nil })
 	}
 	if r := run(); r.Change != changeNew || r.Status != OK {
 		t.Fatalf("primera: %+v", r)
@@ -40,7 +42,7 @@ func TestRunHistorialYCambios(t *testing.T) {
 		t.Errorf("diff: %q", d)
 	}
 	// Un error también se guarda y cuenta como cambio.
-	r = k.Run("a4.GetPersona", "20002307554", nil, func(context.Context, *http.Client) (any, error) { return nil, errors.New("caído") })
+	r = k.Run("a4.GetPersona", "20002307554", nil, func(context.Context, *testhook.Hook) (any, error) { return nil, errors.New("caído") })
 	if r.Status != Failed || r.Change != changeChanged {
 		t.Errorf("error: %+v", r)
 	}
@@ -56,8 +58,8 @@ func TestRecorderOcultaCredenciales(t *testing.T) {
 	}))
 	defer srv.Close()
 	k := &Kit{Root: t.TempDir()}
-	k.Run("x", "y", nil, func(ctx context.Context, hc *http.Client) (any, error) {
-		_, err := hc.Post(srv.URL, "text/xml", strings.NewReader("<token>SECRETO</token><Sign>FIRMA</Sign><SIGN>F2</SIGN><Token>\nT2\n</Token><idPersona>1</idPersona>"))
+	k.Run("x", "y", nil, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		_, err := soap.NewClient(0, testhook.Wrapper(hook)).Post(srv.URL, "text/xml", strings.NewReader("<token>SECRETO</token><Sign>FIRMA</Sign><SIGN>F2</SIGN><Token>\nT2\n</Token><idPersona>1</idPersona>"))
 		return nil, err
 	})
 	files, _ := Entries(k.HistoryDir("x", "y"))
@@ -88,8 +90,8 @@ func TestExpect(t *testing.T) {
 		}
 		return nil
 	}
-	fails := func(context.Context, *http.Client) (any, error) { return nil, boom }
-	ok := func(context.Context, *http.Client) (any, error) { return "emitido", nil }
+	fails := func(context.Context, *testhook.Hook) (any, error) { return nil, boom }
+	ok := func(context.Context, *testhook.Hook) (any, error) { return "emitido", nil }
 
 	if r := k.Expect("x", "esperado", nil, "rechazo 10016", is10016, fails); r.Status != OK || r.Err != nil {
 		t.Errorf("error esperado debe ser ✓: %+v", r)
@@ -97,7 +99,7 @@ func TestExpect(t *testing.T) {
 	if r := k.Expect("x", "sin-error", nil, "rechazo 10016", is10016, ok); r.Status != Failed || r.Err == nil {
 		t.Errorf("sin error debe ser ✗: %+v", r)
 	}
-	other := func(context.Context, *http.Client) (any, error) { return nil, errors.New("otro") }
+	other := func(context.Context, *testhook.Hook) (any, error) { return nil, errors.New("otro") }
 	if r := k.Expect("x", "otro", nil, "rechazo 10016", is10016, other); r.Status != Failed {
 		t.Errorf("otro error debe ser ✗: %+v", r)
 	}

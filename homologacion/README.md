@@ -2,7 +2,9 @@
 
 Sirve para **verificar que la librería funciona contra homologación de ARCA antes de pasar a producción**. Son programas Go que llaman a las funciones públicas de la librería con datos de prueba oficiales y guardan cada resultado en `history/` (ignorado por git): la entrada, la salida o el error, y el XML crudo.
 
-Es un módulo Go aparte (`go.mod` con `replace` a `../`), así que no forma parte de la librería ni del `go test ./...` de la raíz. Usa las mismas credenciales que el comando `arca` (`../.arca/<ambiente>`) y comparte su caché de tickets WSAA.
+Es parte del módulo de la librería (no un módulo aparte): así puede usar el acceso interno de tests (`internal/testhook`) para grabar el tráfico, descartar respuestas e interceptar pedidos, sin que la librería acepte un cliente HTTP de afuera. Ningún programa que importe la librería ve esos paquetes, y `go test ./...` desde la raíz corre también los tests del banco. Usa las mismas credenciales que el comando `arca` (`../.arca/<ambiente>`) y comparte su caché de tickets WSAA.
+
+Se corre desde esta carpeta (`cd homologacion && go run ./all`) o desde la raíz del repo (`go run ./homologacion/all`); el historial queda siempre en `homologacion/history/`.
 
 ```sh
 cd homologacion
@@ -63,5 +65,5 @@ Cada archivo guarda: entrada, salida o error, duración y el tráfico SOAP. `tok
 
 ## Agregar un escenario
 
-1. Escribir una función en `internal/scenario` que llame a `k.Run(nombre, clave, entrada, fn)`. `fn` recibe un `*http.Client`; hay que pasarlo en `Config.HTTPClient` para que se grabe el XML. Para un caso que debe fallar, `k.Expect(nombre, clave, entrada, "qué se espera", check, fn)`, con `check func(out any, err error) error`. Si el escenario emite comprobantes, empezar con `if !k.RequireEmit(nombre) { return }`.
+1. Escribir una función en `internal/scenario` que llame a `k.Run(nombre, clave, entrada, fn)`. `fn` recibe un `*testhook.Hook`; hay que pasarlo en el `TestHook` de la `Config` para que se grabe el XML (no cambia la dirección de ARCA: solo envuelve el transporte de la librería). Para descartar respuestas o interceptar pedidos, `testhook.Wrap(hook, f)` (ver `recovery.go`). Para un caso que debe fallar, `k.Expect(nombre, clave, entrada, "qué se espera", check, fn)`, con `check func(out any, err error) error`. Si el escenario emite comprobantes, empezar con `if !k.RequireEmit(nombre) { return }`.
 2. Crear un `main.go` en una carpeta nueva con `devkit.Main(scenario.MiEscenario)`, y agregar el escenario a `all/`.

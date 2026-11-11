@@ -6,7 +6,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/customers"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 func TestInvoiceCasesConsistentes(t *testing.T) {

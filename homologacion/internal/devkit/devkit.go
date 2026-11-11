@@ -10,7 +10,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -18,6 +17,7 @@ import (
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
 )
 
@@ -119,9 +119,10 @@ type Result struct {
 	File      string
 }
 
-// Run ejecuta fn con un http.Client que graba el tráfico SOAP, guarda el resultado
+// Run ejecuta fn con un testhook.Hook que graba el tráfico SOAP (hay que pasarlo en el
+// TestHook de cada Config; la dirección de ARCA no cambia), guarda el resultado
 // en history y lo compara con la corrida anterior de la misma función y clave.
-func (k *Kit) Run(name, key string, input any, fn func(ctx context.Context, hc *http.Client) (any, error)) *Result {
+func (k *Kit) Run(name, key string, input any, fn func(ctx context.Context, hook *testhook.Hook) (any, error)) *Result {
 	return k.exec(name, key, input, fn, nil)
 }
 
@@ -132,7 +133,7 @@ type Check func(out any, err error) error
 // Expect ejecuta fn como Run, pero el caso es ✓ solo si want lo acepta: sirve para
 // rechazos y validaciones esperadas (un error de ARCA que debe ocurrir). wantDesc
 // describe lo esperado y queda en el historial junto con el motivo si no se cumplió.
-func (k *Kit) Expect(name, key string, input any, wantDesc string, want Check, fn func(ctx context.Context, hc *http.Client) (any, error)) *Result {
+func (k *Kit) Expect(name, key string, input any, wantDesc string, want Check, fn func(ctx context.Context, hook *testhook.Hook) (any, error)) *Result {
 	return k.exec(name, key, input, fn, &expectation{desc: wantDesc, check: want})
 }
 
@@ -141,12 +142,12 @@ type expectation struct {
 	check Check
 }
 
-func (k *Kit) exec(name, key string, input any, fn func(ctx context.Context, hc *http.Client) (any, error), exp *expectation) *Result {
+func (k *Kit) exec(name, key string, input any, fn func(ctx context.Context, hook *testhook.Hook) (any, error), exp *expectation) *Result {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	rec := newRecorder()
 	start := time.Now()
-	out, err := fn(ctx, &http.Client{Timeout: 30 * time.Second, Transport: rec})
+	out, err := fn(ctx, testhook.Wrap(nil, rec.wrap))
 	r := &Result{Name: name, Key: key, Status: OK, Duration: time.Since(start), Err: err}
 	e := &Entry{
 		Time: start, Env: k.EnvName(), Name: name, Key: key, Input: input,

@@ -37,8 +37,10 @@ const Namespace = "http://ar.gov.afip.dif.FEV1/"
 type Config struct {
 	Env arca.Environment
 	// CUIT emisora: la del certificado (o la representada).
-	CUIT       int64
-	HTTPClient *http.Client
+	CUIT int64
+	// Timeout es el plazo de cada llamada a ARCA; 0 = 30 s. La librería arma su propio
+	// cliente HTTP (TLS verificado, proxy del entorno): no acepta uno de afuera.
+	Timeout time.Duration
 	// TestHook es de uso interno de la librería (sus tests): el tipo es de un paquete
 	// interno, así que desde afuera del módulo solo puede quedar en nil. La dirección del
 	// servicio es fija y sale de Env.
@@ -73,10 +75,8 @@ func New(auth arca.TicketProvider, cfg Config) *Client {
 	if cfg.Env == arca.Production {
 		official = URLProduction
 	}
-	c := &Client{auth: auth, cuit: cfg.CUIT, url: testhook.Endpoint(cfg.TestHook, testhook.WSFE, official), hc: cfg.HTTPClient, onEvents: cfg.OnEvents}
-	if c.hc == nil {
-		c.hc = &http.Client{Timeout: 30 * time.Second}
-	}
+	c := &Client{auth: auth, cuit: cfg.CUIT, url: testhook.Endpoint(cfg.TestHook, testhook.WSFE, official), onEvents: cfg.OnEvents}
+	c.hc = soap.NewClient(cfg.Timeout, testhook.Wrapper(cfg.TestHook))
 	return c
 }
 

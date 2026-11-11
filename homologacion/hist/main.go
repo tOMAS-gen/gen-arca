@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 func main() {

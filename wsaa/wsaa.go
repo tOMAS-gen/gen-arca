@@ -43,8 +43,9 @@ type Config struct {
 	// CertPEM y KeyPEM son el certificado X.509 y la clave privada (PKCS#1 o PKCS#8) en PEM.
 	CertPEM []byte
 	KeyPEM  []byte
-	// HTTPClient opcional; por defecto uno con timeout de 30s.
-	HTTPClient *http.Client
+	// Timeout es el plazo de cada llamada a ARCA; 0 = 30 s. La librería arma su propio
+	// cliente HTTP (TLS verificado, proxy del entorno): no acepta uno de afuera.
+	Timeout time.Duration
 	// Store opcional para persistir tickets entre ejecuciones; por defecto en memoria.
 	Store Store
 	// RenewMargin: se pide un ticket nuevo cuando faltan menos que esto para que venza. Default 10m.
@@ -135,7 +136,6 @@ func New(cfg Config) (*Client, error) {
 		return nil, fmt.Errorf("wsaa: el certificado no tiene la CUIT en el subject (serialNumber «CUIT …»): los de ARCA siempre la tienen")
 	}
 	c := &Client{
-		hc:     cfg.HTTPClient,
 		cert:   cert,
 		key:    key,
 		cuit:   certCUIT(cert),
@@ -157,9 +157,7 @@ func New(cfg Config) (*Client, error) {
 		c.url = URLProduction
 	}
 	c.url = testhook.Endpoint(cfg.TestHook, testhook.WSAA, c.url)
-	if c.hc == nil {
-		c.hc = &http.Client{Timeout: 30 * time.Second}
-	}
+	c.hc = soap.NewClient(cfg.Timeout, testhook.Wrapper(cfg.TestHook))
 	if c.store == nil {
 		c.store = NewMemoryStore()
 	}

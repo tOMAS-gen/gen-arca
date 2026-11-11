@@ -6,15 +6,15 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
-	"net/http"
 	"os"
 
 	genarca "github.com/tOMAS-gen/gen-arca"
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
 	"github.com/tOMAS-gen/gen-arca/certificates"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 // Certificates usa el módulo certificates como un sistema que guarda las credenciales
@@ -29,7 +29,7 @@ func Certificates(k *devkit.Kit) {
 		k.Skip("certificates.*", "", err)
 		return
 	}
-	k.Run("certificates.Request", "genarcaprueba", nil, func(context.Context, *http.Client) (any, error) {
+	k.Run("certificates.Request", "genarcaprueba", nil, func(context.Context, *testhook.Hook) (any, error) {
 		info, err := cert.Inspect(crt)
 		if err != nil {
 			return nil, err
@@ -40,7 +40,7 @@ func Certificates(k *devkit.Kit) {
 		}
 		return csrSubject(r)
 	})
-	k.Run("certificates.Renew", "", nil, func(context.Context, *http.Client) (any, error) {
+	k.Run("certificates.Renew", "", nil, func(context.Context, *testhook.Hook) (any, error) {
 		r, err := certificates.Renew(key, crt)
 		if err != nil {
 			return nil, err
@@ -48,7 +48,7 @@ func Certificates(k *devkit.Kit) {
 		return csrSubject(r)
 	})
 	var c *certificates.Certificate
-	k.Run("certificates.Complete", "", nil, func(context.Context, *http.Client) (any, error) {
+	k.Run("certificates.Complete", "", nil, func(context.Context, *testhook.Hook) (any, error) {
 		var err error
 		c, err = certificates.Complete(key, crt, k.Env)
 		if err != nil {
@@ -60,10 +60,10 @@ func Certificates(k *devkit.Kit) {
 		k.Skip("genarca.New/memoria", "", errors.New("certificates.Complete falló"))
 		return
 	}
-	k.Run("genarca.New/memoria", "20002460123", map[string]int64{"cuit": cuitRIPrueba}, func(ctx context.Context, hc *http.Client) (any, error) {
+	k.Run("genarca.New/memoria", "20002460123", map[string]int64{"cuit": cuitRIPrueba}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
 		g, err := genarca.New(genarca.Config{
 			Certificate: c.Certificate, PrivateKey: key, Production: k.Env == arca.Production,
-			TicketStore: d.TicketStore(), HTTPClient: hc,
+			TicketStore: d.TicketStore(), TestHook: hook,
 		})
 		if err != nil {
 			return nil, err
@@ -87,10 +87,10 @@ func Certificates(k *devkit.Kit) {
 			}
 			return errors.New("ARCA aceptó la CUIT representada sin delegación")
 		},
-		func(ctx context.Context, hc *http.Client) (any, error) {
+		func(ctx context.Context, hook *testhook.Hook) (any, error) {
 			g, err := genarca.New(genarca.Config{
 				Certificate: c.Certificate, PrivateKey: key, Production: k.Env == arca.Production,
-				TicketStore: d.TicketStore(), HTTPClient: hc, CUIT: cuitRIPrueba,
+				TicketStore: d.TicketStore(), TestHook: hook, CUIT: cuitRIPrueba,
 			})
 			if err != nil {
 				return nil, err

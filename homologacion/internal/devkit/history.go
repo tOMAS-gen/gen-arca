@@ -197,14 +197,27 @@ func sortedKeys(m map[string]bool) []string {
 	return s
 }
 
-// recorder es un RoundTripper que guarda cada request/response.
+// recorder guarda cada request/response de una llamada. Se engancha con wrap sobre el
+// transporte de la librería (TLS verificado): cada cliente que arma la llamada graba en
+// el mismo recorder.
 type recorder struct {
-	base      http.RoundTripper
 	mu        sync.Mutex
 	exchanges []Exchange
 }
 
-func newRecorder() *recorder { return &recorder{base: http.DefaultTransport} }
+func newRecorder() *recorder { return &recorder{} }
+
+// wrap es la función de testhook.Wrap: devuelve un transporte que graba en r y envía
+// por base.
+func (r *recorder) wrap(base http.RoundTripper) http.RoundTripper {
+	return &recording{rec: r, base: base}
+}
+
+// recording es el RoundTripper que graba en rec.
+type recording struct {
+	rec  *recorder
+	base http.RoundTripper
+}
 
 // secretRe reconoce <token>/<sign> en cualquier capitalización (el padrón usa minúsculas,
 // wsfe <Token>/<Sign>) y también escapados (&lt;token&gt;), como vienen dentro del
@@ -213,13 +226,13 @@ var secretRe = regexp.MustCompile(`(?is)(<|&lt;)(token|sign)(>|&gt;).*?(<|&lt;)/
 
 func redact(s string) string { return secretRe.ReplaceAllString(s, "${1}${2}${3}OCULTO${4}/${5}${6}") }
 
-func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
+func (rt *recording) RoundTrip(req *http.Request) (*http.Response, error) {
 	var reqBody []byte
 	if req.Body != nil {
 		reqBody, _ = io.ReadAll(req.Body)
 		req.Body = io.NopCloser(bytes.NewReader(reqBody))
 	}
-	resp, err := r.base.RoundTrip(req)
+	resp, err := rt.base.RoundTrip(req)
 	ex := Exchange{URL: req.URL.String(), Request: redact(string(reqBody))}
 	if err == nil {
 		body, _ := io.ReadAll(resp.Body)
@@ -227,8 +240,8 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 		resp.Body = io.NopCloser(bytes.NewReader(body))
 		ex.Status, ex.Response = resp.StatusCode, redact(string(body))
 	}
-	r.mu.Lock()
-	r.exchanges = append(r.exchanges, ex)
-	r.mu.Unlock()
+	rt.rec.mu.Lock()
+	rt.rec.exchanges = append(rt.rec.exchanges, ex)
+	rt.rec.mu.Unlock()
 	return resp, err
 }

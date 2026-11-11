@@ -7,10 +7,12 @@ package soap
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/xml"
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -81,9 +83,49 @@ func Do(ctx context.Context, hc *http.Client, url string, req, resp any, o Optio
 	}
 }
 
-var std = &http.Client{Timeout: 30 * time.Second}
+// DefaultTimeout es el plazo de cada llamada cuando la Config no fija uno.
+const DefaultTimeout = 30 * time.Second
 
-// defaultClient es el cliente cuando no se configura uno: con timeout, nunca
+// transport es el único transporte HTTP de la librería, compartido para reusar
+// conexiones. Se arma acá y no se toma http.DefaultTransport: esa es una variable que
+// cualquier programa puede reemplazar. TLS siempre verificado (sin InsecureSkipVerify,
+// con las raíces del sistema). Respeta el proxy del entorno (HTTPS_PROXY, NO_PROXY):
+// con TLS verificado, el proxy solo ve un túnel cifrado.
+var transport = &http.Transport{
+	Proxy: http.ProxyFromEnvironment,
+	DialContext: (&net.Dialer{
+		Timeout:   30 * time.Second,
+		KeepAlive: 30 * time.Second,
+	}).DialContext,
+	ForceAttemptHTTP2:     true,
+	MaxIdleConns:          100,
+	IdleConnTimeout:       90 * time.Second,
+	TLSHandshakeTimeout:   10 * time.Second,
+	ExpectContinueTimeout: 1 * time.Second,
+	TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12},
+}
+
+// Transport devuelve el transporte de la librería, para quien lo envuelve (el banco de
+// homologación graba el tráfico por encima de él).
+func Transport() http.RoundTripper { return transport }
+
+// NewClient arma el cliente HTTP de un servicio: el transporte de la librería con el
+// plazo pedido (0 = DefaultTimeout). wrap, si no es nil, envuelve el transporte; solo
+// lo usan los tests de la librería (internal/testhook).
+func NewClient(timeout time.Duration, wrap func(http.RoundTripper) http.RoundTripper) *http.Client {
+	if timeout <= 0 {
+		timeout = DefaultTimeout
+	}
+	var rt http.RoundTripper = transport
+	if wrap != nil {
+		rt = wrap(rt)
+	}
+	return &http.Client{Timeout: timeout, Transport: rt}
+}
+
+var std = NewClient(0, nil)
+
+// defaultClient es el cliente cuando no se pasa uno: el de la librería, nunca
 // http.DefaultClient.
 func defaultClient() *http.Client { return std }
 

@@ -14,7 +14,7 @@ Consulta a **Padrón Alcance 13** (`ws_sr_padron_a13`): datos personales y domic
 
 ## `Config` y `New(auth, cfg) *Client`
 
-Igual que en [padron-a4.md](padron-a4.md#config): `Env`, `CUITRepresentada`, `HTTPClient`. La dirección es fija y sale de `Env`.
+Igual que en [padron-a4.md](padron-a4.md#config): `Env`, `CUITRepresentada`, `Timeout`. La dirección es fija y sale de `Env`.
 
 ## `(*Client) GetIDsByDocument(ctx, documento int64) (*IDListReturn, error)`
 

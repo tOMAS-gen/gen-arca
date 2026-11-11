@@ -3,9 +3,9 @@ package scenario
 import (
 	"context"
 	"fmt"
-	"net/http"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 )
 
 // FutureDate emite con fecha adelantada (hoy + 3, sin cambiar de mes). ARCA lo acepta,
@@ -37,7 +37,7 @@ func FutureDate(k *devkit.Kit) {
 		return
 	}
 	inv.Date = d
-	k.Run("invoices.Issue", fmt.Sprintf("%s-%d-fecha-adelante", k.Issuer, k.Pos), inv, func(ctx context.Context, hc *http.Client) (any, error) {
-		return invoiceRun(newInvoices(k, auth, rep, cat, hc).Issue(ctx, *inv))
+	k.Run("invoices.Issue", fmt.Sprintf("%s-%d-fecha-adelante", k.Issuer, k.Pos), inv, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return invoiceRun(newInvoices(k, auth, rep, cat, hook).Issue(ctx, *inv))
 	})
 }

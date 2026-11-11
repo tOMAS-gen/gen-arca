@@ -3,20 +3,20 @@ package scenario
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"time"
 
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 // Wsfe prueba el conector de factura electrónica sin emitir: estado, todas las tablas de
 // códigos, puntos de venta, cantidad máxima por pedido y último número autorizado de
 // facturas y notas A, B y C en el punto de venta -pos.
 func Wsfe(k *devkit.Kit) {
-	k.Run("wsfe.FEDummy", "", nil, func(ctx context.Context, hc *http.Client) (any, error) {
-		return wsfe.New(nil, wsfe.Config{Env: k.Env, HTTPClient: hc}).FEDummy(ctx)
+	k.Run("wsfe.FEDummy", "", nil, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return wsfe.New(nil, wsfe.Config{Env: k.Env, TestHook: hook}).FEDummy(ctx)
 	})
 	auth, rep, err := k.Auth()
 	if err != nil {
@@ -27,8 +27,8 @@ func Wsfe(k *devkit.Kit) {
 		k.Fail("wsfe.*", "", err)
 		return
 	}
-	newClient := func(hc *http.Client) *wsfe.Client {
-		return wsfe.New(auth, wsfe.Config{Env: k.Env, CUIT: rep, HTTPClient: hc})
+	newClient := func(hook *testhook.Hook) *wsfe.Client {
+		return wsfe.New(auth, wsfe.Config{Env: k.Env, CUIT: rep, TestHook: hook})
 	}
 	tables := []struct {
 		name string
@@ -48,7 +48,7 @@ func Wsfe(k *devkit.Kit) {
 	}
 	for _, t := range tables {
 		fn := t.fn
-		k.Run("wsfe."+t.name, "", nil, func(ctx context.Context, hc *http.Client) (any, error) { return fn(ctx, newClient(hc)) })
+		k.Run("wsfe."+t.name, "", nil, func(ctx context.Context, hook *testhook.Hook) (any, error) { return fn(ctx, newClient(hook)) })
 	}
 	// Condición frente al IVA del receptor: todas las combinaciones y por clase.
 	for _, clase := range []string{"", "A", "B", "C"} {
@@ -56,18 +56,18 @@ func Wsfe(k *devkit.Kit) {
 		if key == "" {
 			key = "todas"
 		}
-		k.Run("wsfe.FEParamGetCondicionIvaReceptor", key, map[string]string{"claseCmp": clase}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return newClient(hc).FEParamGetCondicionIvaReceptor(ctx, clase)
+		k.Run("wsfe.FEParamGetCondicionIvaReceptor", key, map[string]string{"claseCmp": clase}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newClient(hook).FEParamGetCondicionIvaReceptor(ctx, clase)
 		})
 	}
-	k.Run("wsfe.FEParamGetCotizacion", "DOL", map[string]string{"monId": "DOL"}, func(ctx context.Context, hc *http.Client) (any, error) {
-		return newClient(hc).FEParamGetCotizacion(ctx, "DOL", time.Time{})
+	k.Run("wsfe.FEParamGetCotizacion", "DOL", map[string]string{"monId": "DOL"}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+		return newClient(hook).FEParamGetCotizacion(ctx, "DOL", time.Time{})
 	})
 	// Último autorizado por tipo: facturas 1/6/11, notas de crédito 3/8/13, notas de débito 2/7/12.
 	for _, tipo := range []int{1, 6, 11, 3, 8, 13, 2, 7, 12} {
 		key := fmt.Sprintf("%d-%d", k.Pos, tipo)
-		k.Run("wsfe.FECompUltimoAutorizado", key, map[string]int{"ptoVta": k.Pos, "cbteTipo": tipo}, func(ctx context.Context, hc *http.Client) (any, error) {
-			return newClient(hc).FECompUltimoAutorizado(ctx, k.Pos, tipo)
+		k.Run("wsfe.FECompUltimoAutorizado", key, map[string]int{"ptoVta": k.Pos, "cbteTipo": tipo}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newClient(hook).FECompUltimoAutorizado(ctx, k.Pos, tipo)
 		})
 	}
 }

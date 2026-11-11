@@ -104,7 +104,7 @@ Todos reciben `context.Context`.
 
 | Campo de `Config` | Descripción |
 |---|---|
-| `Env`, `CUIT`, `HTTPClient` | Ambiente (elige la dirección de wsfe, que es fija), CUIT emisora (la del certificado), cliente HTTP opcional |
+| `Env`, `CUIT`, `Timeout` | Ambiente (elige la dirección de wsfe, que es fija), CUIT emisora (la del certificado), plazo de cada llamada (0 = 30 s) |
 | `Customers` | Para la condición del emisor y la del receptor en `Cancel`. Opcional si se da `IssuerCategory` |
 | `IssuerCategory` | Condición del emisor fija (ver arriba) |
 | `FinalConsumerIDThreshold` | Monto desde el cual hay que identificar al consumidor final. 0 usa `DefaultFinalConsumerIDThreshold` (10.000.000, RG 5700/2025) |

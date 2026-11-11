@@ -10,7 +10,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/customers"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 
-	"gen-arca-homologacion/internal/devkit"
+	"github.com/tOMAS-gen/gen-arca/homologacion/internal/devkit"
 )
 
 // invoiceCase es un caso de la matriz de emisión. Build arma el comprobante (nil si

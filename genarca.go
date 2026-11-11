@@ -11,11 +11,12 @@ package genarca
 
 import (
 	"fmt"
-	"net/http"
+	"time"
 
 	"github.com/tOMAS-gen/gen-arca/arca"
 	"github.com/tOMAS-gen/gen-arca/cert"
 	"github.com/tOMAS-gen/gen-arca/customers"
+	"github.com/tOMAS-gen/gen-arca/internal/testhook"
 	"github.com/tOMAS-gen/gen-arca/invoices"
 	"github.com/tOMAS-gen/gen-arca/wsaa"
 	"github.com/tOMAS-gen/gen-arca/wsfe"
@@ -47,8 +48,13 @@ type Config struct {
 	// OnCertExpiring recibe el aviso cuando el certificado está por vencer
 	// (30 días antes por defecto). Opcional.
 	OnCertExpiring func(wsaa.CertExpiry)
-	// HTTPClient opcional para todas las llamadas a ARCA.
-	HTTPClient *http.Client
+	// Timeout es el plazo de cada llamada a ARCA; 0 = 30 s. La librería arma su propio
+	// cliente HTTP (TLS verificado, proxy del entorno): no acepta uno de afuera.
+	Timeout time.Duration
+	// TestHook es de uso interno de la librería (sus tests y el banco de homologación): el
+	// tipo es de un paquete interno, así que desde afuera del módulo solo puede quedar en
+	// nil. Las direcciones de ARCA son fijas y salen del ambiente.
+	TestHook *testhook.Hook
 	// OnEvents recibe los avisos que ARCA agrega a las respuestas de factura electrónica
 	// (mantenimientos programados, cambios normativos). Opcional.
 	OnEvents func(op string, events []wsfe.Message)
@@ -102,16 +108,16 @@ func New(cfg Config) (*Client, error) {
 	}
 	auth, err := wsaa.New(wsaa.Config{
 		Env: env, CertPEM: creds.CertPEM, KeyPEM: creds.KeyPEM,
-		Store: store, HTTPClient: cfg.HTTPClient, OnCertExpiring: cfg.OnCertExpiring,
+		Store: store, Timeout: cfg.Timeout, TestHook: cfg.TestHook, OnCertExpiring: cfg.OnCertExpiring,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("genarca: %w", err)
 	}
-	cust := customers.New(auth, customers.Config{Env: env, CUIT: cuit, HTTPClient: cfg.HTTPClient})
+	cust := customers.New(auth, customers.Config{Env: env, CUIT: cuit, Timeout: cfg.Timeout, TestHook: cfg.TestHook})
 	return &Client{
 		Customers: cust,
 		Invoices: invoices.New(auth, invoices.Config{
-			Env: env, CUIT: cuit, HTTPClient: cfg.HTTPClient, Customers: cust, IssuerCategory: cfg.IssuerCategory,
+			Env: env, CUIT: cuit, Timeout: cfg.Timeout, TestHook: cfg.TestHook, Customers: cust, IssuerCategory: cfg.IssuerCategory,
 			FinalConsumerIDThreshold: cfg.FinalConsumerIDThreshold, OnEvents: cfg.OnEvents,
 		}),
 		Auth: auth,
