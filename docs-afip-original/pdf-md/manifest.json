@@ -846,5 +846,13 @@
     "code_blocks": 0,
     "chars": 134309,
     "status": "ok"
+  },
+  "fe__qr__documentos__QRespecificaciones.pdf": {
+    "md": "pdf-md/fe__qr__documentos__QRespecificaciones/fe__qr__documentos__QRespecificaciones.md",
+    "pages": 2,
+    "images": 3,
+    "code_blocks": 0,
+    "chars": 3581,
+    "status": "ok"
   }
 }

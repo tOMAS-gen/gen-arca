@@ -72,6 +72,7 @@ Facturación con el módulo `Invoices` ([invoices.md](invoices.md)). `-issuer` f
 | `get -pos N -class A\|B\|C [-kind …] NUMERO` | Comprobante emitido (CAE, totales, receptor) |
 | `[-yes] cancel -pos N -class A\|B\|C [-kind invoice\|debit] NUMERO` | Nota de crédito espejo del comprobante. En producción pide confirmación salvo `-yes` |
 | `[-yes] retry ARCHIVO.json COMPROBANTE.json` | Reemite una emisión sin confirmar con el **mismo número**: si el original entró tarde lo devuelve, si no emite. Es la única forma segura de reemitir |
+| `qr EMITIDO.json` | Datos y texto del QR (RG 4892) de un comprobante emitido, a partir del JSON que imprimió `issue`, `get`, `cancel`, `resolve` o `retry`. No llama a ARCA ni pide certificado (sirve para reimprimir) |
 | `resolve ARCHIVO.json` | Averigua qué pasó con una emisión que `issue` no pudo confirmar: el archivo es el JSON que imprimió (`ref`, `customer`, `total`, `concept`). Devuelve el comprobante si ARCA lo autorizó, el rechazo si lo rechazó, o «no encontrado» (para reemitir, usar `retry`) |
 
 El archivo es un `invoices.Invoice` en JSON (`-` lee la entrada estándar). El cliente es un `customers.Customer`: se puede pegar lo que imprime `arca customer`, o armar un consumidor final:

@@ -178,6 +178,8 @@ Valida y calcula (como `Preview`), completa la fecha del comprobante asociado si
 | `Notes` | Observaciones de ARCA sobre el comprobante aprobado, `{Code, Text}`. Ej. 10217: leyenda del crédito fiscal cuando se le factura A a un monotributista. Imprimir el texto tal como viene |
 | `Customer` | Documento del receptor con que se emitió |
 | `Recovered` | `true` si la respuesta de ARCA se perdió (timeout, error interno) y el CAE se recuperó consultando el comprobante |
+| `IssuerCUIT` | CUIT emisora (la del certificado o la representada). La pide el QR |
+| `CAEA` | `true` si el código es un CAEA (contingencia). Solo en un comprobante consultado con `Get` que no emitió la librería |
 
 Errores: `*ValidationError` (no se envió), `*RejectedError` (ARCA lo rechazó), `*UnconfirmedError` (se envió y no se pudo saber qué pasó: ver [Reintentos y recuperación](#reintentos-y-recuperación)), o el error de ARCA, WSAA o red.
 
@@ -196,6 +198,35 @@ Averigua qué pasó con una emisión sin confirmar: `Issued` con `Recovered` si 
 ### `Retry(ctx, u *UnconfirmedError, inv Invoice) (*Issued, error)`
 
 **La única forma segura de reemitir una emisión sin confirmar.** Vuelve a enviar `inv` con el **mismo número** que `u`: si el pedido original entró en ARCA (aunque sea tarde), ARCA rechaza el reenvío y `Retry` devuelve el original con `Recovered`; si no entró, emite con ese número. `inv` tiene que ser el mismo comprobante (punto de venta y tipo); si no trae fecha, usa la de `u`. Si el número lo ocupa otro comprobante, `*NumberTakenError` con lo encontrado. Volver a llamar a `Issue` en cambio pide un número nuevo y, si el original entró tarde, duplica.
+
+### `(Issued) QR() (*QR, error)`
+
+El **código QR** que exige la RG 4892 en el comprobante impreso: los datos y el texto que se codifica. **No dibuja la imagen** (la arma quien imprime, con cualquier librería de QR) y **no llama a ARCA**: sirve para un comprobante recién emitido (`Issue`, `Cancel`, `Resolve`, `Retry`), para uno consultado con `Get` y para uno guardado como JSON, así una reimpresión no depende de la red.
+
+```go
+res, err := g.Invoices.Issue(ctx, inv)
+q, err := res.QR()
+q.URL  // "https://www.arca.gob.ar/fe/qr/?p=eyJ2ZXIiOjEs…": el texto a codificar en el QR
+q.Data // QRData: los mismos datos, para mostrarlos o guardarlos
+```
+
+Sigue la especificación técnica de ARCA ([QRespecificaciones](../docs-afip-original/pdf-md/fe__qr__documentos__QRespecificaciones/fe__qr__documentos__QRespecificaciones.md), versión 1): `{URL}?p={JSON en Base64}`, con `{URL}` = `QRURL` (`https://www.arca.gob.ar/fe/qr/`, fija como las direcciones de los servicios). El ejemplo de la especificación es un test (`invoices/testdata/qr-especificacion.json`): mismos datos, mismo texto carácter por carácter; ese ejemplo usa todavía la dirección vieja del micrositio (`afip.gob.ar`), la librería usa la que la especificación da como `{URL}`.
+
+| Campo de `QRData` (JSON) | Sale de |
+|---|---|
+| `ver` | 1 |
+| `fecha` | `Date`, `AAAA-MM-DD` (día en hora argentina) |
+| `cuit` | `IssuerCUIT` |
+| `ptoVta`, `nroCmp` | `Ref.PointOfSale`, `Ref.Number` |
+| `tipoCmp` | `Totals.Type`, el código de ARCA (1 Factura A, 6 Factura B, 11 Factura C, notas 2/3, 7/8, 12/13) |
+| `importe` | `Totals.Total` |
+| `moneda`, `ctz` | `PES` y 1: lo único que emite la librería |
+| `tipoDocRec`, `nroDocRec` | El documento del receptor (`Customer`). «De corresponder» según la especificación: con un consumidor final sin identificar (`DocTipo` 99) **no van** |
+| `tipoCodAut`, `codAut` | `E` (CAE; `A` si `CAEA`) y el `CAE` |
+
+**Errores:** si al `Issued` le falta lo que el QR exige: CUIT emisora (un JSON guardado antes de la v0.2.0 no trae `issuerCuit`: completarla), punto de venta, número, fecha, tipo o un CAE de 14 dígitos.
+
+⚠️ **Pendiente de certificado:** abrir la dirección del QR de un comprobante real y ver que ARCA lo reconoce (y si la página valida comprobantes de homologación o solo de producción).
 
 ### `Cancel(ctx, ref Ref) (*Issued, error)`
 

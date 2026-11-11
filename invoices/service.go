@@ -470,7 +470,7 @@ func (s *Service) send(ctx context.Context, p *prepared, taxID customers.TaxID, 
 			ref.Date = fch
 		}
 		exp, _ := wsfe.ParseDate(d.CAEFchVto)
-		out := &Issued{Ref: ref, CAE: d.CAE, CAEExpires: exp, Date: ref.Date, Totals: p.totals, Customer: taxID}
+		out := &Issued{Ref: ref, CAE: d.CAE, CAEExpires: exp, Date: ref.Date, Totals: p.totals, Customer: taxID, IssuerCUIT: s.cuit}
 		for _, o := range d.Observaciones {
 			out.Notes = append(out.Notes, Note{Code: o.Code, Text: o.Msg})
 		}
@@ -676,7 +676,8 @@ func (s *Service) issued(c *wsfe.Comprobante, ref Ref) *Issued {
 	}
 	out := &Issued{
 		Ref: ref, CAE: c.CodAutorizacion, CAEExpires: exp, Date: date, Totals: t,
-		Customer: customers.TaxID{Type: idTypeOf(c.DocTipo), Number: c.DocNro},
+		Customer:   customers.TaxID{Type: idTypeOf(c.DocTipo), Number: c.DocNro},
+		IssuerCUIT: s.cuit, CAEA: emissionKind(c.EmisionTipo) == EmissionCAEA,
 	}
 	for _, o := range c.Observaciones {
 		out.Notes = append(out.Notes, Note{Code: o.Code, Text: o.Msg})

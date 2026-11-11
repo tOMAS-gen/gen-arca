@@ -32,6 +32,9 @@ func (a *app) invoice(args []string) error {
 	if err != nil {
 		return err
 	}
+	if fs.Arg(0) == "qr" { // sin red ni certificado: sale del comprobante guardado
+		return a.invoiceQR(fs.Args()[1:])
+	}
 	auth, info, err := a.auth()
 	if err != nil {
 		return err
@@ -295,6 +298,27 @@ func parseRef(sub string, args []string, withNumber bool) (invoices.Ref, error) 
 }
 
 // readInvoice carga un invoices.Invoice desde un archivo JSON ("-" lee stdin).
+// invoiceQR imprime el QR (RG 4892) de un comprobante emitido, a partir del JSON que
+// imprimieron issue, get, cancel, resolve o retry. No llama a ARCA.
+func (a *app) invoiceQR(args []string) error {
+	if len(args) != 1 {
+		return errors.New("invoice qr: indicar el archivo JSON con el comprobante emitido (lo que imprimió issue o get)")
+	}
+	data, err := readInput(args[0], a.in)
+	if err != nil {
+		return err
+	}
+	var iss invoices.Issued
+	if err := json.Unmarshal(data, &iss); err != nil {
+		return fmt.Errorf("%s: %w", args[0], err)
+	}
+	q, err := iss.QR()
+	if err != nil {
+		return err
+	}
+	return a.printJSON(q)
+}
+
 // readCustomer lee un customers.Customer en JSON (path "-" = entrada estándar).
 func readCustomer(path string, stdin io.Reader) (*customers.Customer, error) {
 	data, err := readInput(path, stdin)

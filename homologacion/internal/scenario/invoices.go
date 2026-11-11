@@ -158,4 +158,16 @@ func Invoices(k *devkit.Kit) {
 			})
 		}
 	}
+	// QR (RG 4892) de lo emitido, armado sin red con lo que devolvió Issue: queda en el
+	// historial el texto a codificar y sus datos. Ver que ARCA lo reconoce abriendo esa
+	// dirección (pendiente de certificado).
+	for _, name := range []string{"cf-productos", "cf-cuit", "a-ri", "b-ri-como-cf"} {
+		issued := prev[name]
+		if issued == nil {
+			continue
+		}
+		k.Run("invoices.QR", key+"-"+name, issued.Ref, func(context.Context, *testhook.Hook) (any, error) {
+			return issued.QR()
+		})
+	}
 }

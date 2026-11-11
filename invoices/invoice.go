@@ -308,6 +308,12 @@ type Issued struct {
 	// Recovered indica que la emisión no se pudo confirmar al enviarla (timeout) y el CAE se
 	// recuperó consultando el comprobante en ARCA.
 	Recovered bool `json:"recovered,omitempty"`
+	// IssuerCUIT es la CUIT emisora (la del certificado, o la representada). La pide el
+	// QR del comprobante.
+	IssuerCUIT int64 `json:"issuerCuit,omitempty"`
+	// CAEA indica que el código de autorización es un CAEA (contingencia) y no un CAE. Solo
+	// puede pasar con un comprobante consultado con Get que no emitió la librería.
+	CAEA bool `json:"caea,omitempty"`
 }
 
 // Note es una observación de ARCA sobre un comprobante aprobado: código y texto.

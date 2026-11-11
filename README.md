@@ -132,6 +132,7 @@ nc, err := g.Invoices.Cancel(ctx, res.Ref)  // nota de crédito espejo
 | `Retry(ctx, unc, inv)` | Reemite una emisión sin confirmar con el mismo número: no duplica |
 | `Cancel(ctx, ref)` | Nota de crédito espejo del comprobante |
 | `Get(ctx, ref)` | Comprobante emitido |
+| `res.QR()` | Datos y texto del código QR del comprobante (RG 4892), sin llamar a ARCA: la imagen la dibuja quien imprime |
 | `NextNumber(ctx, pos, class, kind)` | Próximo número |
 
 ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula con aritmética exacta, redondea como pide ARCA (half-even), elige el código de comprobante, numera y emite. Monotributista: precios finales, el IVA de los ítems se ignora. Responsable inscripto a consumidor final: `VATContained` para imprimir el IVA contenido. Emitir no es idempotente, así que la librería no reintenta a ciegas: serializa la numeración, reenvía una vez ante 10016 o 502, recupera el CAE consultando el comprobante si se perdió la respuesta, y si no puede saber qué pasó devuelve `*UnconfirmedError`: se averigua con `Resolve` y se reemite **solo con `Retry`** (mismo número). Volver a llamar a `Issue` en ese caso puede duplicar. Detalle: [docs/invoices.md](docs/invoices.md#reintentos-y-recuperación).

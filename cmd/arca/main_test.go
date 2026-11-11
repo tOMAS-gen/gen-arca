@@ -284,3 +284,22 @@ func TestInvoiceIssuerMuestraElEstadoDeCadaPV(t *testing.T) {
 		t.Errorf("PV 2: %+v", p2)
 	}
 }
+
+func TestInvoiceQRSinRed(t *testing.T) {
+	a, out, _ := testApp(t, arca.Testing, "")
+	a.authFn = func() (arca.TicketProvider, *cert.Info, error) {
+		t.Fatal("qr no necesita credenciales")
+		return nil, nil, nil
+	}
+	issued := `{"ref": {"class": "C", "kind": "invoice", "pointOfSale": 1, "number": 7}, "cae": "75123456789012", "date": "2026-11-11T00:00:00-03:00", "totals": {"class": "C", "type": 11, "total": 121}, "customer": {"type": "NONE", "number": 0}, "issuerCuit": 20436823658}`
+	if err := a.run([]string{"invoice", "qr", writeFile(t, "e.json", issued)}); err != nil {
+		t.Fatal(err)
+	}
+	var q invoices.QR
+	if err := json.Unmarshal(out.Bytes(), &q); err != nil {
+		t.Fatalf("%v: %s", err, out.String())
+	}
+	if !strings.HasPrefix(q.URL, invoices.QRURL+"?p=") || q.Data.Number != 7 || q.Data.Type != 11 || q.Data.Total != 121 {
+		t.Errorf("QR: %+v", q)
+	}
+}
