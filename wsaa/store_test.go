@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -48,8 +49,13 @@ func TestFileStoreLeeLegado(t *testing.T) {
 	if len(files) != 2 {
 		t.Errorf("archivos: %v", files)
 	}
-	if st, err := os.Stat(filepath.Join(dir, "ta-20000000516-testing-wsfe.json")); err != nil || st.Mode().Perm() != 0o600 {
-		t.Errorf("archivo nuevo: %v %v", st, err)
+	st, err := os.Stat(filepath.Join(dir, "ta-20000000516-testing-wsfe.json"))
+	if err != nil {
+		t.Fatalf("archivo nuevo: %v", err)
+	}
+	// Windows no informa los permisos Unix: ahí se saltea solo esta aserción.
+	if runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
+		t.Errorf("archivo nuevo: permisos %v, quiero 0600", st.Mode().Perm())
 	}
 }
 

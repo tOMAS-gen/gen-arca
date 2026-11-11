@@ -70,6 +70,8 @@ Carpeta con las credenciales de **un** ambiente. Usar una por ambiente (`.arca/t
 
 Nada de esto va a git (`.arca/` está en `.gitignore`).
 
+**En Windows** los permisos 0600 no protegen `key.pem`: Windows no los aplica. Quien guarda credenciales en Windows tiene que cuidar el acceso a la carpeta por su cuenta.
+
 ### `(Dir) Init(s Subject) (csr []byte, newKey bool, err error)`
 
 Prepara el pedido de certificado:

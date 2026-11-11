@@ -12,6 +12,7 @@ import (
 	"encoding/pem"
 	"math/big"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -165,8 +166,12 @@ func TestDirFlujoCompleto(t *testing.T) {
 		t.Fatalf("init: %v newKey=%v", err, newKey)
 	}
 	fi, err := os.Stat(d.KeyPath())
-	if err != nil || fi.Mode().Perm() != 0o600 {
-		t.Errorf("key.pem permisos: %v %v", fi.Mode(), err)
+	if err != nil {
+		t.Fatalf("key.pem: %v", err)
+	}
+	// Windows no informa los permisos Unix: ahí se saltea solo esta aserción.
+	if runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 {
+		t.Errorf("key.pem permisos: %v, quiero 0600", fi.Mode().Perm())
 	}
 	if st, _, _ := d.Status(time.Now()); st != Pending {
 		t.Errorf("status tras init: %v", st)

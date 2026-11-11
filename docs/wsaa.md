@@ -151,6 +151,8 @@ La clave lleva CUIT y ambiente: un mismo `Store` sirve para varios certificados 
 | `NewMemoryStore()` | Default. Se pierde al reiniciar: **no usar en producción** (`genarca.New` lo rechaza salvo que se pase explícito). |
 | `FileStore{Dir: "..."}` | Un JSON por clave (`ta-<cuit>-<ambiente>-<servicio>.json`, permisos 0600), escrito de forma atómica. Implementa `Locker` con un archivo `.lock` con token propio, creado de forma atómica y renovado mientras se tiene (un login lento no parece abandonado); uno sin renovar por más de 2 minutos es de un proceso muerto y lo aparta un solo proceso; liberar no borra un lock ajeno: varios procesos pueden compartir la carpeta, por ejemplo el comando `arca` y un servidor. Con `ReadLegacy: true` lee también el nombre anterior (`ta-<servicio>.json`) si no existe el nuevo, así una actualización no pide un ticket que WSAA rechazaría; ese archivo no dice de qué certificado es, así que solo se activa en carpetas de un único certificado (lo hace `cert.Dir.TicketStore`). Un archivo corrupto se aparta como `.corrupt`. |
 
+**En Windows** los permisos 0600 no protegen el archivo: Windows no los aplica. Quien guarda tickets en Windows tiene que cuidar el acceso a la carpeta por su cuenta (permisos de la carpeta o del usuario del servicio).
+
 ### Store propio (base de datos)
 
 Para varias instancias del mismo sistema hace falta un `Store` compartido. Implementar `Store` (y `Locker` si la base lo permite) y verificarlo con el test de contrato `wsaa/storetest`:
