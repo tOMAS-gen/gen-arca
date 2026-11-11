@@ -18,10 +18,11 @@ const QRURL = "https://www.arca.gob.ar/fe/qr/"
 const QRVersion = 1
 
 // QR es el código QR del comprobante (RG 4892): los datos y el texto que se codifica.
-// La librería no dibuja la imagen: la arma quien imprime, con el texto de URL.
+// La librería no dibuja la imagen: la arma quien imprime, con Text.
 type QR struct {
-	// URL es el texto que se codifica en el QR: QRURL + "?p=" + los datos en JSON y Base64.
-	URL  string `json:"url"`
+	// Text es lo que se codifica en el QR: QRURL + "?p=" + los datos en JSON y Base64
+	// (la especificación lo llama «texto codificado en el QR»).
+	Text string `json:"text"`
 	Data QRData `json:"data"`
 }
 
@@ -91,7 +92,7 @@ func (i Issued) QR() (*QR, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &QR{URL: u, Data: d}, nil
+	return &QR{Text: u, Data: d}, nil
 }
 
 // qrText arma el texto del QR: base + "?p=" + JSON en Base64 estándar (con relleno).

@@ -52,9 +52,9 @@ func issuedFor(class Class, kind Kind, doc customers.TaxID, total float64) Issue
 
 func decodeQR(t *testing.T, q *QR) map[string]any {
 	t.Helper()
-	p, ok := strings.CutPrefix(q.URL, QRURL+"?p=")
+	p, ok := strings.CutPrefix(q.Text, QRURL+"?p=")
 	if !ok {
-		t.Fatalf("dirección: %s", q.URL)
+		t.Fatalf("dirección: %s", q.Text)
 	}
 	b, err := base64.StdEncoding.DecodeString(p)
 	if err != nil {
@@ -126,7 +126,7 @@ func TestQRDesdeJSONGuardado(t *testing.T) {
 	}
 	q1, err1 := orig.QR()
 	q2, err2 := back.QR()
-	if err1 != nil || err2 != nil || q1.URL != q2.URL {
+	if err1 != nil || err2 != nil || q1.Text != q2.Text {
 		t.Errorf("QR desde JSON: %v %v\n%v\n%v", err1, err2, q1, q2)
 	}
 	back.IssuerCUIT = 0

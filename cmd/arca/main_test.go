@@ -299,7 +299,7 @@ func TestInvoiceQRSinRed(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &q); err != nil {
 		t.Fatalf("%v: %s", err, out.String())
 	}
-	if !strings.HasPrefix(q.URL, invoices.QRURL+"?p=") || q.Data.Number != 7 || q.Data.Type != 11 || q.Data.Total != 121 {
+	if !strings.HasPrefix(q.Text, invoices.QRURL+"?p=") || q.Data.Number != 7 || q.Data.Type != 11 || q.Data.Total != 121 {
 		t.Errorf("QR: %+v", q)
 	}
 }

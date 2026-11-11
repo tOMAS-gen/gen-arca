@@ -207,7 +207,7 @@ El **código QR** que exige la RG 4892 en el comprobante impreso: los datos y el
 ```go
 res, err := g.Invoices.Issue(ctx, inv)
 q, err := res.QR()
-q.URL  // "https://www.arca.gob.ar/fe/qr/?p=eyJ2ZXIiOjEs…": el texto a codificar en el QR
+q.Text // "https://www.arca.gob.ar/fe/qr/?p=eyJ2ZXIiOjEs…": el texto a codificar en el QR
 q.Data // QRData: los mismos datos, para mostrarlos o guardarlos
 ```
 

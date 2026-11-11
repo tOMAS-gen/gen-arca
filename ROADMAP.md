@@ -107,7 +107,7 @@ Lo que pidió el primer sistema que importa la librería (genstock), agregado co
 | B a RI y a monotributista «como consumidor final», rechazo 10243 de una B con condición 1, y `Cancel` de esa B | `go run ./homologacion/invoices -issuer RI` (casos `b-ri-como-cf`, `b-mono-como-cf`, `cancel-b-ri-como-cf`, `wsfe.FECAESolicitar …-10243-b-a-ri-con-condicion-1`) | homologación |
 | Puntos de venta con fecha de baja y CAEA, en un listado real | `go run ./homologacion/all -prod <CUIT>` (solo consulta) y `arca -prod invoice issuer` | producción, solo consulta |
 | Establecimientos de la CUIT real y texto exacto del tipo (`LOCALES Y ESTABLECIMIENTOS`) | `go run ./homologacion/customers -prod <CUIT>` (solo consulta) | producción, solo consulta |
-| QR de un comprobante emitido, abierto en la página de ARCA (¿valida comprobantes de homologación?) | `go run ./homologacion/invoices`, `go run ./homologacion/hist invoices.QR/C-1-cf-productos` y abrir `url` | homologación (o producción) |
+| QR de un comprobante emitido, abierto en la página de ARCA (¿valida comprobantes de homologación?) | `go run ./homologacion/invoices`, `go run ./homologacion/hist invoices.QR/C-1-cf-productos` y abrir la dirección de `text` | homologación (o producción) |
 | Conexión real con el cliente propio (TLS verificado): los `Dummy`, que no piden certificado | `go run ./cmd/arca dummy` y `go run ./homologacion/dummy` | homologación |
 
 ## Etapa 5 — Producción (sin fecha)

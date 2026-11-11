@@ -235,7 +235,7 @@ if errors.As(err, &unc) {
 	// Retry(ctx, unc, inv) para reemitir con el mismo número. No volver a llamar a Issue.
 }
 fmt.Println(res.Ref, res.CAE, res.Totals.Total) // Factura C 0001-00000003 86421005416589 24200
-q, err := res.QR()                              // QR de la RG 4892: q.URL es el texto a dibujar
+q, err := res.QR()                              // QR de la RG 4892: q.Text es lo que se dibuja
 ```
 
 Varias CUIT en un proceso (un certificado por CUIT, o una CUIT representada por delegación): [docs/genarca.md](docs/genarca.md#varias-cuit).
