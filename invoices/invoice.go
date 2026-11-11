@@ -316,11 +316,17 @@ type Note struct {
 	Text string `json:"text"`
 }
 
-// PointOfSale es un punto de venta habilitado para web services.
+// PointOfSale es un punto de venta habilitado para web services. Issuer los lista todos,
+// también los que no sirven para emitir (bloqueados, dados de baja, de CAEA): Usable y
+// Reason dicen si sirve y por qué no.
 type PointOfSale struct {
 	Number  int    `json:"number"`
 	Blocked bool   `json:"blocked"`
-	Kind    string `json:"kind"` // CAE o CAEA
+	Kind    string `json:"kind"` // CAE o CAEA (EmissionCAE, EmissionCAEA)
+	// Closed indica que está dado de baja en ARCA; ClosedOn es la fecha de baja (cero si
+	// ARCA la informó ilegible).
+	Closed   bool      `json:"closed,omitempty"`
+	ClosedOn time.Time `json:"closedOn,omitzero"`
 }
 
 // Issuer es el emisor: la CUIT del certificado, su condición frente al IVA, las clases

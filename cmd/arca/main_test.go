@@ -31,6 +31,7 @@ func (fakeAuth) Ticket(_ context.Context, s string) (*arca.Ticket, error) {
 type fakeWsfe struct {
 	t      *testing.T
 	issued int
+	ptos   bool // FEParamGetPtosVenta responde el testdata (PV 1 activo, PV 2 de baja); si no, vacío
 }
 
 func (f *fakeWsfe) serve(w http.ResponseWriter, r *http.Request) {
@@ -44,6 +45,10 @@ func (f *fakeWsfe) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	switch op {
 	case "FEParamGetPtosVenta":
+		if f.ptos {
+			fixture("FEParamGetPtosVenta.xml")
+			return
+		}
 		fmt.Fprintf(w, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><FEParamGetPtosVentaResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FEParamGetPtosVentaResult><Errors><Err><Code>602</Code><Msg>Sin resultados</Msg></Err></Errors></FEParamGetPtosVentaResult></FEParamGetPtosVentaResponse></soap:Body></soap:Envelope>`)
 	case "FECompUltimoAutorizado":
 		fmt.Fprintf(w, `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><FECompUltimoAutorizadoResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECompUltimoAutorizadoResult><PtoVta>1</PtoVta><CbteTipo>11</CbteTipo><CbteNro>7</CbteNro></FECompUltimoAutorizadoResult></FECompUltimoAutorizadoResponse></soap:Body></soap:Envelope>`)
@@ -248,5 +253,34 @@ func TestInvoiceOptions(t *testing.T) {
 	}
 	if len(opts) != 2 || opts[0].Class != invoices.ClassA || opts[1].Class != invoices.ClassB || !opts[1].AsFinalConsumer || opts[1].Customer.Tax.Category != customers.FinalConsumer {
 		t.Errorf("opciones: %s", out.String())
+	}
+}
+
+func TestInvoiceIssuerMuestraElEstadoDeCadaPV(t *testing.T) {
+	a, out, fw := testApp(t, arca.Testing, "")
+	fw.ptos = true
+	if err := a.run([]string{"invoice", "-issuer", "C", "issuer"}); err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		PointsOfSale []struct {
+			Number   int    `json:"number"`
+			Blocked  bool   `json:"blocked"`
+			Kind     string `json:"kind"`
+			Closed   bool   `json:"closed"`
+			ClosedOn string `json:"closedOn"`
+			Usable   bool   `json:"usable"`
+			Reason   string `json:"reason"`
+		} `json:"pointsOfSale"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil || len(got.PointsOfSale) != 2 {
+		t.Fatalf("%v: %s", err, out.String())
+	}
+	p1, p2 := got.PointsOfSale[0], got.PointsOfSale[1]
+	if !p1.Usable || p1.Reason != "" || p1.Closed {
+		t.Errorf("PV 1: %+v", p1)
+	}
+	if p2.Usable || !p2.Closed || !p2.Blocked || p2.Kind != "CAEA" || !strings.HasPrefix(p2.ClosedOn, "2020-01-31") || !strings.Contains(p2.Reason, "31/01/2020") {
+		t.Errorf("PV 2: %+v", p2)
 	}
 }

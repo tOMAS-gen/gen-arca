@@ -35,8 +35,10 @@ nc, err := g.Invoices.Cancel(ctx, res.Ref) // nota de crédito espejo
 iss, err := g.Invoices.Issuer(ctx)
 iss.Category      // condición frente al IVA del emisor
 iss.Classes       // []Class: [ClassA ClassB] responsable inscripto · [ClassC] monotributista o exento
-iss.PointsOfSale  // []PointOfSale{Number, Blocked, Kind CAE|CAEA} según ARCA
+iss.PointsOfSale  // []PointOfSale{Number, Blocked, Kind CAE|CAEA, Closed, ClosedOn} según ARCA
 iss.CanIssue(invoices.ClassA)
+iss.PointsOfSale[0].Usable()  // se puede emitir con él
+iss.PointsOfSale[0].Reason()  // por qué no: «bloqueado; dado de baja el 31/01/2020; de CAEA (contingencia)…»
 ```
 
 `Class` es `"A"`, `"B"` o `"C"` (`ClassA`, `ClassB`, `ClassC`).
@@ -49,7 +51,18 @@ La condición sale de `Config.IssuerCategory` o, si falta, del padrón con la CU
 | `Monotax`, `SocialMonotax`, `PromotedIndependentWorker`, `Exempt` | C |
 | otra | error: no emite comprobantes con esta librería |
 
+`PointsOfSale` trae **todos** los puntos de venta que informa ARCA, también los que no sirven para emitir, marcados: así una pantalla puede decir por qué un punto de venta no se puede usar. Un punto de venta sirve (`Usable()`) si no está bloqueado, no está dado de baja y es de CAE; `Reason()` junta los motivos si no.
+
+| Campo de `PointOfSale` | Qué es |
+|---|---|
+| `Number` | Número del punto de venta |
+| `Blocked` | Bloqueado en ARCA (`Bloqueado = S`) |
+| `Kind` | Tipo de emisión: `CAE` (`EmissionCAE`) o `CAEA` (`EmissionCAEA`, contingencia: la librería emite solo con CAE) |
+| `Closed`, `ClosedOn` | Dado de baja y su fecha (`FchBaja`). ARCA manda `NULL` para uno activo y `AAAAMMDD` para uno dado de baja; cualquier otro valor se toma como dado de baja con fecha ilegible (`ClosedOn` cero), **nunca** como activo |
+
 `PointsOfSale` suele venir vacío en homologación: la librería lo avisa en `Totals.Warnings` y emite igual (ARCA acepta el punto de venta 1).
+
+**Se recuerda una hora.** Un punto de venta creado, bloqueado, desbloqueado o dado de baja en el portal puede tardar hasta una hora en verse con `Issuer`. `RefreshIssuer(ctx)` lo vuelve a leer en el momento (por ejemplo, un botón «Sincronizar» que muestra «verificado a las 10:32»); las emisiones siguientes ya usan lo nuevo.
 
 ---
 
@@ -113,6 +126,10 @@ Todos reciben `context.Context`.
 ### `Issuer(ctx) (*Issuer, error)`
 
 El emisor (ver [El emisor manda](#el-emisor-manda)). Errores: condición dudosa o CUIT fuera del padrón (pide fijar `IssuerCategory`), condición que no factura, falla de ARCA al listar puntos de venta.
+
+### `RefreshIssuer(ctx) (*Issuer, error)`
+
+Como `Issuer`, pero sin la hora de memoria: vuelve a consultar la condición del emisor (si sale del padrón) y los puntos de venta, y deja eso recordado.
 
 ### `Options(ctx, c customers.Customer) ([]Option, error)`
 
@@ -265,7 +282,7 @@ Códigos: factura A 1 / B 6 / C 11, nota de débito 2 / 7 / 12, nota de crédito
 - nota sin `Related` ni `RelatedPeriod`, o con los dos; `Related` de otra clase (10040); `RelatedPeriod` invertido o que termina después de la nota (10207/10208); factura con `Related` o `RelatedPeriod` (10198);
 - fecha fuera de la ventana (±5 días productos, ±10 servicios), que pasa al mes siguiente, o anterior a la del último comprobante emitido (solo se consulta si la fecha está en el pasado);
 - total ≤ 0; `ExpectedTotal` distinto del calculado (±0,01);
-- punto de venta faltante, bloqueado o no habilitado (si ARCA informó la lista).
+- punto de venta faltante, no habilitado, o que no sirve para emitir (si ARCA informó la lista): bloqueado, dado de baja (con la fecha) o de CAEA. El error trae el motivo de `PointOfSale.Reason()`.
 
 Avisos (`Warnings`, no bloquean): puntos de venta no verificables; factura A a monotributista (ARCA agrega la leyenda, observación 10217).
 

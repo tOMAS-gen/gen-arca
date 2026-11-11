@@ -204,8 +204,8 @@ func validate(inv *Invoice, iss *Issuer, class Class, a *amounts, date, now time
 		for _, p := range iss.PointsOfSale {
 			if p.Number == inv.PointOfSale {
 				found = true
-				if p.Blocked {
-					problems = append(problems, fmt.Sprintf("el punto de venta %d está bloqueado en ARCA", p.Number))
+				if why := p.Reason(); why != "" {
+					problems = append(problems, fmt.Sprintf("el punto de venta %d no sirve para emitir: %s", p.Number, why))
 				}
 			}
 		}

@@ -64,7 +64,7 @@ Facturación con el módulo `Invoices` ([invoices.md](invoices.md)). `-issuer` f
 
 | Subcomando | Qué hace |
 |---|---|
-| `issuer` | Emisor: condición, clases que puede emitir, puntos de venta (JSON) |
+| `issuer` | Emisor: condición, clases que puede emitir y puntos de venta (JSON), con el estado de cada uno: `closed`/`closedOn` (dado de baja), `usable` y `reason` (por qué no sirve: bloqueado, dado de baja, de CAEA) |
 | `next -pos N -class A\|B\|C [-kind invoice\|credit\|debit]` | Próximo número a emitir |
 | `options CLIENTE.json` | Clases que se le pueden emitir al cliente, en orden (la primera es la de la norma), con el `customer` listo para cada una: por ejemplo A y «B como consumidor final» para un responsable inscripto (JSON). `CLIENTE.json` es un `customers.Customer`, el que imprime `arca customer` |
 | `preview ARCHIVO.json` | Calcula y valida el comprobante sin emitir: clase, subtotal, IVA por alícuota, total, avisos |

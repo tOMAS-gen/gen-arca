@@ -103,7 +103,7 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 
 // Issuer devuelve el emisor: su condición frente al IVA (IssuerCategory, o la del padrón
 // para la CUIT emisora), las clases que puede emitir y los puntos de venta habilitados
-// según ARCA. Se recuerda una hora.
+// según ARCA. Se recuerda una hora; RefreshIssuer lo vuelve a leer antes.
 func (s *Service) Issuer(ctx context.Context) (*Issuer, error) {
 	s.mu.Lock()
 	cached, at := s.issuer, s.issuerAt
@@ -138,7 +138,7 @@ func (s *Service) Issuer(ctx context.Context) (*Issuer, error) {
 	}
 	iss := &Issuer{CUIT: s.cuit, Category: cat, Classes: classes, PointsOfSale: []PointOfSale{}}
 	for _, p := range pts {
-		iss.PointsOfSale = append(iss.PointsOfSale, PointOfSale{Number: p.Nro, Blocked: p.Bloqueado == "S", Kind: p.EmisionTipo})
+		iss.PointsOfSale = append(iss.PointsOfSale, pointOfSale(p))
 	}
 	s.mu.Lock()
 	s.issuer, s.issuerAt = iss, s.now()

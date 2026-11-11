@@ -54,7 +54,7 @@ func (a *app) invoice(args []string) error {
 		if err != nil {
 			return err
 		}
-		return a.printJSON(iss)
+		return a.printJSON(issuerView(iss))
 	case "options":
 		if len(rest) != 1 {
 			return errors.New("invoice options: indicar el archivo JSON con el cliente (lo que imprime arca customer)")
@@ -147,6 +147,27 @@ func (a *app) invoice(args []string) error {
 		return a.printIssued(svc.Issue(ctx, *inv))
 	}
 	return fmt.Errorf("invoice: subcomando desconocido %q\n%s", sub, usage)
+}
+
+// posView es un punto de venta con su estado: si sirve para emitir y, si no, por qué.
+type posView struct {
+	invoices.PointOfSale
+	Usable bool   `json:"usable"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// issuerView es el emisor tal cual, con el estado de cada punto de venta.
+func issuerView(iss *invoices.Issuer) any {
+	pos := make([]posView, len(iss.PointsOfSale))
+	for i, p := range iss.PointsOfSale {
+		pos[i] = posView{PointOfSale: p, Usable: p.Usable(), Reason: p.Reason()}
+	}
+	return struct {
+		CUIT         int64              `json:"cuit"`
+		Category     customers.Category `json:"category"`
+		Classes      []invoices.Class   `json:"classes"`
+		PointsOfSale []posView          `json:"pointsOfSale"`
+	}{iss.CUIT, iss.Category, iss.Classes, pos}
 }
 
 // confirm pide confirmación antes de emitir o anular en producción, salvo -yes.
