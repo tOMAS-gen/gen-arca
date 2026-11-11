@@ -81,6 +81,16 @@ type TaxProfile struct {
 	Active bool `json:"active"`
 }
 
+// AsFinalConsumer devuelve una copia del cliente con la condición Consumidor Final y el
+// mismo documento (CUIT, CUIL o DNI), nombre y domicilio. Sirve para emitirle una factura
+// B «como consumidor final» a quien por su condición recibiría A (responsable inscripto
+// o monotributista): al receptor no le sirve como crédito fiscal y la operación queda
+// registrada como venta a consumidor final.
+func (c Customer) AsFinalConsumer() Customer {
+	c.Tax.Category = FinalConsumer
+	return c
+}
+
 // NewFinalConsumer arma un cliente consumidor final sin consultar a ARCA. Con dni 0
 // queda sin identificar (permitido en facturas B por debajo del monto que fija ARCA).
 func NewFinalConsumer(dni int64, name string) Customer {

@@ -28,22 +28,23 @@ func (fakeAuth) Ticket(_ context.Context, s string) (*arca.Ticket, error) {
 
 // fakeARCA imita wsfe: responde según la operación del header SOAPAction.
 type fakeARCA struct {
-	mu        sync.Mutex
-	last      int64           // CbteNro que devuelve FECompUltimoAutorizado
-	cae       string          // fixture de FECAESolicitar ("" = aprobada dinámica)
-	script    []string        // fixtures de FECAESolicitar por llamada, en orden ("" = dinámica); vacío usa cae
-	strict    bool            // la aprobación dinámica exige CbteDesde == last+1 (si no, rechazo 10016) y avanza last
-	consulta  string          // fixture de FECompConsultar ("602" = no existe)
-	ptos      string          // fixture de FEParamGetPtosVenta ("602" = vacío)
-	broken    map[string]bool // operaciones que responden basura (simula caída)
-	failFirst map[string]int  // cuántas primeras llamadas de cada operación responden basura
-	slow      map[string]time.Duration
-	fault     bool // FECAESolicitar responde un SOAP Fault (faultCode, default soap:Server)
-	faultCode string
-	onConsult func()            // gancho antes de responder FECompConsultar
-	onIssue   func(n int)       // gancho al recibir el FECAESolicitar número n (1, 2…)
-	calls     map[string]int    // llamadas por operación
-	requests  map[string]string // último request por operación
+	mu          sync.Mutex
+	last        int64           // CbteNro que devuelve FECompUltimoAutorizado
+	cae         string          // fixture de FECAESolicitar ("" = aprobada dinámica)
+	script      []string        // fixtures de FECAESolicitar por llamada, en orden ("" = dinámica); vacío usa cae
+	strict      bool            // la aprobación dinámica exige CbteDesde == last+1 (si no, rechazo 10016) y avanza last
+	consulta    string          // fixture de FECompConsultar ("602" = no existe)
+	consultaXML string          // respuesta de FECompConsultar armada por el test (pisa consulta)
+	ptos        string          // fixture de FEParamGetPtosVenta ("602" = vacío)
+	broken      map[string]bool // operaciones que responden basura (simula caída)
+	failFirst   map[string]int  // cuántas primeras llamadas de cada operación responden basura
+	slow        map[string]time.Duration
+	fault       bool // FECAESolicitar responde un SOAP Fault (faultCode, default soap:Server)
+	faultCode   string
+	onConsult   func()            // gancho antes de responder FECompConsultar
+	onIssue     func(n int)       // gancho al recibir el FECAESolicitar número n (1, 2…)
+	calls       map[string]int    // llamadas por operación
+	requests    map[string]string // último request por operación
 }
 
 const envelope602 = `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><%[1]sResponse xmlns="http://ar.gov.afip.dif.FEV1/"><%[1]sResult><Errors><Err><Code>602</Code><Msg>No existen datos en nuestros registros.</Msg></Err></Errors></%[1]sResult></%[1]sResponse></soap:Body></soap:Envelope>`
@@ -141,6 +142,10 @@ func (f *fakeARCA) serve(w http.ResponseWriter, r *http.Request) {
 	case "FECompConsultar":
 		if f.onConsult != nil {
 			f.onConsult()
+		}
+		if f.consultaXML != "" {
+			io.WriteString(w, f.consultaXML)
+			return
 		}
 		if f.consulta == "602" || f.consulta == "" {
 			fmt.Fprintf(w, envelope602, op)

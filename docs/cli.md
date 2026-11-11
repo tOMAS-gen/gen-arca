@@ -66,6 +66,7 @@ Facturación con el módulo `Invoices` ([invoices.md](invoices.md)). `-issuer` f
 |---|---|
 | `issuer` | Emisor: condición, clases que puede emitir, puntos de venta (JSON) |
 | `next -pos N -class A\|B\|C [-kind invoice\|credit\|debit]` | Próximo número a emitir |
+| `options CLIENTE.json` | Clases que se le pueden emitir al cliente, en orden (la primera es la de la norma), con el `customer` listo para cada una: por ejemplo A y «B como consumidor final» para un responsable inscripto (JSON). `CLIENTE.json` es un `customers.Customer`, el que imprime `arca customer` |
 | `preview ARCHIVO.json` | Calcula y valida el comprobante sin emitir: clase, subtotal, IVA por alícuota, total, avisos |
 | `[-yes] issue ARCHIVO.json` | **Emite** y devuelve el CAE, vencimiento, número y observaciones. En producción muestra clase y total y pide escribir `si` (o `sí`); `-yes` lo saltea (scripts). Con el comprobante por la entrada estándar (`-`), en producción hace falta `-yes` |
 | `get -pos N -class A\|B\|C [-kind …] NUMERO` | Comprobante emitido (CAE, totales, receptor) |
@@ -89,10 +90,11 @@ El archivo es un `invoices.Invoice` en JSON (`-` lee la entrada estándar). El c
 }
 ```
 
-Campos opcionales: `kind` (`invoice`, `creditNote`, `debitNote`), `concept` (`products`, `services`, `both`), `service` (`from`, `to`, `dueDate`), `taxes`, `date`, `related` (`class`, `kind`, `pointOfSale`, `number`), `relatedPeriod` (`from`, `to`). Los campos desconocidos son error.
+Campos opcionales: `class` (`A`, `B`, `C`: vacía elige la de la norma; para «B como consumidor final», `class: "B"` y en `customer.tax.category` `FinalConsumer`, ver `options`), `kind` (`invoice`, `creditNote`, `debitNote`), `concept` (`products`, `services`, `both`), `service` (`from`, `to`, `dueDate`), `taxes`, `date`, `related` (`class`, `kind`, `pointOfSale`, `number`), `relatedPeriod` (`from`, `to`). Los campos desconocidos son error.
 
 ```sh
 arca invoice -issuer C issuer
+arca invoice -issuer RI options cliente.json      # A y B como consumidor final para un RI
 arca invoice -issuer C next -pos 1 -class C
 arca invoice -issuer C preview factura.json
 arca invoice -issuer C issue factura.json          # → CAE

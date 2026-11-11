@@ -136,6 +136,11 @@ type Invoice struct {
 	PointOfSale int `json:"pointOfSale"`
 	// Customer es el cliente, tal como lo devuelve el módulo Customers (o NewFinalConsumer).
 	Customer customers.Customer `json:"customer"`
+	// Class es la clase del comprobante, opcional. Vacía: la primera opción para el
+	// cliente (la que marca la norma) o, en una nota con Related, la del comprobante que
+	// ajusta. Tiene que ser una de Service.Options para este Customer; «B como consumidor
+	// final» se pide con Class B y Customer.AsFinalConsumer().
+	Class Class `json:"class,omitempty"`
 	// Kind: factura (default), nota de crédito o nota de débito.
 	Kind Kind `json:"kind"`
 	// Concept: productos (default), servicios o ambos.

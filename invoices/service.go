@@ -163,7 +163,7 @@ func (s *Service) prepare(ctx context.Context, inv *Invoice) (*prepared, error) 
 	if err != nil {
 		return nil, err
 	}
-	class, err := classFor(iss, inv.Customer)
+	class, err := classOf(iss, inv)
 	if err != nil {
 		return nil, &ValidationError{Problems: []string{err.Error()}}
 	}
@@ -757,6 +757,11 @@ func (s *Service) receiverCondition(ctx context.Context, c *wsfe.Comprobante, cl
 				return 0, &ValidationError{Problems: []string{fmt.Sprintf("la condición frente al IVA del receptor %d es dudosa (%s): emitir la nota de crédito con Issue indicando el Customer", c.DocNro, strings.Join(und.Reasons, "; "))}}
 			case err != nil:
 				return 0, err
+			}
+			// Una B a quien por su condición no recibe B (responsable inscripto,
+			// monotributista) solo pudo salir «como consumidor final»: la nota va igual.
+			if class == ClassB && !cust.Tax.Category.AllowedClass(string(ClassB)) {
+				return customers.FinalConsumer.Code(), nil
 			}
 			return cust.Tax.Category.Code(), nil
 		}

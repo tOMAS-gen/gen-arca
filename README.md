@@ -123,6 +123,7 @@ nc, err := g.Invoices.Cancel(ctx, res.Ref)  // nota de crédito espejo
 | Función | Para qué |
 |---|---|
 | `Issuer(ctx)` | Condición del emisor, clases que puede emitir, puntos de venta |
+| `Options(ctx, c)` | Clases que se le pueden emitir al cliente, en orden: un RI le hace A o «B como consumidor final» a un RI o monotributista |
 | `Preview(ctx, inv)` | Calcula y valida sin emitir: lo que ARCA rechazaría sale como `*ValidationError` |
 | `Issue(ctx, inv)` | Numera, emite y devuelve CAE, vencimiento y observaciones. Rechazo → `*RejectedError`; respuesta perdida → recupera el CAE o `*UnconfirmedError` |
 | `Resolve(ctx, unc)` | Averigua qué pasó con una emisión sin confirmar (también desde otro proceso) |
@@ -132,6 +133,13 @@ nc, err := g.Invoices.Cancel(ctx, res.Ref)  // nota de crédito espejo
 | `NextNumber(ctx, pos, class, kind)` | Próximo número |
 
 ARCA no recibe ítems ni cantidades: solo totales por alícuota. La librería calcula con aritmética exacta, redondea como pide ARCA (half-even), elige el código de comprobante, numera y emite. Monotributista: precios finales, el IVA de los ítems se ignora. Responsable inscripto a consumidor final: `VATContained` para imprimir el IVA contenido. Emitir no es idempotente, así que la librería no reintenta a ciegas: serializa la numeración, reenvía una vez ante 10016 o 502, recupera el CAE consultando el comprobante si se perdió la respuesta, y si no puede saber qué pasó devuelve `*UnconfirmedError`: se averigua con `Resolve` y se reemite **solo con `Retry`** (mismo número). Volver a llamar a `Issue` en ese caso puede duplicar. Detalle: [docs/invoices.md](docs/invoices.md#reintentos-y-recuperación).
+
+**Elegir la clase.** Sin `Invoice.Class` sale la que marca la norma (A para un RI que le factura a otro RI). Para hacerle una B «como consumidor final» a un responsable inscripto o monotributista, `Class: invoices.ClassB` y `Customer: c.AsFinalConsumer()` (mismo CUIT, condición informada como consumidor final: al receptor no le sirve como crédito fiscal y la operación queda como venta a consumidor final). `Options` da las opciones con el `Customer` listo:
+
+```go
+opts, _ := g.Invoices.Options(ctx, *c)      // RI → [{A, como RI}, {B, como consumidor final}]
+inv.Class, inv.Customer = opts[1].Class, opts[1].Customer
+```
 
 En homologación hay que fijar la condición del emisor (`genarca.Config{IssuerCategory: customers.Monotax}`): el padrón de prueba no tiene la CUIT real.
 

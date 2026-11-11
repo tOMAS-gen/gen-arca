@@ -58,7 +58,8 @@ La condición sale de `Config.IssuerCategory` o, si falta, del padrón con la CU
 | Campo | Tipo | Regla |
 |---|---|---|
 | `PointOfSale` | int | Punto de venta habilitado para web services |
-| `Customer` | `customers.Customer` | El que devuelve `Customers`, o `customers.NewFinalConsumer(dni, nombre)`. Su `Tax.Category` define la clase; `Unknown` es error |
+| `Customer` | `customers.Customer` | El que devuelve `Customers`, o `customers.NewFinalConsumer(dni, nombre)`, o `c.AsFinalConsumer()`. Su `Tax.Category` define las clases posibles; `Unknown` es error |
+| `Class` | `Class` | Opcional. Vacía: la primera opción para el cliente (la que marca la norma) o, en una nota con `Related`, la clase de ese comprobante. Tiene que ser una de las de [`Options`](#optionsctx-c-customerscustomer-option-error) para el `Customer` tal como se pasa: «B como consumidor final» se pide con `ClassB` y `Customer.AsFinalConsumer()` |
 | `Kind` | `Kind` | `Regular` (factura, default), `CreditNote`, `DebitNote` |
 | `Concept` | `Concept` | `Products` (default), `Services`, `Both` |
 | `PricesIncludeVAT` | bool | Default de la factura: los precios unitarios incluyen el IVA. Cada ítem puede pisarlo |
@@ -112,6 +113,25 @@ Todos reciben `context.Context`.
 ### `Issuer(ctx) (*Issuer, error)`
 
 El emisor (ver [El emisor manda](#el-emisor-manda)). Errores: condición dudosa o CUIT fuera del padrón (pide fijar `IssuerCategory`), condición que no factura, falla de ARCA al listar puntos de venta.
+
+### `Options(ctx, c customers.Customer) ([]Option, error)`
+
+Las clases que el emisor le puede hacer al cliente, en orden: la primera es la que marca la norma (la que se usa si `Invoice.Class` está vacía). Solo llama a ARCA la primera vez (el emisor). `(*Issuer).Options(c)` hace lo mismo con un emisor ya conocido, sin red.
+
+| Campo de `Option` | Qué es |
+|---|---|
+| `Class` | `A`, `B` o `C` |
+| `As` | Condición del receptor que se informa a ARCA (`CondicionIVAReceptorId`) |
+| `AsFinalConsumer` | `true` en «B como consumidor final» |
+| `Customer` | El cliente listo para `Invoice.Customer` con esa clase: el mismo, o su `AsFinalConsumer()` |
+
+```go
+opts, err := g.Invoices.Options(ctx, cliente)
+// RI → RI: [{Class: A, As: RegisteredVAT}, {Class: B, As: FinalConsumer, AsFinalConsumer: true}]
+inv := invoices.Invoice{PointOfSale: 1, Class: opts[1].Class, Customer: opts[1].Customer, Items: items}
+```
+
+Error si el cliente no tiene condición (`Unknown`) o no se le puede emitir nada.
 
 ### `Preview(ctx, inv Invoice) (*Totals, error)`
 
@@ -212,14 +232,25 @@ Con la receta no queda ninguna diferencia: el ajuste del punto 3 (usar `Base × 
 
 ## Cómo decide la clase
 
-La primera clase que el emisor emite y el cliente admite (tabla `FEParamGetCondicionIvaReceptor`, la misma de [customers.md](customers.md#category-condición-frente-al-iva)):
+Sin `Invoice.Class`, la primera clase que el emisor emite y el cliente admite (tabla `FEParamGetCondicionIvaReceptor`, la misma de [customers.md](customers.md#category-condición-frente-al-iva)). `Options` da todas, en este orden:
 
-| Emisor | Cliente | Clase |
+| Emisor | Cliente | Opciones, en orden |
 |---|---|---|
-| Responsable inscripto | `RegisteredVAT`, `Monotax`, `SocialMonotax`, `PromotedIndependentWorker` | **A** (a monotributistas con leyenda: RG 5003/2021) |
-| Responsable inscripto | `FinalConsumer`, `Exempt`, `NotSubject`, `NonCategorized`, `ForeignCustomer`, … | **B** |
+| Responsable inscripto | `RegisteredVAT` | **A** · **B como consumidor final** |
+| Responsable inscripto | `Monotax`, `SocialMonotax`, `PromotedIndependentWorker` | **A** (con leyenda: RG 5003/2021) · **B como consumidor final** |
+| Responsable inscripto | `FinalConsumer` | **B** |
+| Responsable inscripto | `Exempt`, `NotSubject`, `NonCategorized`, `ForeignCustomer`, `ForeignSupplier`, `VATReleased` | **B** |
 | Monotributista o exento | cualquiera con condición | **C** |
+| Consumidor final u otra condición | — | no factura: error |
 | cualquiera | `Unknown` | error: completar la condición |
+
+«B como consumidor final» es una factura B a quien por su condición recibiría A (responsable inscripto o monotributista), con su CUIT y la condición informada como consumidor final (código 5): al receptor no le sirve como crédito fiscal y la operación queda registrada como venta a consumidor final. Se pide con `Class: ClassB` y `Customer: c.AsFinalConsumer()` (o la `Option` que lo trae listo): sale tipo 6 con `DocTipo` 80, la CUIT y `CondicionIVAReceptorId` 5.
+
+**Con `Class` cargada** la librería no elige: valida que la clase sea una de las opciones para el `Customer` tal como llegó, y si no, devuelve `*ValidationError` con qué hacer, sin llamar a ARCA. `Class: B` con un RI o monotributista sin convertir → «usar `Customer.AsFinalConsumer()`» (ARCA lo rechazaría con 10243). Una clase que el emisor no emite (A o B siendo monotributista) también es error. La factura A sigue exigiendo CUIT.
+
+**Notas con `Related`**: sin `Class`, la clase es la del comprobante que ajustan. Una nota sobre una B «como consumidor final» sale B, con el mismo `Customer` convertido.
+
+**`Cancel`** de una B emitida a quien no recibe B (RI o monotributista): si ARCA no devuelve la condición guardada y el padrón dice RI o monotributista, la nota de crédito va igual como consumidor final (5): esa B solo pudo salir así.
 
 Códigos: factura A 1 / B 6 / C 11, nota de débito 2 / 7 / 12, nota de crédito 3 / 8 / 13.
 

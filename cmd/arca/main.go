@@ -51,6 +51,7 @@ comandos:
   cert check                                      prueba WSAA para cada servicio
   customer DNI|CUIT|CUIL                          identifica al cliente (nombre, domicilio, condición IVA)
   invoice [-issuer C|RI] issuer                   emisor: condición, clases que emite, puntos de venta
+  invoice [-issuer C|RI] options CLIENTE.json     clases que se le pueden emitir al cliente (A, B como consumidor final, C…)
   invoice [-issuer C|RI] next -pos N -class A|B|C [-kind invoice|credit|debit]
   invoice [-issuer C|RI] preview ARCHIVO.json     calcula y valida sin emitir
   invoice [-issuer C|RI] [-yes] issue ARCHIVO.json   emite y devuelve el CAE (en producción pide confirmación salvo -yes)

@@ -132,6 +132,16 @@ func hasNote(code int) func(*invoices.Issued) error {
 	}
 }
 
+// isClass verifica la clase y el tipo de comprobante emitido.
+func isClass(class invoices.Class, typ int) func(*invoices.Issued) error {
+	return func(i *invoices.Issued) error {
+		if i.Ref.Class != class || i.Totals.Type != typ {
+			return fmt.Errorf("esperaba clase %s tipo %d, salió %s tipo %d", class, typ, i.Ref.Class, i.Totals.Type)
+		}
+		return nil
+	}
+}
+
 // invoiceCases es la matriz. El orden importa: las notas y anulaciones usan lo emitido antes.
 var invoiceCases = []invoiceCase{
 	// --- Facturas a consumidor final (C para monotributista, B para RI).
@@ -219,6 +229,28 @@ var invoiceCases = []invoiceCase{
 	}},
 	{Name: "a-mono", Only: onlyRI, Verify: hasNote(10217), Build: func(k *devkit.Kit, _ map[string]*invoices.Issued) *invoices.Invoice { return simple(k.Pos, recMono) }},
 	{Name: "cancel-a", Only: onlyRI, Cancel: "a-mono"},
+	// «B como consumidor final» (T0.4): a un RI y a un monotributista, B con su CUIT y la
+	// condición informada como consumidor final (5). ARCA no la cruza contra el padrón
+	// (análisis 05: a confirmar con estas corridas). Y su anulación con Cancel: si ARCA no
+	// devuelve la condición guardada, la nota también va con 5.
+	{Name: "b-ri-como-cf", Only: onlyRI, Verify: isClass(invoices.ClassB, 6), Build: func(k *devkit.Kit, _ map[string]*invoices.Issued) *invoices.Invoice {
+		inv := simple(k.Pos, recRI.AsFinalConsumer())
+		inv.Class = invoices.ClassB
+		return inv
+	}},
+	{Name: "cancel-b-ri-como-cf", Only: onlyRI, Cancel: "b-ri-como-cf"},
+	{Name: "b-mono-como-cf", Only: onlyRI, Verify: isClass(invoices.ClassB, 6), Build: func(k *devkit.Kit, _ map[string]*invoices.Issued) *invoices.Invoice {
+		inv := simple(k.Pos, recMono.AsFinalConsumer())
+		inv.Class = invoices.ClassB
+		return inv
+	}},
+	// B a un RI sin convertir: la librería la frena antes de enviar (ARCA daría 10243).
+	{Name: "b-ri-sin-convertir", Only: onlyRI, Want: "validación: usar AsFinalConsumer()", Check: isValidation("AsFinalConsumer()"),
+		Build: func(k *devkit.Kit, _ map[string]*invoices.Issued) *invoices.Invoice {
+			inv := simple(k.Pos, recRI)
+			inv.Class = invoices.ClassB
+			return inv
+		}},
 	{Name: "a-exento-nogravado", Only: onlyRI, Build: func(k *devkit.Kit, _ map[string]*invoices.Issued) *invoices.Invoice {
 		return &invoices.Invoice{PointOfSale: k.Pos, Customer: recRI, Items: items(
 			invoices.Item{Description: "Gravado", Quantity: 1, UnitPrice: 1000, VAT: 21},

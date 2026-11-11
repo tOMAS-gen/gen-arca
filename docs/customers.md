@@ -97,6 +97,15 @@ Busca todas las claves asociadas al DNI (un DNI puede tener CUIT y CUIL) y devue
 
 Requiere el servicio `ws_sr_padron_a13` autorizado para el certificado.
 
+## `(Customer) AsFinalConsumer() Customer`
+
+Devuelve una copia del cliente con la condición `FinalConsumer` y **el mismo documento** (CUIT, CUIL o DNI), nombre y domicilio. El original no cambia. Es lo que se pasa en `Invoice.Customer` para emitir «B como consumidor final» (ver [invoices.md](invoices.md#cómo-decide-la-clase)). «B como consumidor final» es una factura B a quien por su condición recibiría A (responsable inscripto o monotributista), con su CUIT y la condición informada como consumidor final (código 5): al receptor no le sirve como crédito fiscal y la operación queda registrada como venta a consumidor final.
+
+```go
+opts, _ := g.Invoices.Options(ctx, *c) // RI: [{A, como RI}, {B, como consumidor final}]
+inv := invoices.Invoice{Class: invoices.ClassB, Customer: c.AsFinalConsumer(), ...}
+```
+
 ## `NewFinalConsumer(dni int64, name string) Customer`
 
 Arma un consumidor final sin consultar a ARCA. Con `dni` 0 queda sin identificar (`DocType()` 99), permitido en facturas B por debajo del monto que fija ARCA.

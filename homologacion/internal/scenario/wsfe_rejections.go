@@ -94,6 +94,16 @@ func WsfeRejections(k *devkit.Kit) {
 			d.Iva = wsfe.Iva{{Id: 5, BaseImp: 100, Importe: 21}}
 			return d
 		}},
+		// B a una CUIT RI con la condición 1 (responsable inscripto): una B no se le puede
+		// hacer a un RI salvo como consumidor final. Es la segunda comprobación del
+		// análisis 05 (T0.4).
+		{"10243-b-a-ri-con-condicion-1", "rechazo 10243 (condición del receptor no admite B)", wsfe.CodeReceiverConditionMismatch, 6, func(n int64, fch string) wsfe.DetRequest {
+			d := det(n, fch)
+			d.DocTipo, d.DocNro, d.CondicionIVAReceptorId = 80, cuitRIPrueba, 1
+			d.ImpNeto, d.ImpIVA, d.ImpTotal = 100, 21, 121
+			d.Iva = wsfe.Iva{{Id: 5, BaseImp: 100, Importe: 21}}
+			return d
+		}},
 		{"10048-total-inconsistente", "rechazo 10048 (total no es la suma)", wsfe.CodeTotalMismatch, 11, func(n int64, fch string) wsfe.DetRequest {
 			d := det(n, fch)
 			d.ImpTotal = 150

@@ -235,3 +235,18 @@ func TestReadInvoiceStdin(t *testing.T) {
 		t.Errorf("stdin: %+v %v", inv, err)
 	}
 }
+
+func TestInvoiceOptions(t *testing.T) {
+	a, out, _ := testApp(t, arca.Testing, "")
+	ri := `{"name": "RI", "kind": "company", "taxId": {"type": "CUIT", "number": 20002460123}, "tax": {"category": "RegisteredVAT", "active": true}}`
+	if err := a.run([]string{"invoice", "-issuer", "RI", "options", writeFile(t, "c.json", ri)}); err != nil {
+		t.Fatal(err)
+	}
+	var opts []invoices.Option
+	if err := json.Unmarshal(out.Bytes(), &opts); err != nil {
+		t.Fatalf("%v\n%s", err, out.String())
+	}
+	if len(opts) != 2 || opts[0].Class != invoices.ClassA || opts[1].Class != invoices.ClassB || !opts[1].AsFinalConsumer || opts[1].Customer.Tax.Category != customers.FinalConsumer {
+		t.Errorf("opciones: %s", out.String())
+	}
+}

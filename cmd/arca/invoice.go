@@ -55,6 +55,19 @@ func (a *app) invoice(args []string) error {
 			return err
 		}
 		return a.printJSON(iss)
+	case "options":
+		if len(rest) != 1 {
+			return errors.New("invoice options: indicar el archivo JSON con el cliente (lo que imprime arca customer)")
+		}
+		c, err := readCustomer(rest[0], a.in)
+		if err != nil {
+			return err
+		}
+		opts, err := svc.Options(ctx, *c)
+		if err != nil {
+			return err
+		}
+		return a.printJSON(opts)
 	case "next":
 		ref, err := parseRef(sub, rest, false)
 		if err != nil {
@@ -261,6 +274,28 @@ func parseRef(sub string, args []string, withNumber bool) (invoices.Ref, error) 
 }
 
 // readInvoice carga un invoices.Invoice desde un archivo JSON ("-" lee stdin).
+// readCustomer lee un customers.Customer en JSON (path "-" = entrada estándar).
+func readCustomer(path string, stdin io.Reader) (*customers.Customer, error) {
+	data, err := readInput(path, stdin)
+	if err != nil {
+		return nil, err
+	}
+	var c customers.Customer
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&c); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &c, nil
+}
+
+func readInput(path string, stdin io.Reader) ([]byte, error) {
+	if path == "-" {
+		return io.ReadAll(stdin)
+	}
+	return os.ReadFile(path)
+}
+
 func readInvoice(path string, stdin io.Reader) (*invoices.Invoice, error) {
 	var data []byte
 	var err error
