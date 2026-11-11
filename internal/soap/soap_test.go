@@ -348,4 +348,35 @@ func TestNewClient(t *testing.T) {
 	if got != Transport() || w.Transport != Transport() {
 		t.Error("wrap tiene que recibir el transporte de la librería")
 	}
+	if c.CheckRedirect == nil || w.CheckRedirect == nil {
+		t.Error("el cliente no puede seguir redirecciones (CheckRedirect)")
+	}
+}
+
+// Un 307/308 no se sigue: el sobre nunca llega al host de la redirección, y el error
+// dice a dónde quería mandarlo, sin reintento.
+func TestNoSigueRedirecciones(t *testing.T) {
+	var hits int32
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		io.WriteString(w, okBody)
+	}))
+	t.Cleanup(other.Close)
+	for _, status := range []int{301, 302, 307, 308} {
+		redir := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, other.URL+"/robado", status)
+		}))
+		for name, hc := range map[string]*http.Client{"por defecto": nil, "NewClient": NewClient(time.Second, nil)} {
+			var resp pong
+			err := Call(context.Background(), hc, redir.URL, &ping{Value: "x"}, &resp)
+			var te *arca.TransportError
+			if !errors.As(err, &te) || te.Status != status || te.Temporary || !strings.Contains(err.Error(), "/robado") {
+				t.Errorf("%d (%s): %+v (%v)", status, name, te, err)
+			}
+		}
+		redir.Close()
+	}
+	if n := atomic.LoadInt32(&hits); n != 0 {
+		t.Errorf("el sobre llegó %d veces al host de la redirección", n)
+	}
 }

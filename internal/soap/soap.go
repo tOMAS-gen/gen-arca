@@ -112,6 +112,10 @@ func Transport() http.RoundTripper { return transport }
 // NewClient arma el cliente HTTP de un servicio: el transporte de la librería con el
 // plazo pedido (0 = DefaultTimeout). wrap, si no es nil, envuelve el transporte; solo
 // lo usan los tests de la librería (internal/testhook).
+//
+// El cliente no sigue redirecciones: los servicios SOAP de ARCA no redirigen, y seguir
+// un 307/308 reenviaría el sobre (con el login firmado) a otro host. La respuesta 3xx
+// vuelve tal cual y Call la informa como error de transporte.
 func NewClient(timeout time.Duration, wrap func(http.RoundTripper) http.RoundTripper) *http.Client {
 	if timeout <= 0 {
 		timeout = DefaultTimeout
@@ -120,8 +124,10 @@ func NewClient(timeout time.Duration, wrap func(http.RoundTripper) http.RoundTri
 	if wrap != nil {
 		rt = wrap(rt)
 	}
-	return &http.Client{Timeout: timeout, Transport: rt}
+	return &http.Client{Timeout: timeout, Transport: rt, CheckRedirect: noRedirect}
 }
+
+func noRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
 var std = NewClient(0, nil)
 
@@ -144,6 +150,10 @@ func once(ctx context.Context, hc *http.Client, url, action string, body []byte,
 		return &arca.TransportError{URL: url, Temporary: ctx.Err() == nil, Err: err}
 	}
 	defer httpResp.Body.Close()
+	if httpResp.StatusCode >= 300 && httpResp.StatusCode < 400 {
+		return &arca.TransportError{URL: url, Status: httpResp.StatusCode,
+			Err: fmt.Errorf("el servidor redirigió a %q y la librería no sigue redirecciones", httpResp.Header.Get("Location"))}
+	}
 	raw, err := io.ReadAll(io.LimitReader(httpResp.Body, maxBody+1))
 	if err != nil {
 		return &arca.TransportError{URL: url, Status: httpResp.StatusCode, Temporary: ctx.Err() == nil, Err: err}
