@@ -67,7 +67,8 @@ func TestGetPersona(t *testing.T) {
 	if p.FechaNacimiento == nil || p.FechaNacimiento.Year() != 1980 {
 		t.Errorf("fechaNacimiento: %v", p.FechaNacimiento)
 	}
-	if len(p.Domicilios) != 2 || p.Domicilios[0].TipoDomicilio != "FISCAL" || p.Domicilios[1].Localidad != "JUNIN DE LOS ANDES" {
+	if len(p.Domicilios) != 4 || p.Domicilios[0].TipoDomicilio != "FISCAL" || p.Domicilios[1].Localidad != "JUNIN DE LOS ANDES" ||
+		p.Domicilios[3].TipoDomicilio != "LOCALES Y ESTABLECIMIENTOS" || p.Domicilios[3].Orden != 1 || p.Domicilios[3].DatoAdicional != "ESQ. SALGUERO" || p.Domicilios[3].TipoDatoAdicional != "ESQUINA" {
 		t.Errorf("domicilios: %+v", p.Domicilios)
 	}
 	if len(p.Impuestos) != 2 || p.Impuestos[1].IDImpuesto != 30 || p.Impuestos[0].FFInscripcion.Year() != 2002 {

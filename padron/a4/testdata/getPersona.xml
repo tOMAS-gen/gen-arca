@@ -46,6 +46,25 @@
             <tipoDatoAdicional>PISO</tipoDatoAdicional>
             <tipoDomicilio>LEGAL/REAL</tipoDomicilio>
           </domicilio>
+          <domicilio>
+            <codPostal>1414</codPostal>
+            <descripcionProvincia>CIUDAD AUTONOMA BUENOS AIRES</descripcionProvincia>
+            <direccion>MANSILLA 3037</direccion>
+            <idProvincia>0</idProvincia>
+            <orden>2</orden>
+            <tipoDomicilio>LOCALES Y ESTABLECIMIENTOS</tipoDomicilio>
+          </domicilio>
+          <domicilio>
+            <codPostal>1425</codPostal>
+            <datoAdicional>ESQ. SALGUERO</datoAdicional>
+            <descripcionProvincia>CIUDAD AUTONOMA BUENOS AIRES</descripcionProvincia>
+            <direccion>CHARCAS 4321</direccion>
+            <idProvincia>0</idProvincia>
+            <localidad>PALERMO</localidad>
+            <orden>1</orden>
+            <tipoDatoAdicional>ESQUINA</tipoDatoAdicional>
+            <tipoDomicilio>LOCALES Y ESTABLECIMIENTOS</tipoDomicilio>
+          </domicilio>
           <email>
             <direccion>contacto@example.com</direccion>
             <estado>CONFIRMADO</estado>

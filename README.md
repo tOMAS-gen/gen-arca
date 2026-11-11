@@ -64,6 +64,8 @@ Si ARCA tiene datos contradictorios o dudosos (clave inactiva, CUIT cancelada, I
 | `ByTaxID(ctx, cuit int64)` | Busca por CUIT/CUIL |
 | `ByDNI(ctx, dni int64)` | Busca por DNI. Puede devolver más de un resultado (un DNI puede tener CUIT y CUIL) |
 | `NewFinalConsumer(dni, name)` | Consumidor final sin consultar a ARCA (con DNI, o sin identificar) |
+| `Establishments(ctx, cuit int64)` | Locales y establecimientos que el contribuyente declaró en ARCA (por ejemplo, los del emisor) |
+| `c.AsFinalConsumer()` | El mismo cliente informado como consumidor final, para una B «como consumidor final» |
 
 Por dentro elige qué servicio de ARCA consultar según el dato que se tenga y lo que falte, y combina los resultados:
 - DNI → CUIT con el servicio de búsqueda por documento (alcance 13);

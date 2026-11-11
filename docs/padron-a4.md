@@ -96,6 +96,8 @@ Las fechas son `*arca.DateTime` y valen `nil` si ARCA no las envía.
 
 Todos los tipos tienen tags JSON, así que se pueden devolver directo en una API.
 
+Los domicilios de tipo `LOCALES Y ESTABLECIMIENTOS` (desde la v1.2 del manual) los expone el adaptador como `customers.Service.Establishments` ([customers.md](customers.md#service-establishmentsctx-cuit-int64-establishment-error)), con su `orden` y su dato adicional.
+
 ## `IsNotFound(err error) bool`
 
 Reconoce el `*arca.Fault` con que el servicio responde una clave inexistente («No existe persona con ese Id», «… es inexistente»). Cualquier otro Fault (ej. «No es posible calcular el id AT») no lo es.

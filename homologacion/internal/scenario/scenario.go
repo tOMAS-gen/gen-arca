@@ -253,6 +253,14 @@ func Customers(k *devkit.Kit) {
 			return customerRun(newSvc(hook).ByTaxID(ctx, id))
 		})
 	}
+	// Locales y establecimientos (padrón A4). Puede que ninguna CUIT de prueba tenga: la
+	// lista vacía también es ✓. Lo que importa es el texto exacto del tipo en producción
+	// (-prod con la CUIT real).
+	for _, id := range ids {
+		k.Run("customers.Establishments", strconv.FormatInt(id, 10), map[string]int64{"cuit": id}, func(ctx context.Context, hook *testhook.Hook) (any, error) {
+			return newSvc(hook).Establishments(ctx, id)
+		})
+	}
 	if err := ticket(auth, a13.Service); err != nil {
 		k.Skip("customers.ByDNI", strconv.Itoa(dniPrueba), err)
 		return

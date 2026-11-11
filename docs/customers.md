@@ -97,6 +97,27 @@ Busca todas las claves asociadas al DNI (un DNI puede tener CUIT y CUIL) y devue
 
 Requiere el servicio `ws_sr_padron_a13` autorizado para el certificado.
 
+## `(*Service) Establishments(ctx, cuit int64) ([]Establishment, error)`
+
+Los **locales y establecimientos** que el contribuyente declaró en ARCA (por ejemplo, para que el emisor elija desde qué local factura). No incluye el domicilio fiscal ni el legal, que siguen en `Customer.Address`. Vienen en el orden de ARCA.
+
+| Campo de `Establishment` | Qué es |
+|---|---|
+| `Number` | Número de orden de ARCA entre los establecimientos (empieza en 1). El padrón no da otro identificador: quien guarde uno elegido lo compara con este número y con la dirección |
+| `Address` | Calle y número, ciudad, provincia, código postal (el mismo `Address` del cliente) |
+| `Detail`, `DetailKind` | Dato adicional del domicilio («ESQ. SALGUERO») y su tipo según ARCA (`ESQUINA`, `BARRIO`, `PARAJE`…). Vacíos si no hay |
+
+```go
+locales, err := g.Customers.Establishments(ctx, g.CUIT)
+for _, l := range locales {
+	fmt.Println(l.Number, l.Address.Street, l.Address.City)
+}
+```
+
+**Devuelve:** lista vacía (sin error) si no declaró ninguno; `ErrNotFound` si la CUIT no está en el padrón; error si la CUIT es inválida. Lo que devuelven `Find`, `ByTaxID` y `ByDNI` no cambia.
+
+Es una consulta aparte, no parte de `invoices.Issuer`: `Issuer` se usa en cada emisión, y atarlo al padrón haría que una caída del padrón frene la facturación (y en homologación la CUIT real no está en el padrón). Por dentro lee el padrón A4 (domicilios de tipo `LOCALES Y ESTABLECIMIENTOS`, texto del manual v1.3); requiere `ws_sr_padron_a4` autorizado. **Pendiente de certificado:** confirmar en producción, con la CUIT real, que el padrón devuelve los locales con ese texto exacto; si viniera distinto, la lista saldría vacía.
+
 ## `(Customer) AsFinalConsumer() Customer`
 
 Devuelve una copia del cliente con la condición `FinalConsumer` y **el mismo documento** (CUIT, CUIL o DNI), nombre y domicilio. El original no cambia. Es lo que se pasa en `Invoice.Customer` para emitir «B como consumidor final» (ver [invoices.md](invoices.md#cómo-decide-la-clase)). «B como consumidor final» es una factura B a quien por su condición recibiría A (responsable inscripto o monotributista), con su CUIT y la condición informada como consumidor final (código 5): al receptor no le sirve como crédito fiscal y la operación queda registrada como venta a consumidor final.
