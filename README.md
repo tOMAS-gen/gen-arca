@@ -19,6 +19,16 @@ gen-arca resuelve eso en dos capas:
 | **Conector** | Habla con ARCA: certificado, autenticación (WSAA), web services de factura electrónica y padrón. |
 | **Adaptador** | API simple encima del conector. El sistema dice *qué* quiere («factura B a este cliente por estos ítems») y la librería resuelve el *cómo*: códigos, numeración, cálculo, pedido a ARCA y CAE. |
 
+**Tres funciones:**
+
+| # | Función | Qué resuelve | Paquete |
+|---|---|---|---|
+| 1 | **Padrón inteligente** | DNI/CUIT/CUIL → datos del cliente y su situación fiscal, eligiendo y combinando los servicios del padrón | `customers` |
+| 2 | **Facturación** | Ítems → factura A/B/C o nota de crédito/débito con CAE | `invoices` |
+| 3 | **Autenticación para conectar** | CUIT + alias → clave y pedido para el portal; certificado emitido → credenciales listas; tickets de acceso renovados solos | `certificates` (sobre `cert` y `wsaa`) |
+
+Todo lo demás (conector, banco de homologación, comando `arca`) existe para servir a esas tres.
+
 **Principio:** ARCA ofrece muchos web services, cada uno con una parte de la información. La librería los reduce a **una sola puerta inteligente**. Según qué dato se tenga y qué falte, elige qué servicio consultar y combina los resultados. Quien la usa no necesita saber qué servicio existe ni cuál conviene.
 
 **Alcance:**
@@ -152,16 +162,19 @@ inv.Class, inv.Customer = opts[1].Class, opts[1].Customer
 
 En homologación hay que fijar la condición del emisor (`genarca.Config{IssuerCategory: customers.Monotax}`): el padrón de prueba no tiene la CUIT real.
 
+### 3. Certificates: autenticación para conectar
+
+Genera lo que hace falta para que la librería entre a ARCA: clave privada y pedido (CSR) para el portal, validación del certificado emitido y credenciales para `genarca.New`, sin tocar el disco. Los tickets de acceso (WSAA) los pide y renueva la librería sola. Uso en [1. Certificado](#1-certificado); detalle en [docs/certificates.md](docs/certificates.md).
+
 ### Conector (por debajo)
 
 Los paquetes `cert`, `wsaa`, `padron/a4`, `padron/constancia`, `padron/a13` y `wsfe` son el **conector**. Hablan con ARCA en sus propios términos y los usa el adaptador. También se pueden usar directamente si se necesita algo puntual.
 
 ## Instalación
 
-Requiere **Go 1.25** o posterior. El repositorio es privado: Go tiene que saber que no lo busque en el proxy público.
+Requiere **Go 1.25** o posterior.
 
 ```sh
-go env -w GOPRIVATE=github.com/tOMAS-gen/*
 go get github.com/tOMAS-gen/gen-arca@v0.2.0
 ```
 
@@ -186,7 +199,7 @@ ARCA pide un certificado X.509 por ambiente: **homologación** (pruebas) y **pro
 
 ```sh
 go install ./cmd/arca
-arca cert init -cuit 20436823658 -org gen -cn genarca   # clave + pedido + pasos del portal
+arca cert init -cuit 20111111112 -org gen -cn genarca   # clave + pedido + pasos del portal
 #   → en el portal: pegar el pedido, copiar el certificado, autorizar los servicios
 arca cert import                                        # pegar el certificado
 arca cert check                                         # ✓ por servicio autorizado
@@ -199,7 +212,7 @@ Producción: lo mismo con `arca -prod ...`. Todo queda en `.arca/testing` y `.ar
 Si el sistema guarda las credenciales por su cuenta (base de datos, gestor de secretos), el paquete `certificates` hace lo mismo sin tocar el disco:
 
 ```go
-req, _ := certificates.Request(20436823658, "genstock2") // req.PrivateKey (secreta) + req.CSR (va al portal)
+req, _ := certificates.Request(20111111112, "genstock2") // req.PrivateKey (secreta) + req.CSR (va al portal)
 c, _ := certificates.Complete(req.PrivateKey, certPEM, arca.Testing)
 g, _ := genarca.New(genarca.Config{Certificate: c.Certificate, PrivateKey: req.PrivateKey})
 ```

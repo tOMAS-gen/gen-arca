@@ -84,7 +84,7 @@ Prepara el pedido de certificado:
 
 ```go
 d := cert.Dir(".arca/testing")
-csr, _, err := d.Init(cert.Subject{CUIT: 20436823658, Organization: "gen", CommonName: "genarca"})
+csr, _, err := d.Init(cert.Subject{CUIT: 20111111112, Organization: "gen", CommonName: "genarca"})
 fmt.Printf("%s", csr) // pegar en WSASS
 ```
 
@@ -215,7 +215,7 @@ Como `Inspect`, pero además verifica que el certificado corresponda a la clave.
 
 ```go
 key, _ := cert.GenerateKey()
-csr, _ := cert.CreateCSR(key, cert.Subject{CUIT: 20436823658, Organization: "gen", CommonName: "genarca"})
+csr, _ := cert.CreateCSR(key, cert.Subject{CUIT: 20111111112, Organization: "gen", CommonName: "genarca"})
 // guardar key en el gestor de secretos; pegar csr en el portal
 ```
 

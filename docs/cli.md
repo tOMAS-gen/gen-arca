@@ -26,7 +26,7 @@ Genera la clave (si no existe) y el pedido de certificado. Imprime el pedido par
 Sin flags, y si ya hay un certificado, **renueva**: reutiliza la clave y los datos.
 
 ```sh
-arca cert init -cuit 20436823658 -org gen -cn genarca
+arca cert init -cuit 20111111112 -org gen -cn genarca
 ```
 
 ## `arca cert import [-key CLAVE] [ARCHIVO]`

@@ -51,8 +51,7 @@ Antes de sumar servicios, dejar la base usable desde otros proyectos.
 Mismo patrón que A4/Constancia: reutiliza `wsaa`, `internal/soap`, banco y docs.
 
 - [x] **A13** `ws_sr_padron_a13`: buscar CUIT por DNI (`getIdPersonaListByDocumento`) y datos de persona (`padron/a13`, `customers.ByDNI`)
-- [ ] **A10** `ws_sr_padron_a10`: datos resumidos
-- [ ] **A100** `ws_sr_padron_a100`: tablas de parámetros (provincias, actividades, impuestos…)
+- [x] Padrón cerrado con **A4** y **A13** (más Constancia): alcanzan para el padrón inteligente (decisión del dueño, 03-12-2026). A10 y A100 pasan a [Futuro](#futuro).
 
 Manuales: `docs-afip-original/pdf-md/ws-padron-a13__…`, `ws_sr_padron_a10__…`, `ws_sr_padron_a100__…`
 
@@ -119,3 +118,10 @@ Checklist completo en el README («Antes de la primera factura real»).
 - [ ] `TicketStore` persistente y compartido en el sistema que use la librería
 - [ ] Primera factura real controlada (`arca -prod invoice issue` + `cancel`)
 - [ ] Alertas de vencimiento conectadas (`OnCertExpiring`)
+
+## Futuro
+
+Fuera del alcance actual; se retoma solo si un caso real lo pide. Manuales en `docs-afip-original/pdf-md/`.
+
+- [ ] **A10** `ws_sr_padron_a10`: datos resumidos (alternativa si A4/Constancia no responden)
+- [ ] **A100** `ws_sr_padron_a100`: tablas de parámetros (provincias, actividades, impuestos…)

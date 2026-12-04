@@ -132,7 +132,7 @@ type Key struct {
 	Env     arca.Environment
 	Service string
 }
-func (k Key) String() string // "20436823658/testing/wsfe"
+func (k Key) String() string // "20111111112/testing/wsfe"
 
 type Store interface {
 	Load(ctx context.Context, k Key) (*arca.Ticket, error) // nil, nil si no hay

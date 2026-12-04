@@ -16,7 +16,7 @@ El sistema da la **CUIT y el alias**. La librería devuelve dos cosas:
 La parte del portal la hace **el usuario a mano**, con su clave fiscal: pegar el pedido, copiar el certificado y autorizar los servicios. En homologación es **WSASS**; en producción, **Administración de Certificados Digitales**. `Steps` devuelve esos pasos.
 
 ```go
-req, err := certificates.Request(20436823658, "genstock2")
+req, err := certificates.Request(20111111112, "genstock2")
 db.SaveKey(req.PrivateKey)                // secreta
 show(req.CSR, req.Steps(arca.Testing, []string{"wsfe", "ws_sr_constancia_inscripcion"}))
 
@@ -44,7 +44,7 @@ Cada llamada crea una clave **nueva**. Para renovar un certificado que ya existe
 **Errores:** CUIT inválida, alias vacío o con caracteres no permitidos.
 
 ```go
-req, err := certificates.Request(20436823658, "genstock2", certificates.WithOrganization("Mi Empresa SA"))
+req, err := certificates.Request(20111111112, "genstock2", certificates.WithOrganization("Mi Empresa SA"))
 ```
 
 ## `Renew(privateKey, currentCert []byte) (*CertRequest, error)`
