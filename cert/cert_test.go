@@ -257,10 +257,20 @@ func TestPortalSteps(t *testing.T) {
 	svcs := []string{"ws_sr_padron_a4", "ws_sr_constancia_inscripcion"}
 	for _, env := range []arca.Environment{arca.Testing, arca.Production} {
 		steps := strings.Join(PortalSteps(env, subj, svcs, false), "\n")
-		for _, want := range append(svcs, "genarca", "20188192514") {
+		cuit := "20188192514" // homologación: el campo de WSASS pide los 11 números
+		if env == arca.Production {
+			cuit = "20-18819251-4"
+		}
+		for _, want := range append(svcs, "genarca", cuit) {
 			if !strings.Contains(steps, want) {
 				t.Errorf("env %v: pasos sin %q:\n%s", env, want, steps)
 			}
+		}
+		if strings.Contains(steps, `"`) || !strings.Contains(steps, "«genarca»") {
+			t.Errorf("env %v: el alias va entre «» y sin comillas rectas:\n%s", env, steps)
+		}
+		if env == arca.Production && !strings.Contains(steps, "20-18819251-4") {
+			t.Errorf("producción: la CUIT del texto va con guiones:\n%s", steps)
 		}
 		if renew := strings.Join(PortalSteps(env, subj, svcs, true), "\n"); strings.Contains(renew, "ws_sr_padron_a4") || !strings.Contains(renew, "Agregar Certificado") {
 			t.Errorf("env %v renovación:\n%s", env, renew)

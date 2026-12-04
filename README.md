@@ -175,7 +175,7 @@ Los paquetes `cert`, `wsaa`, `padron/a4`, `padron/constancia`, `padron/a13` y `w
 Requiere **Go 1.25** o posterior.
 
 ```sh
-go get github.com/tOMAS-gen/gen-arca@v0.2.0
+go get github.com/tOMAS-gen/gen-arca@v0.2.1
 ```
 
 | Paquete | Para qué | Documentación |
