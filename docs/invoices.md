@@ -132,6 +132,10 @@ El emisor (ver [El emisor manda](#el-emisor-manda)). Errores: condición dudosa 
 
 Como `Issuer`, pero sin la hora de memoria: vuelve a consultar la condición del emisor (si sale del padrón) y los puntos de venta, y deja eso recordado.
 
+### `Activities(ctx) ([]Activity, error)`
+
+Las actividades económicas (rubros) con las que el emisor está inscripto en ARCA (`FEParamGetActividades`): `Activity{Code, Order, Description, Main}`, con el código CLAE y la principal primero (`Main`, `Order` 1). Consulta a ARCA en cada llamada (no se guarda). En homologación la CUIT de prueba no tiene actividades: lista vacía. Es solo de lectura: `Issue` no informa la actividad (el campo `Actividades` de wsfe es para regímenes que lo exigen).
+
 ### `Options(ctx, c customers.Customer) ([]Option, error)`
 
 Las clases que el emisor le puede hacer al cliente, en orden: la primera es la que marca la norma (la que se usa si `Invoice.Class` está vacía). Solo llama a ARCA la primera vez (el emisor). `(*Issuer).Options(c)` hace lo mismo con un emisor ya conocido, sin red.
