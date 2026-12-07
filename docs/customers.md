@@ -166,6 +166,7 @@ Por pedido del negocio, **no adivina**: si los datos de ARCA son contradictorios
    - si no, impuesto IVA (30) activo → `RegisteredVAT`;
    - si no, IVA exento (32) activo → `Exempt`.
 2. Si la constancia no alcanza (viene con error, o sin IVA ni monotributo) → **padrón alcance 4**, con las mismas reglas sobre sus impuestos y categorías activas. Solo cuentan los impuestos en estado activo; una baja no cuenta.
+   **Sin el alcance 4 autorizado** (en producción ARCA no siempre deja autorizarlo: el Administrador de Relaciones responde «La persona no se encuentra habilitada para operar el servicio»), la consulta sigue sin él: se queda con lo que dijo la constancia y, si la constancia no tenía a la persona (por ejemplo, una CUIL sin inscripción), toma el nombre, la clave y el domicilio del **padrón alcance 13**. Así basta con autorizar constancia y alcance 13. Si la constancia falló por otra cosa que «no existe», ese error se devuelve.
 3. **Sin IVA ni monotributo en ninguna fuente:**
    - persona humana → `FinalConsumer`;
    - persona jurídica → dudoso (no hay regla clara; suele ser `NotSubject`).
@@ -178,7 +179,7 @@ Por pedido del negocio, **no adivina**: si los datos de ARCA son contradictorios
 - datos de monotributo incompletos según ARCA;
 - persona jurídica sin IVA ni monotributo.
 
-El nombre y el domicilio fiscal salen de la constancia cuando responde; si no, del domicilio fiscal de alcance 4 y, si tampoco tiene (ej. una CUIL de consumidor final), del legal/real.
+El nombre y el domicilio fiscal salen de la constancia cuando responde; si no, del domicilio fiscal de alcance 4 (o de alcance 13, sin el alcance 4 autorizado) y, si tampoco tiene (ej. una CUIL de consumidor final), del legal/real.
 
 Las reglas están verificadas contra las 30 CUIT de prueba de homologación (`customers/testdata/homologacion.json`): 15 determinadas, 14 dudosas y 1 con error de ARCA.
 

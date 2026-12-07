@@ -12,6 +12,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
+	"github.com/tOMAS-gen/gen-arca/wsaa"
 )
 
 // Config configura el servicio.
@@ -99,7 +100,8 @@ func (s *Service) ByTaxID(ctx context.Context, cuit int64) (*Customer, error) {
 		func(ctx context.Context) (*constancia.PersonaReturn, error) {
 			return s.constancia.GetPersona(ctx, cuit)
 		},
-		func(ctx context.Context) (*a4.PersonaReturn, error) { return s.a4.GetPersona(ctx, cuit) })
+		func(ctx context.Context) (*a4.PersonaReturn, error) { return s.a4.GetPersona(ctx, cuit) },
+		func(ctx context.Context) (*a13.PersonaReturn, error) { return s.a13.GetPersona(ctx, cuit) })
 }
 
 // ByDNI busca todas las claves (CUIT/CUIL) asociadas a un DNI y devuelve un cliente
@@ -132,11 +134,15 @@ func (s *Service) ByDNI(ctx context.Context, dni int64) ([]Customer, error) {
 type (
 	constanciaFetch func(context.Context) (*constancia.PersonaReturn, error)
 	a4Fetch         func(context.Context) (*a4.PersonaReturn, error)
+	a13Fetch        func(context.Context) (*a13.PersonaReturn, error)
 )
 
 // lookup es la estrategia: constancia de inscripción primero (es la fuente pensada
-// para facturar); si no alcanza para decidir, padrón alcance 4.
-func lookup(ctx context.Context, cuit int64, getConstancia constanciaFetch, getA4 a4Fetch) (*Customer, error) {
+// para facturar); si no alcanza para decidir, padrón alcance 4. Si el certificado no
+// tiene autorizado el alcance 4 (en producción ARCA no siempre deja autorizarlo), se
+// sigue sin él: lo que dijo la constancia y, si la constancia no tenía a la persona,
+// los datos del alcance 13 (getA13 solo se usa en ese caso).
+func lookup(ctx context.Context, cuit int64, getConstancia constanciaFetch, getA4 a4Fetch, getA13 a13Fetch) (*Customer, error) {
 	var (
 		cust    *Customer
 		reasons []string
@@ -158,6 +164,9 @@ func lookup(ctx context.Context, cuit int64, getConstancia constanciaFetch, getA
 	}
 
 	a, a4Err := getA4(ctx)
+	if a4Err != nil && wsaa.IsNotAuthorized(a4Err) {
+		return withoutA4(ctx, cust, reasons, consErr, getA13)
+	}
 	switch {
 	case a4Err != nil && consErr != nil:
 		if isNotFound(a4Err) || isNotFound(consErr) {
@@ -186,6 +195,33 @@ func lookup(ctx context.Context, cuit int64, getConstancia constanciaFetch, getA
 		cat, r = noTaxFallback(cust.Kind)
 	}
 	return result(cust, cat, append(reasons, r...))
+}
+
+// withoutA4 termina la consulta cuando el alcance 4 no está autorizado. Con datos de la
+// constancia (sin IVA ni monotributo) es la misma regla que sin alcance 4. Si la
+// constancia falló por otra cosa que «no existe», ese error manda. Si la constancia no
+// tenía a la persona (por ejemplo, una CUIL sin inscripción), los datos salen del
+// alcance 13; sin IVA ni monotributo conocidos, una persona humana es consumidor final.
+func withoutA4(ctx context.Context, cust *Customer, reasons []string, consErr error, getA13 a13Fetch) (*Customer, error) {
+	if cust != nil {
+		cat, r := noTaxFallback(cust.Kind)
+		return result(cust, cat, append(reasons, r...))
+	}
+	if consErr != nil && !isNotFound(consErr) {
+		return nil, consErr
+	}
+	p, err := getA13(ctx)
+	switch {
+	case err != nil && isNotFound(err):
+		return nil, ErrNotFound
+	case err != nil:
+		return nil, err
+	case p == nil || p.Persona == nil:
+		return nil, ErrNotFound
+	}
+	c := customerFromA13(p.Persona)
+	cat, r := noTaxFallback(c.Kind)
+	return result(&c, cat, append(reasons, r...))
 }
 
 func result(c *Customer, cat Category, reasons []string) (*Customer, error) {

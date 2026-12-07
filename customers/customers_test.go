@@ -18,6 +18,7 @@ import (
 	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
+	"github.com/tOMAS-gen/gen-arca/wsaa"
 )
 
 // homologacion.json son las respuestas reales de constancia y A4 para las 30 CUIT de
@@ -80,7 +81,7 @@ func TestLookupHomologacion(t *testing.T) {
 						return nil, errors.New(r.A4Error)
 					}
 					return r.A4, nil
-				})
+				}, noA13(t))
 			exp, ok := want[cuitStr]
 			var und *UndeterminedError
 			switch {
@@ -108,7 +109,7 @@ func TestLookupDomicilioYNombre(t *testing.T) {
 	r := loadRecorded(t)["30202020204"]
 	c, err := lookup(context.Background(), 30202020204,
 		func(context.Context) (*constancia.PersonaReturn, error) { return r.Constancia, nil },
-		func(context.Context) (*a4.PersonaReturn, error) { t.Fatal("no debería consultar A4"); return nil, nil })
+		func(context.Context) (*a4.PersonaReturn, error) { t.Fatal("no debería consultar A4"); return nil, nil }, noA13(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -284,7 +285,7 @@ func TestIsNotFound(t *testing.T) {
 	nf := &arca.Fault{Message: "No existe persona con ese Id"}
 	_, err := lookup(context.Background(), 20002460123,
 		func(context.Context) (*constancia.PersonaReturn, error) { return nil, nf },
-		func(context.Context) (*a4.PersonaReturn, error) { return nil, nf })
+		func(context.Context) (*a4.PersonaReturn, error) { return nil, nf }, noA13(t))
 	if !errors.Is(err, ErrNotFound) {
 		t.Errorf("esperaba ErrNotFound: %v", err)
 	}
@@ -373,4 +374,83 @@ func TestIsNotFoundPorConector(t *testing.T) {
 	if !isNotFound(fmt.Errorf("a13: getIdPersonaListByDocumento 1: %w", a13nf)) || isNotFound(other) {
 		t.Error("customers delega en los conectores")
 	}
+}
+
+// noA13 es el getA13 de los casos en que el alcance 4 responde: no se tiene que usar.
+func noA13(t *testing.T) a13Fetch {
+	return func(context.Context) (*a13.PersonaReturn, error) {
+		t.Helper()
+		t.Fatal("no debería consultar A13 si el alcance 4 respondió")
+		return nil, nil
+	}
+}
+
+// TestLookupSinAlcance4 cubre el certificado sin el alcance 4 autorizado (en producción
+// ARCA no siempre deja autorizarlo): la consulta sigue con la constancia y el alcance 13.
+func TestLookupSinAlcance4(t *testing.T) {
+	notAuth := fmt.Errorf("a4: ticket: %w", &wsaa.Error{Code: "coe.notAuthorized", Message: "Computador no autorizado a acceder al servicio"})
+	nf := &arca.Fault{Message: "No existe persona con ese Id"}
+	noA4 := func(context.Context) (*a4.PersonaReturn, error) { return nil, notAuth }
+	a13Persona := func(tipo string) a13Fetch {
+		return func(context.Context) (*a13.PersonaReturn, error) {
+			return &a13.PersonaReturn{Persona: &a13.Persona{IDPersona: 20111111112, TipoPersona: tipo, TipoClave: "CUIL", EstadoClave: "ACTIVO",
+				Nombre: "JUAN", Apellido: "PEREZ", RazonSocial: "EMPRESA SA",
+				Domicilios: []a13.Domicilio{{TipoDomicilio: "LEGAL/REAL", Direccion: "CALLE 123", Localidad: "ROSARIO", DescripcionProvincia: "SANTA FE", IDProvincia: 12, CodigoPostal: "2000"}}}}, nil
+		}
+	}
+
+	t.Run("la constancia no tiene a la persona: consumidor final con los datos del alcance 13", func(t *testing.T) {
+		c, err := lookup(context.Background(), 20111111112,
+			func(context.Context) (*constancia.PersonaReturn, error) { return nil, nf }, noA4, a13Persona("FISICA"))
+		if err != nil || c.Tax.Category != FinalConsumer || c.Name == "" || c.TaxID.Number != 20111111112 || c.Address.PostalCode != "2000" {
+			t.Fatalf("esperaba consumidor final con nombre y domicilio: %+v %v", c, err)
+		}
+	})
+	t.Run("constancia con error y sin datos: también el alcance 13", func(t *testing.T) {
+		c, err := lookup(context.Background(), 20111111112,
+			func(context.Context) (*constancia.PersonaReturn, error) {
+				return &constancia.PersonaReturn{Persona: constancia.Persona{ErrorConstancia: &constancia.ErrorConstancia{IDPersona: 20111111112, Errores: []string{"No posee impuestos activos"}}}}, nil
+			}, noA4, a13Persona("FISICA"))
+		if err != nil || c.Tax.Category != FinalConsumer {
+			t.Fatalf("esperaba consumidor final: %+v %v", c, err)
+		}
+	})
+	t.Run("persona jurídica sin IVA conocido: dudosa, con los datos", func(t *testing.T) {
+		_, err := lookup(context.Background(), 30111111118,
+			func(context.Context) (*constancia.PersonaReturn, error) { return nil, nf }, noA4, a13Persona("JURIDICA"))
+		var und *UndeterminedError
+		if !errors.As(err, &und) || und.Customer.Name == "" {
+			t.Fatalf("esperaba UndeterminedError con datos: %v", err)
+		}
+	})
+	t.Run("ni la constancia ni el alcance 13 la tienen: no encontrada", func(t *testing.T) {
+		_, err := lookup(context.Background(), 20111111112,
+			func(context.Context) (*constancia.PersonaReturn, error) { return nil, nf }, noA4,
+			func(context.Context) (*a13.PersonaReturn, error) {
+				return nil, &arca.Fault{Message: "La Clave (CUIT/CUIL) consultada es inexistente"}
+			})
+		if !errors.Is(err, ErrNotFound) {
+			t.Fatalf("esperaba ErrNotFound: %v", err)
+		}
+	})
+	t.Run("la constancia falló por otra cosa: ese error manda", func(t *testing.T) {
+		other := &arca.Fault{Message: "No es posible calcular el id AT"}
+		_, err := lookup(context.Background(), 20111111112,
+			func(context.Context) (*constancia.PersonaReturn, error) { return nil, other }, noA4, noA13(t))
+		var f *arca.Fault
+		if !errors.As(err, &f) || f != other {
+			t.Fatalf("esperaba el error de la constancia: %v", err)
+		}
+	})
+	t.Run("otro error del alcance 4 (no de autorización) se sigue devolviendo", func(t *testing.T) {
+		down := errors.New("a4: timeout")
+		_, err := lookup(context.Background(), 20111111112,
+			func(context.Context) (*constancia.PersonaReturn, error) {
+				return nil, &arca.Fault{Message: "No es posible calcular el id AT"}
+			},
+			func(context.Context) (*a4.PersonaReturn, error) { return nil, down }, noA13(t))
+		if !errors.Is(err, down) {
+			t.Fatalf("esperaba el error del alcance 4: %v", err)
+		}
+	})
 }

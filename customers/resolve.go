@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/tOMAS-gen/gen-arca/padron/a13"
 	"github.com/tOMAS-gen/gen-arca/padron/a4"
 	"github.com/tOMAS-gen/gen-arca/padron/constancia"
 )
@@ -202,6 +203,28 @@ func factsFromA4(p *a4.Persona) facts {
 		}
 	}
 	return f
+}
+
+// --- padrón alcance 13 ---
+
+// customerFromA13 arma el cliente con los datos del alcance 13. Solo se usa cuando el
+// alcance 4 no está autorizado y la constancia no tenía a la persona: no trae impuestos.
+func customerFromA13(p *a13.Persona) Customer {
+	c := Customer{
+		Name:  personName(p.TipoPersona, p.Nombre, p.Apellido, p.RazonSocial),
+		Kind:  kindOf(p.TipoPersona),
+		TaxID: TaxID{Type: idTypeOf(p.TipoClave), Number: p.IDPersona},
+		Tax:   TaxProfile{Active: p.EstadoClave == "ACTIVO"},
+	}
+	for _, tipo := range []string{"FISCAL", "LEGAL/REAL"} {
+		for _, d := range p.Domicilios {
+			if d.TipoDomicilio == tipo {
+				c.Address = Address{Street: d.Direccion, City: d.Localidad, Province: d.DescripcionProvincia, ProvinceID: d.IDProvincia, PostalCode: d.PostalCode()}
+				return c
+			}
+		}
+	}
+	return c
 }
 
 // --- comunes ---
