@@ -280,7 +280,7 @@ Para renovar: `arca cert init` (reutiliza la clave), el portal y `arca cert impo
 3. Producción: sacar el certificado de producción y usar `Credentials: ".arca/production", Production: true`. El código no cambia.
 
 **Antes de la primera factura real:**
-- Certificado de producción **autorizado** en el Administrador de Relaciones para `wsfe`, `ws_sr_constancia_inscripcion`, `ws_sr_padron_a4` y `ws_sr_padron_a13`: `arca -prod cert check`.
+- Certificado de producción **autorizado** en el Administrador de Relaciones para `wsfe`, `ws_sr_constancia_inscripcion` y `ws_sr_padron_a13`: `arca -prod cert check`. `ws_sr_padron_a4` es opcional (el padrón inteligente funciona sin él; lo usan los establecimientos): si ARCA no deja autorizarlo, se sigue sin él.
 - `TicketStore` **persistente** (y compartido si hay varias instancias): con `Credentials` ya lo es; con credenciales en memoria, `genarca.New` lo exige.
 - Sin `IssuerCategory`: la condición del emisor sale del padrón con la CUIT real. Confirmar con `arca -prod invoice issuer`.
 - `OnCertExpiring` conectado a un aviso (log, mail, métrica) y `Auth.CertExpiry()` en el health check.
