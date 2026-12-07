@@ -233,6 +233,9 @@ func (s *Service) detail(inv *Invoice, a *amounts, date time.Time) wsfe.DetReque
 	if p := inv.RelatedPeriod; p != nil {
 		det.PeriodoAsoc = &wsfe.PeriodoAsoc{FchDesde: dateOf(p.From), FchHasta: dateOf(p.To)}
 	}
+	if inv.Activity != 0 {
+		det.Actividades = wsfe.Actividades{{Id: inv.Activity}}
+	}
 	return det
 }
 
@@ -752,7 +755,8 @@ func (s *Service) Cancel(ctx context.Context, ref Ref) (*Issued, error) {
 		return nil, &ValidationError{Problems: problems}
 	}
 	det.CbtesAsoc = wsfe.CbtesAsoc{{Tipo: original.Totals.Type, PtoVta: original.Ref.PointOfSale, Nro: original.Ref.Number, Cuit: s.cuit, CbteFch: c.CbteFch}}
-	det.Opcionales, det.Compradores, det.Actividades, det.PeriodoAsoc = nil, nil, nil, nil
+	// La actividad de la factura (si la informó) se conserva: la nota es de la misma operación.
+	det.Opcionales, det.Compradores, det.PeriodoAsoc = nil, nil, nil
 	code := typeCode(ref.Class, CreditNote)
 	totals := original.Totals
 	totals.Type = code

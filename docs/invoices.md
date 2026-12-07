@@ -83,6 +83,7 @@ La condición sale de `Config.IssuerCategory` o, si falta, del padrón con la CU
 | `Date` | time.Time | Fecha del comprobante. Cero = hoy. Una fecha sin hora (medianoche en su zona: `time.Parse(time.DateOnly, …)`, `"2026-10-01T00:00:00Z"`) es ese día tal cual; con hora, se toma el **día calendario en hora argentina** (`2026-10-19T01:00Z` es el 18). Ventana de ARCA: ±5 días (productos), ±10 (servicios), sin pasar al mes siguiente ni ser anterior al último comprobante emitido |
 | `Related` | `*Ref` | Comprobante que ajusta una nota. Si no trae `Date`, la librería la consulta. No se admite en facturas |
 | `RelatedPeriod` | `*Period{From, To}` | Período de los comprobantes que ajusta una nota (RG 4540: bonificaciones o descuentos globales), en vez de uno en particular. En notas va `Related` **o** `RelatedPeriod`; `To` no puede ser posterior a la fecha de la nota |
+| `Activity` | Código de actividad (rubro, CLAE) de `Activities`, opcional: 0 no se informa |
 | `ExpectedTotal` | float64 | Total que calculó el sistema. Si difiere en más de 0,01 del calculado, `Preview` e `Issue` fallan |
 
 ### `Item`
@@ -134,7 +135,7 @@ Como `Issuer`, pero sin la hora de memoria: vuelve a consultar la condición del
 
 ### `Activities(ctx) ([]Activity, error)`
 
-Las actividades económicas (rubros) con las que el emisor está inscripto en ARCA (`FEParamGetActividades`): `Activity{Code, Order, Description, Main}`, con el código CLAE y la principal primero (`Main`, `Order` 1). Consulta a ARCA en cada llamada (no se guarda). En homologación la CUIT de prueba no tiene actividades: lista vacía. Es solo de lectura: `Issue` no informa la actividad (el campo `Actividades` de wsfe es para regímenes que lo exigen).
+Las actividades económicas (rubros) con las que el emisor está inscripto en ARCA (`FEParamGetActividades`): `Activity{Code, Order, Description, Main}`, con el código CLAE y la principal primero (`Main`, `Order` 1). Consulta a ARCA en cada llamada (no se guarda). En homologación la CUIT de prueba no tiene actividades: lista vacía. Para informar la actividad en un comprobante, poner su código en `Invoice.Activity` (se manda en `Actividades`; ARCA rechaza con 10220 si no es una actividad vigente del emisor). `Cancel` conserva la actividad de la factura que anula.
 
 ### `Options(ctx, c customers.Customer) ([]Option, error)`
 

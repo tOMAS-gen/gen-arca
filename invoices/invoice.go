@@ -165,6 +165,10 @@ type Invoice struct {
 	// RelatedPeriod es el período de los comprobantes que ajusta la nota (RG 4540: notas
 	// por bonificaciones o descuentos globales), en vez de un comprobante en particular.
 	RelatedPeriod *Period `json:"relatedPeriod,omitempty"`
+	// Activity es el código de la actividad económica (rubro, CLAE de 6 dígitos) con la
+	// que se emite, una de Service.Activities. 0 = no se informa (ARCA lo pide solo en
+	// regímenes especiales). Si no es una actividad vigente del emisor, ARCA rechaza (10220).
+	Activity int64 `json:"activity,omitempty"`
 	// ExpectedTotal, si no es 0, es el total que calculó el sistema: si difiere del de la
 	// librería en más de 0,01, Preview e Issue fallan.
 	ExpectedTotal float64 `json:"expectedTotal,omitempty"`

@@ -132,6 +132,10 @@ func validate(inv *Invoice, iss *Issuer, class Class, a *amounts, date, now time
 		problems = append(problems, fmt.Sprintf("consumidor final sin identificar: el total %.2f alcanza el monto de la RG 5700 (%.0f); identificar al cliente con DNI o CUIT", pesos(a.total), threshold))
 	}
 
+	if inv.Activity < 0 || inv.Activity > 999999 {
+		problems = append(problems, fmt.Sprintf("actividad %d inválida: es el código de 6 dígitos de Service.Activities", inv.Activity))
+	}
+
 	switch {
 	case inv.Concept == Products && inv.Service != nil:
 		problems = append(problems, "con concepto productos no van fechas de servicio")

@@ -19,8 +19,7 @@ type Activity struct {
 // ordenadas por Orden: la principal primero. No se guarda en memoria: cada llamada
 // consulta a ARCA. En homologación la CUIT de prueba no tiene actividades (lista vacía).
 //
-// Es solo de lectura: Issue no informa la actividad (el campo Actividades de wsfe es
-// para regímenes que lo exigen).
+// Para informarla en un comprobante, Invoice.Activity.
 func (s *Service) Activities(ctx context.Context) ([]Activity, error) {
 	list, err := s.fe.FEParamGetActividades(ctx)
 	if err != nil {
