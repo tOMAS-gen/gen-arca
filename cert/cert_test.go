@@ -261,7 +261,12 @@ func TestPortalSteps(t *testing.T) {
 		if env == arca.Production {
 			cuit = "20-18819251-4"
 		}
-		for _, want := range append(svcs, "genarca", cuit) {
+		wants := append([]string{"genarca", cuit}, svcs...)
+		if env == arca.Production {
+			// Producción lista los servicios por nombre, no por código.
+			wants = []string{"genarca", cuit, "«Servicio Consulta Padron A4»", "«Consulta de constancia de inscripción»"}
+		}
+		for _, want := range wants {
 			if !strings.Contains(steps, want) {
 				t.Errorf("env %v: pasos sin %q:\n%s", env, want, steps)
 			}
@@ -269,11 +274,40 @@ func TestPortalSteps(t *testing.T) {
 		if strings.Contains(steps, `"`) || !strings.Contains(steps, "«genarca»") {
 			t.Errorf("env %v: el alias va entre «» y sin comillas rectas:\n%s", env, steps)
 		}
-		if env == arca.Production && !strings.Contains(steps, "20-18819251-4") {
-			t.Errorf("producción: la CUIT del texto va con guiones:\n%s", steps)
+		if env == arca.Testing {
+			// Los nombres tal como se leen en WSASS (recorrido real del 05/12/2026).
+			for _, want := range []string{"«Nuevo Certificado»", "«Crear DN y obtener certificado»", "«Resultado»", "«Crear autorización a servicio»", "«Crear autorización de acceso»", "«ws_sr_padron_a4 -»"} {
+				if !strings.Contains(steps, want) {
+					t.Errorf("homologación: pasos sin %q:\n%s", want, steps)
+				}
+			}
 		}
-		if renew := strings.Join(PortalSteps(env, subj, svcs, true), "\n"); strings.Contains(renew, "ws_sr_padron_a4") || !strings.Contains(renew, "Agregar Certificado") {
+		if env == arca.Production {
+			if !strings.Contains(steps, "20-18819251-4") {
+				t.Errorf("producción: la CUIT del texto va con guiones:\n%s", steps)
+			}
+			// Los nombres tal como se leen en el portal de producción (recorrido real del 06/12/2026).
+			for _, want := range []string{"«Administración de Certificados Digitales»", "«Agregar alias»", "«Seleccionar archivo»", "«Descargar»", "«Nueva Relación»", "WebServices", "«Computador Fiscal»", "«Confirmar»"} {
+				if !strings.Contains(steps, want) {
+					t.Errorf("producción: pasos sin %q:\n%s", want, steps)
+				}
+			}
+		}
+		if renew := strings.Join(PortalSteps(env, subj, svcs, true), "\n"); strings.Contains(renew, "ws_sr_padron_a4") || strings.Contains(renew, "Padron A4") || !strings.Contains(strings.ToLower(renew), "agregar certificado") {
 			t.Errorf("env %v renovación:\n%s", env, renew)
+		}
+	}
+}
+
+func TestProductionServiceName(t *testing.T) {
+	for svc, want := range map[string]string{
+		"wsfe":                         "Facturación Electrónica",
+		"ws_sr_padron_a13":             "Servicio Consulta Padron A13",
+		"ws_sr_constancia_inscripcion": "Consulta de constancia de inscripción",
+		"ws_otro":                      "ws_otro",
+	} {
+		if got := productionServiceName(svc); got != want {
+			t.Errorf("%s: %q, quería %q", svc, got, want)
 		}
 	}
 }

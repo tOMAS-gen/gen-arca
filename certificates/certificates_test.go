@@ -203,7 +203,7 @@ func TestRenew(t *testing.T) {
 		t.Errorf("DN: %s, want %s", got, want)
 	}
 	steps := strings.Join(ren.Steps(arca.Production, []string{"wsfe"}), "\n")
-	if !strings.Contains(steps, "Agregar Certificado") || strings.Contains(steps, "Nueva Relación") {
+	if !strings.Contains(steps, "«Agregar certificado»") || strings.Contains(steps, "Nueva Relación") {
 		t.Errorf("pasos de renovación:\n%s", steps)
 	}
 	nuevo := ca.issue(t, ren.CSR, time.Now().Add(2*365*24*time.Hour))

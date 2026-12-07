@@ -24,14 +24,14 @@ func testingSteps(s Subject, services []string, renew bool) []string {
 		"Abrir WSASS - Autogestión Certificados Homologación.",
 	}
 	if renew {
-		steps = append(steps, fmt.Sprintf("Menú «Agregar Certificado a Alias»: elegir el alias «%s» y pegar el CSR completo.", s.CommonName))
+		steps = append(steps, fmt.Sprintf("Menú «Agregar certificado a alias»: elegir el alias «%s», pegar el pedido completo en el cuadro de la solicitud y crear el certificado.", s.CommonName))
 	} else {
-		steps = append(steps, fmt.Sprintf("Menú «Nuevo Certificado»: nombre simbólico (alias) «%s», pegar el CSR completo → «Crear DN y obtener certificado».", s.CommonName))
+		steps = append(steps, fmt.Sprintf("Menú «Nuevo Certificado»: en «Nombre simbólico del DN» escribir «%s», pegar el pedido completo en «Solicitud de certificado en formato PKCS#10» → «Crear DN y obtener certificado».", s.CommonName))
 	}
-	steps = append(steps, "Copiar el certificado que muestra (desde -----BEGIN CERTIFICATE----- hasta -----END CERTIFICATE-----) e importarlo.")
+	steps = append(steps, "Copiar todo el texto del cuadro «Resultado» (desde -----BEGIN CERTIFICATE----- hasta -----END CERTIFICATE-----) y pegarlo en el programa.")
 	if !renew {
 		for _, svc := range services {
-			steps = append(steps, fmt.Sprintf("Menú «Crear Autorización a Servicio»: alias «%s», CUIT representada %d (son los 11 números, sin guiones), servicio %s → Crear.", s.CommonName, s.CUIT, svc))
+			steps = append(steps, fmt.Sprintf("Menú «Crear autorización a servicio»: en «Nombre simbólico del DN» elegir el que termina en CN=%s, «CUIT representado» %d (los 11 números, sin guiones), en «Servicio al que desea acceder» elegir el que empieza con «%s -» → «Crear autorización de acceso».", s.CommonName, s.CUIT, svc))
 		}
 	}
 	return steps
@@ -40,21 +40,42 @@ func testingSteps(s Subject, services []string, renew bool) []string {
 func productionSteps(s Subject, services []string, renew bool) []string {
 	steps := []string{
 		fmt.Sprintf("Ingresar a arca.gob.ar con clave fiscal (nivel 3) de quien administra la CUIT %s.", hyphenCUIT(s.CUIT)),
-		"Abrir «Administración de Certificados Digitales» (si no aparece: Administrador de Relaciones → Adherir servicio → ARCA → Administración de Certificados Digitales).",
-		fmt.Sprintf("Elegir el representado CUIT %s.", hyphenCUIT(s.CUIT)),
+		"En Mis Servicios abrir «Administración de Certificados Digitales» (si no aparece: Administrador de Relaciones de Clave Fiscal → «Adherir servicio» → ARCA → Servicios interactivos → Administración de Certificados Digitales → Confirmar; cerrar sesión y volver a entrar).",
+		fmt.Sprintf("Si pide elegir a quién representa, elegir CUIT %s.", hyphenCUIT(s.CUIT)),
 	}
 	if renew {
-		steps = append(steps, fmt.Sprintf("En el alias «%s»: «Agregar Certificado» y subir el archivo csr.pem.", s.CommonName))
+		steps = append(steps, fmt.Sprintf("En la lista de certificados, «Ver» en el alias «%s» → «Agregar certificado» → «Seleccionar archivo», elegir el archivo del pedido → «Agregar certificado».", s.CommonName))
 	} else {
-		steps = append(steps, fmt.Sprintf("«Agregar alias»: alias «%s» y subir el archivo csr.pem.", s.CommonName))
+		steps = append(steps, fmt.Sprintf("«Agregar alias»: en «Alias» escribir «%s», «Seleccionar archivo» y elegir el archivo del pedido → «Agregar alias».", s.CommonName))
 	}
-	steps = append(steps, "Ver el detalle del alias → «Descargar» el certificado (.crt) e importarlo.")
+	steps = append(steps, fmt.Sprintf("En el detalle del alias «%s», en la fila del certificado nuevo (estado VALIDO), el ícono de «Descargar» baja el certificado: cargarlo en el programa.", s.CommonName))
 	if !renew {
 		for _, svc := range services {
-			steps = append(steps, fmt.Sprintf("Administrador de Relaciones de Clave Fiscal → «Nueva Relación»: representado %s → Buscar → ARCA → WebServices → %s; representante: computador fiscal «%s» → Confirmar.", hyphenCUIT(s.CUIT), svc, s.CommonName))
+			steps = append(steps, fmt.Sprintf("Administrador de Relaciones de Clave Fiscal → «Nueva Relación»: en «Servicio» → «Buscar» → ARCA → WebServices → «%s»; en «Representante» → «Buscar» → en «Computador Fiscal» elegir «%s» → «Confirmar», y «Confirmar» de nuevo en la pantalla que sigue.", productionServiceName(svc), s.CommonName))
 		}
 	}
 	return steps
+}
+
+// productionServiceName es el nombre con que el Administrador de Relaciones
+// de producción lista cada web service (ARCA → WebServices); el código
+// técnico si no se conoce.
+func productionServiceName(svc string) string {
+	switch svc {
+	case "wsfe":
+		return "Facturación Electrónica"
+	case "wsfex":
+		return "Factura electronica de exportacion"
+	case "ws_sr_padron_a4":
+		return "Servicio Consulta Padron A4"
+	case "ws_sr_padron_a10":
+		return "Servicio de consulta Padrón A10"
+	case "ws_sr_padron_a13":
+		return "Servicio Consulta Padron A13"
+	case "ws_sr_constancia_inscripcion":
+		return "Consulta de constancia de inscripción"
+	}
+	return svc
 }
 
 // hyphenCUIT escribe la CUIT como se lee: 20-18819251-4.
